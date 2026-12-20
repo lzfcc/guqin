@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天闻阁琴谱 · 谱字校对</title>
+<style>
+:root{--ink:#1a3732;--line:#cdd6cf;--red:#ac3626;--green:#116452;--paper:#f7f8f5}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:linear-gradient(115deg,#edf3ef,transparent 45%),var(--paper);font:15px/1.55 'Microsoft YaHei',sans-serif}
+header,main,footer{max-width:1210px;margin:auto;padding:22px 32px}
+header,.row,.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line)}
+h1,h2,strong,.seal{font-family:'STKaiti','KaiTi','SimSun',serif;margin:0}
+h1{font-size:29px}h2{font-size:21px}.seal{background:var(--red);color:white;font-size:26px;padding:0 7px;border:3px double white}
+button,input,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:5px;padding:8px 12px;background:white}
+button,select,label:has([type=checkbox]){cursor:pointer}
+button:hover,button:focus-visible,input:focus,textarea:focus{border-color:var(--green);outline:2px solid #11645233}
+button:disabled{opacity:.4;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+small,footer,.muted{font-size:13px;color:#536b64}a{color:var(--green)}
+progress{width:100px;height:7px;accent-color:var(--green)}
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:36px;align-items:start}
+section,aside{min-width:0}aside{position:sticky;top:12px;padding-left:32px;border-left:1px solid var(--line)}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin:16px 0}nav button{padding:5px 13px}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+#grid button{padding:5px;position:relative;font:13px/1.7 Consolas,monospace;color:#52675f}
+#grid img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+#grid [aria-current=true]{outline:2px solid var(--red);border-color:white;color:var(--red)}
+#grid b{position:absolute;right:2px;top:2px;background:var(--green);color:white;padding:0 4px;border-radius:3px;font-size:12px}
+#grid b[data-state=存疑]{background:#945707}#grid b[data-state=修订]{background:#365983}
+.scan{display:grid;place-items:center;margin:14px 0;background-color:#e6ede8;background-image:linear-gradient(#cbd9d255 1px,transparent 1px),linear-gradient(90deg,#cbd9d255 1px,transparent 1px);background-size:24px 24px}
+#glyph{display:block;width:min(100%,300px);height:auto}
+strong{font-size:27px;color:var(--red);overflow-wrap:anywhere}
+input[type=checkbox]{accent-color:var(--green)}input[type=text],textarea{width:100%;margin:5px 0 10px}textarea{resize:vertical;display:block}
+#states{display:flex;gap:6px;margin:10px 0 14px}#states button{flex:1;padding:7px 0}
+footer{border-top:1px solid var(--line)}#save{overflow-wrap:anywhere}
+@media(max-width:940px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{gap:18px;grid-template-columns:1fr 1fr}aside{padding-left:16px}}
+@media(max-width:720px){header,main,footer{padding:14px}main{display:block}aside{position:static;border:0;padding:18px 0 0}h1{font-size:24px}#grid{display:flex;overflow-x:auto;padding:4px;gap:8px}#grid button{flex:0 0 74px}#glyph{width:min(100%,235px)}nav{margin:8px 0}nav button{padding:4px 10px}}
+dialog{width:min(520px,94%);border:1px solid var(--line);border-radius:6px;color:var(--ink);padding:20px}
+dialog::backdrop{background:#122c2566}dialog textarea{font:14px/1.5 Consolas,monospace}
+</style>
+<header>
+  <div class="actions"><span class="seal">琴</span><h1>天闻阁琴谱</h1><span class="muted">谱字校对</span></div>
+  <div class="actions"><span id="count"></span><progress max="20" value="0" aria-label="校对进度"></progress><button id="download" class="primary">导出 JSON</button></div>
+</header>
+<main>
+  <section>
+    <div class="row"><h2>谱字选样</h2><small>四曲 · 各选五字</small></div>
+    <nav aria-label="曲目筛选"></nav><div id="grid"></div>
+  </section>
+  <aside>
+    <div class="row"><h2 id="source"></h2><small id="page"></small></div>
+    <div class="scan"><img id="glyph" alt="当前谱字原图"></div>
+    <div class="row"><span>原标注</span><strong id="label"></strong><label><input id="blind" type="checkbox"> 隐藏标注</label></div>
+    <div id="states" role="group" aria-label="判读结果"></div>
+    <label>我的释读<input type="text" id="reading" autocomplete="off"></label>
+    <label>校记<textarea rows="2" id="notes"></textarea></label>
+    <div class="row"><small id="save" role="status"></small><div class="actions"><button id="prev">上一字</button><button id="next">下一字</button></div></div>
+  </aside>
+</main>
+<footer>《天闻阁琴谱》 · <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k v1.0</a> · Liu, yingkai · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 原图与标签节选，未改写。曲内页码部分为估算值。</footer>
+<dialog id="export" aria-label="导出校对结果">
+  <h2>校对结果</h2>
+  <textarea id="preview" aria-label="JSON 预览" rows="12" readonly></textarea>
+  <div class="row"><a id="file" download="jianzipu-review.json">下载 JSON</a><button id="selectAll">全选文本</button><form method="dialog"><button>关闭</button></form></div>
+</dialog>
+<script src="samples.js"></script>
+<script>
+const el = id => document.getElementById(id);
+const key = 'guqin:24437901:review:v1';
+const statuses = ['未校','相符','修订','存疑'];
+let reviews = {}, writable = true;
+try {
+  const stored = JSON.parse(localStorage.getItem(key) ?? '{}');
+  if (!stored || typeof stored !== 'object' || Array.isArray(stored)) throw Error();
+  reviews = stored;
+  el('save').textContent = '本机草稿';
+} catch {
+  writable = false;
+  el('save').textContent = '无法读取草稿，请导出备份';
+}
+let current = samples[0], visible = samples;
+const tiles = new Map();
+const draft = item => reviews[item.id] ?? {status:'未校',reading:'',notes:''};
+const image = item => 'data:image/jpeg;base64,' + item.jpeg;
+function option(parent, text, action) {
+  const button = document.createElement('button');
+  button.textContent = text;
+  button.onclick = action;
+  parent.append(button);
+  return button;
+}
+function update() {
+  let total = 0;
+  for (const item of samples) {
+    const state = draft(item).status;
+    const tile = tiles.get(item.id);
+    tile.setAttribute('aria-current', item === current);
+    const badge = tile.querySelector('b');
+    badge.dataset.state = state;
+    badge.textContent = state === '未校' ? '' : state;
+    if (state !== '未校') total++;
+  }
+  el('count').textContent = `已判读 ${total} / ${samples.length}`;
+  document.querySelector('progress').value = total;
+  for (const button of el('states').children) button.setAttribute('aria-pressed',button.textContent === draft(current).status);
+  el('label').textContent = el('blind').checked ? '···' : current.label;
+}
+function select(item) {
+  current = item;
+  el('source').textContent = `S${item.piece} · #${item.id}`;
+  el('page').textContent = `曲内第 ${item.page} 页`;
+  el('glyph').src = image(item);
+  el('reading').value = draft(item).reading;
+  el('notes').value = draft(item).notes;
+  el('prev').disabled = item === visible[0];
+  el('next').disabled = item === visible.at(-1);
+  update();
+  if (el('grid').scrollWidth > el('grid').clientWidth) tiles.get(item.id).scrollIntoView({inline:'nearest',block:'nearest'});
+}
+function change(field, value) {
+  reviews[current.id] = {...draft(current), [field]:value};
+  if (writable) {
+    try {
+      localStorage.setItem(key,JSON.stringify(reviews));
+      el('save').textContent = '已保存到本机';
+    } catch { el('save').textContent = '未保存，请导出备份'; }
+  }
+  update();
+}
+for (const item of samples) {
+  const tile = option(el('grid'),`#${item.id}`,()=>select(item));
+  const thumb = new Image();
+  thumb.src = image(item);
+  thumb.alt = `S${item.piece} `;
+  tile.prepend(thumb);
+  tile.append(document.createElement('b'));
+  tiles.set(item.id,tile);
+}
+const nav = document.querySelector('nav');
+for (const piece of [null,...new Set(samples.map(item=>item.piece))]) {
+  const filter = option(nav,piece ? `S${piece}` : '全部',()=>{
+    visible = samples.filter(item=>!piece || item.piece === piece);
+    for (const item of samples) tiles.get(item.id).hidden = !visible.includes(item);
+    for (const button of nav.children) button.setAttribute('aria-pressed',button === filter);
+    select(visible.includes(current) ? current : visible[0]);
+  });
+}
+for (const status of statuses) option(el('states'),status,()=>change('status',status));
+for (const field of ['reading','notes']) el(field).oninput = event=>change(field,event.target.value);
+el('blind').onchange = update;
+el('prev').onclick = ()=>select(visible[visible.indexOf(current)-1]);
+el('next').onclick = ()=>select(visible[visible.indexOf(current)+1]);
+el('download').onclick = ()=>{
+  const records = samples.map(({id,piece,page,label})=>({id,piece,page,filename:`twg-${id}.jpg`,label,...draft({id})}));
+  const data = {version:1,source:'https://doi.org/10.5281/zenodo.24437901',creator:'Liu, yingkai',license:'CC BY 4.0',records};
+  el('preview').value = JSON.stringify(data,null,2);
+  el('file').href = URL.createObjectURL(new Blob([el('preview').value],{type:'application/json'}));
+  el('export').showModal();
+};
+el('selectAll').onclick = ()=>el('preview').select();
+el('export').onclose = ()=>URL.revokeObjectURL(el('file').href);
+nav.firstElementChild.click();
+</script>
+</html>
