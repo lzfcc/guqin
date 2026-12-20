@@ -2,7 +2,7 @@
 
 **[直接打开在线校对页](https://lzfcc.github.io/guqin/)**，无需登录或安装。请熟悉减字谱的朋友核对四曲各 5 个谱字。原标注来自数据集，不是 AI 预测。整页识别尚未实现。
 
-**[打开三列分框评审](https://lzfcc.github.io/guqin/review/)**：三张谱页各试读一列，共 42 框，其中 29 个谱字提供构件候选。与上面的 20 字校对是两个独立任务。[评审说明](review/README.md)
+**[打开分框评审](https://lzfcc.github.io/guqin/review/)**：双列版包含三张谱页各两列，共 78 框，其中 56 个谱字提供构件候选。与上面的 20 字校对是两个独立任务。[评审说明](review/README.md)
 
 当前网页展示预先生成的结果，不会自动识别上传的新图。[实验报告](experiments/README.md) · [一键识谱路线图 M1–M7](docs/superpowers/plans/2026-12-20-guqin.md#一键识谱路线图)
 

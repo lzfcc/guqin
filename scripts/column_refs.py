@@ -47,5 +47,6 @@ with ZipFile(ARCHIVE) as archive:
                 draw.text((slot*160+6, line*178+150), text, font=font, fill=0)
         sheet.save(out / f'{name}.png')
         print(name, len(targets))
-assert len(records) == 29 and all(len(refs) == 5 for refs in records.values())
+assert len(records) == sum(row[4] == '谱字' for column in columns for row in column['rows'])
+assert all(len(refs) == 5 for refs in records.values())
 (out / 'refs.json').write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding='utf8')

@@ -27,10 +27,12 @@ section{min-width:0}#scroll{overflow:auto;height:565px;background:#dce9e3;paddin
 dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-radius:6px}dialog::backdrop{background:#16382c77}
 @media(max-width:850px){article{grid-template-columns:170px 1fr;gap:16px}article section:first-child{grid-row:span 2}#strip{width:100px}#crop{height:160px}canvas{max-height:150px}#scroll{height:680px}}
 @media(max-width:540px){header,main,footer{padding:12px}h1{font-size:23px}article{grid-template-columns:104px minmax(0,1fr);gap:10px}#strip{width:68px;margin-left:26px}#scroll{height:530px}.row{gap:6px}h2{font-size:17px}strong{font-size:20px}button{padding:7px}nav{gap:5px}#crop{height:125px}canvas{max-height:117px}article section:last-child{grid-column:2}}
+nav{margin-bottom:8px}#columnTabs{margin-bottom:18px}#columnTabs button{padding:6px}
 </style>
 <header><h1>琴谱试读 · 分框评审</h1><a href="../index.html">天闻阁 20 字</a><small id="progress"></small><button id="export" class="primary">导出 JSON</button></header>
 <main>
   <nav aria-label="原谱节选"></nav>
+  <nav id="columnTabs" aria-label="谱列"></nav>
   <article>
     <section><h2>原列 · AI 框</h2><div id="scroll"><div id="strip"><img id="scan" alt="原谱单列节选"></div></div></section>
     <section>
@@ -51,8 +53,8 @@ dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-ra
     </section>
   </article>
 </main>
-<footer>网络谱页单列节选 · 2026-12-21　谱字参照 <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k</a>（Liu, yingkai，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）试读，未经琴人核定。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
-<dialog id="dialog"><h2>三列评审记录</h2><textarea id="preview" readonly rows="12" aria-label="导出数据"></textarea><div class="row"><a id="file" download="guqin-columns-review.json">下载 JSON</a><button id="copy">全选文本</button><form method="dialog"><button>关闭</button></form></div></dialog>
+<footer>网络谱页双列节选 · 2026-12-21　谱字参照 <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k</a>（Liu, yingkai，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）试读，未经琴人核定。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
+<dialog id="dialog"><h2>六列评审记录</h2><textarea id="preview" readonly rows="12" aria-label="导出数据"></textarea><div class="row"><a id="file" download="guqin-columns-review.json">下载 JSON</a><button id="copy">全选文本</button><form method="dialog"><button>关闭</button></form></div></dialog>
 <script src="columns.js"></script>
 <script src="readings.js"></script>
 <script>
@@ -145,9 +147,18 @@ function select(entry) {
   byId('next').disabled=entry===entries.at(-1);
   for(const field of fields) byId(field).value=review(id)[field];
   byId('columnNote').value=drafts[column.id]??'';
-  [...nav.children].forEach((tab,pos)=>tab.setAttribute('aria-pressed',columns[pos]===column));
   reveal();
   if(changed) {
+    [...nav.children].forEach((tab,pos)=>tab.setAttribute('aria-pressed',sources[pos]===column.source));
+    const tabs=byId('columnTabs');
+    tabs.replaceChildren();
+    columns.filter(item=>item.source===column.source).forEach((item,pos)=>{
+      const button=document.createElement('button');
+      button.textContent=`${pos===0?'首列':'次列'} · ${item.rows.length} 框`;
+      button.setAttribute('aria-pressed',item===column);
+      button.onclick=()=>select(entries.find(entry=>entry.column===item));
+      tabs.append(button);
+    });
     strip.replaceChildren(scan);
     canvas.width=0;
     scan.src=`${column.id}.png`;
@@ -155,10 +166,11 @@ function select(entry) {
   } else draw();
 }
 scan.onload=draw;
-columns.forEach((column,pos)=>{
+const sources=[...new Set(columns.map(column=>column.source))];
+sources.forEach((source,pos)=>{
   const button=document.createElement('button');
-  button.textContent=`图 ${pos+1} · ${column.rows.length} 框`;
-  button.onclick=()=>select(entries.find(item=>item.column===column));
+  button.textContent=`图 ${pos+1}`;
+  button.onclick=()=>select(entries.find(item=>item.column.source===source));
   nav.append(button);
 });
 byId('prev').onclick=()=>select(entries[entries.indexOf(current)-1]);
@@ -166,7 +178,7 @@ byId('next').onclick=()=>select(entries[entries.indexOf(current)+1]);
 byId('blind').onchange=reveal;
 for(const field of [...fields,'columnNote']) byId(field).oninput=save;
 byId('export').onclick=()=>{
-  const data={version:'guqin:columns:20261221:v2',columns:columns.map(column=>({source:column.source,title:column.title,note:drafts[column.id]??'',
+  const data={version:'guqin:columns:20261221:v2',columns:columns.map(column=>({id:column.id,source:column.source,title:column.title,note:drafts[column.id]??'',
     records:entries.filter(item=>item.column===column).map(({id,row})=>({id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],originalText:row[5],aiText:readings[id]?.[0] ?? row[5],reviewHint:readings[id]?.[1],...review(id)}))}))};
   byId('preview').value=JSON.stringify(data,null,2);
   byId('file').href=URL.createObjectURL(new Blob([byId('preview').value],{type:'application/json'}));
