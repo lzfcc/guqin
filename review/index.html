@@ -36,7 +36,9 @@ dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-ra
     <section>
       <h2 id="title"></h2><div id="crop"><canvas aria-label="当前框原始裁片"></canvas></div>
       <div class="row"><b id="number"></b><label><input type="checkbox" id="blind"> 隐藏试读</label></div>
-      <p>AI 试读 · 未校</p><strong id="guess"></strong>
+      <p id="method"></p><strong id="guess"></strong>
+      <p id="reason"></p>
+      <details id="baseline"><summary>首次读形记录</summary><small id="original"></small></details>
     </section>
     <section>
       <div class="row"><button id="prev">上一框</button><button id="next" class="primary">下一框</button></div>
@@ -49,9 +51,10 @@ dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-ra
     </section>
   </article>
 </main>
-<footer>网络谱页单列节选 · 2026-12-21　指定一列后由视觉助手直接估框、转录，未使用相似字检索。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
+<footer>网络谱页单列节选 · 2026-12-21　谱字参照 <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k</a>（Liu, yingkai，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）试读，未经琴人核定。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
 <dialog id="dialog"><h2>三列评审记录</h2><textarea id="preview" readonly rows="12" aria-label="导出数据"></textarea><div class="row"><a id="file" download="guqin-columns-review.json">下载 JSON</a><button id="copy">全选文本</button><form method="dialog"><button>关闭</button></form></div></dialog>
 <script src="columns.js"></script>
+<script src="readings.js"></script>
 <script>
 const byId = id => document.getElementById(id);
 const key = 'guqin:columns:20261221:v1';
@@ -67,14 +70,24 @@ try {
   byId('status').textContent='无法读取本地草稿，请导出备份';
 }
 function review(id) {
-  return {boundary:'未评',verdict:'未评',reading:'',notes:'',...drafts[id]};
+  const draft={boundary:'未评',verdict:'未评',reading:'',notes:'',...drafts[id]};
+  if(readings[id]) {
+    draft.originalVerdict ??= draft.verdict;
+    draft.verdict=draft.aidedVerdict ?? '未评';
+  }
+  return draft;
 }
 function progress() {
   const count = entries.filter(({id})=>review(id).boundary!=='未评' && review(id).verdict!=='未评').length;
   byId('progress').textContent=`两项已评 ${count} / ${entries.length}`;
 }
 function save() {
-  drafts[current.id]=Object.fromEntries(fields.map(field=>[field,byId(field).value]));
+  const values=Object.fromEntries(fields.map(field=>[field,byId(field).value]));
+  if(readings[current.id]) {
+    values.aidedVerdict=values.verdict;
+    values.verdict=review(current.id).originalVerdict;
+  }
+  drafts[current.id]=values;
   drafts[current.column.id]=byId('columnNote').value;
   progress();
   if (!writable) return;
@@ -112,8 +125,15 @@ function draw() {
   if(offset<0 || offset+active.offsetHeight>panel.clientHeight) panel.scrollTop+=offset-panel.clientHeight/3;
 }
 function reveal() {
-  byId('guess').textContent=byId('blind').checked?'···':current.row[5];
-  byId('verdict').disabled=byId('blind').checked;
+  const blind=byId('blind').checked;
+  const candidate=readings[current.id];
+  byId('method').textContent=candidate?'构件试读 · 待核':'原页试读 · 待核';
+  byId('guess').textContent=blind?'···':candidate?.[0] ?? current.row[5];
+  byId('reason').textContent=blind?'':candidate?.[1] ?? '';
+  byId('baseline').hidden=blind || !candidate;
+  byId('baseline').open=false;
+  byId('original').textContent=blind?'':current.row[5]+' · 原评：'+review(current.id).originalVerdict;
+  byId('verdict').disabled=blind;
 }
 function select(entry) {
   const changed=current?.column!==entry.column;
@@ -146,8 +166,8 @@ byId('next').onclick=()=>select(entries[entries.indexOf(current)+1]);
 byId('blind').onchange=reveal;
 for(const field of [...fields,'columnNote']) byId(field).oninput=save;
 byId('export').onclick=()=>{
-  const data={version:key,columns:columns.map(column=>({source:column.source,title:column.title,note:drafts[column.id]??'',
-    records:entries.filter(item=>item.column===column).map(({id,row})=>({id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],aiText:row[5],...review(id)}))}))};
+  const data={version:'guqin:columns:20261221:v2',columns:columns.map(column=>({source:column.source,title:column.title,note:drafts[column.id]??'',
+    records:entries.filter(item=>item.column===column).map(({id,row})=>({id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],originalText:row[5],aiText:readings[id]?.[0] ?? row[5],reviewHint:readings[id]?.[1],...review(id)}))}))};
   byId('preview').value=JSON.stringify(data,null,2);
   byId('file').href=URL.createObjectURL(new Blob([byId('preview').value],{type:'application/json'}));
   byId('dialog').showModal();
