@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>琴谱试读 · AI 分框评审</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183e36;--jade:#126451;--red:#ad3b2b;--line:#cedad3}
+body{margin:0;color:var(--ink);background:linear-gradient(110deg,#edf4f0,#fafbf8);min-height:100vh;font:15px/1.55 'Microsoft YaHei',sans-serif}
+header,main,footer{max-width:1030px;margin:auto;padding:20px 28px}
+header,.row,nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+header{border-bottom:1px solid var(--line)}a{color:var(--jade)}
+h1,h2,strong{font-family:'STKaiti','KaiTi','SimSun',serif;margin:0}h1{font-size:28px}h2{font-size:20px}strong{font-size:24px;color:var(--red);overflow-wrap:anywhere}
+small,footer{font-size:13px;color:#526b65}footer{border-top:1px solid var(--line)}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid #b8cac1;background:white;border-radius:5px;padding:8px 10px;min-width:0}
+button,select{cursor:pointer}button:disabled{opacity:.45;cursor:default}button:hover{border-color:var(--jade)}button:focus-visible{outline:3px solid #df9244}
+.primary,[aria-pressed=true]{color:white;background:var(--jade);border-color:var(--jade)}
+nav{justify-content:start;margin-bottom:20px}nav button{flex:1}
+article{display:grid;grid-template-columns:220px 1fr 1.35fr;gap:26px;align-items:start}
+section{min-width:0}#scroll{overflow:auto;height:565px;background:#dce9e3;padding:12px 0;margin-top:12px}
+#strip{position:relative;margin:auto;width:118px}#strip img{width:100%;display:block}
+.box{position:absolute;background:#12645108;border:1px solid #126451aa;border-radius:0;padding:0}
+.box span{position:absolute;right:calc(100% + 3px);top:0;font:12px/18px Consolas,monospace;color:white;background:var(--jade);width:21px}
+.box[aria-current=true]{outline:2px solid var(--red);border-color:white;background:#ad3b2b12}.box[aria-current=true] span{background:var(--red)}
+#crop{margin:12px 0;display:grid;place-items:center;background:white;height:230px;border:1px solid var(--line)}canvas{max-width:96%;max-height:218px}
+.field{display:grid;gap:4px;margin:12px 0}input[type=checkbox]{accent-color:var(--jade)}textarea{resize:vertical;width:100%}
+dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-radius:6px}dialog::backdrop{background:#16382c77}
+@media(max-width:850px){article{grid-template-columns:170px 1fr;gap:16px}article section:first-child{grid-row:span 2}#strip{width:100px}#crop{height:160px}canvas{max-height:150px}#scroll{height:680px}}
+@media(max-width:540px){header,main,footer{padding:12px}h1{font-size:23px}article{grid-template-columns:104px minmax(0,1fr);gap:10px}#strip{width:68px;margin-left:26px}#scroll{height:530px}.row{gap:6px}h2{font-size:17px}strong{font-size:20px}button{padding:7px}nav{gap:5px}#crop{height:125px}canvas{max-height:117px}article section:last-child{grid-column:2}}
+</style>
+<header><h1>琴谱试读 · 分框评审</h1><a href="../index.html">天闻阁 20 字</a><small id="progress"></small><button id="export" class="primary">导出 JSON</button></header>
+<main>
+  <nav aria-label="原谱节选"></nav>
+  <article>
+    <section><h2>原列 · AI 框</h2><div id="scroll"><div id="strip"><img id="scan" alt="原谱单列节选"></div></div></section>
+    <section>
+      <h2 id="title"></h2><div id="crop"><canvas aria-label="当前框原始裁片"></canvas></div>
+      <div class="row"><b id="number"></b><label><input type="checkbox" id="blind"> 隐藏试读</label></div>
+      <p>AI 试读 · 未校</p><strong id="guess"></strong>
+    </section>
+    <section>
+      <div class="row"><button id="prev">上一框</button><button id="next" class="primary">下一框</button></div>
+      <label class="field">分框<select id="boundary"><option>未评</option><option>合适</option><option>截断笔画</option><option>应与前框合并</option><option>应与后框合并</option><option>应拆开</option><option>非谱字或误检</option><option>存疑</option></select></label>
+      <label class="field">AI 试读<select id="verdict"><option>未评</option><option>相符</option><option>部分相符</option><option>不符</option><option>需上下文</option><option>存疑</option></select></label>
+      <label class="field">我的释读<input id="reading" autocomplete="off"></label>
+      <label class="field">本框校记<textarea id="notes" rows="2"></textarea></label>
+      <label class="field">整列漏字、顺序与小注<textarea id="columnNote" rows="2"></textarea></label>
+      <small id="status" role="status">当前浏览器草稿</small>
+    </section>
+  </article>
+</main>
+<footer>网络谱页单列节选 · 2026-12-21　指定一列后由视觉助手直接估框、转录，未使用相似字检索。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
+<dialog id="dialog"><h2>三列评审记录</h2><textarea id="preview" readonly rows="12" aria-label="导出数据"></textarea><div class="row"><a id="file" download="guqin-columns-review.json">下载 JSON</a><button id="copy">全选文本</button><form method="dialog"><button>关闭</button></form></div></dialog>
+<script src="columns.js"></script>
+<script>
+const byId = id => document.getElementById(id);
+const key = 'guqin:columns:20261221:v1';
+const fields = ['boundary','verdict','reading','notes'];
+const entries = columns.flatMap(column => column.rows.map((row,index)=>({column,row,index,id:`${column.id}-${index+1}`})));
+let drafts = {}, writable = true, current;
+try {
+  const data = JSON.parse(localStorage.getItem(key) ?? '{}');
+  if (!data || typeof data !== 'object' || Array.isArray(data)) throw Error();
+  drafts = data;
+} catch {
+  writable=false;
+  byId('status').textContent='无法读取本地草稿，请导出备份';
+}
+function review(id) {
+  return {boundary:'未评',verdict:'未评',reading:'',notes:'',...drafts[id]};
+}
+function progress() {
+  const count = entries.filter(({id})=>review(id).boundary!=='未评' && review(id).verdict!=='未评').length;
+  byId('progress').textContent=`两项已评 ${count} / ${entries.length}`;
+}
+function save() {
+  drafts[current.id]=Object.fromEntries(fields.map(field=>[field,byId(field).value]));
+  drafts[current.column.id]=byId('columnNote').value;
+  progress();
+  if (!writable) return;
+  try {
+    localStorage.setItem(key,JSON.stringify(drafts));
+    byId('status').textContent='已保存到本机';
+  } catch { byId('status').textContent='保存失败，请导出备份'; }
+}
+const scan=byId('scan'), strip=byId('strip'), nav=document.querySelector('nav');
+const canvas=document.querySelector('canvas');
+function draw() {
+  if (!scan.complete || !scan.naturalWidth) return;
+  const [left,top]=current.column.origin;
+  const [x1,y1,x2,y2]=current.row;
+  canvas.width=(x2-x1)*6;
+  canvas.height=(y2-y1)*6;
+  canvas.getContext('2d').drawImage(scan,x1-left,y1-top,x2-x1,y2-y1,0,0,canvas.width,canvas.height);
+  for(const box of strip.querySelectorAll('button')) box.remove();
+  for (const entry of entries.filter(item=>item.column===current.column)) {
+    const [start,upper,end,lower]=entry.row;
+    const box=document.createElement('button');
+    box.className='box';
+    box.setAttribute('aria-current',entry===current);
+    box.setAttribute('aria-label',`第 ${entry.index+1} 框`);
+    const marker=document.createElement('span');
+    marker.textContent=entry.index+1;
+    box.append(marker);
+    Object.assign(box.style,{left:`${100*(start-left)/scan.naturalWidth}%`,top:`${100*(upper-top)/scan.naturalHeight}%`,width:`${100*(end-start)/scan.naturalWidth}%`,height:`${100*(lower-upper)/scan.naturalHeight}%`});
+    box.onclick=()=>select(entry);
+    strip.append(box);
+  }
+  const active=strip.querySelector('[aria-current=true]');
+  const panel=byId('scroll');
+  const offset=active.getBoundingClientRect().top-panel.getBoundingClientRect().top;
+  if(offset<0 || offset+active.offsetHeight>panel.clientHeight) panel.scrollTop+=offset-panel.clientHeight/3;
+}
+function reveal() {
+  byId('guess').textContent=byId('blind').checked?'···':current.row[5];
+  byId('verdict').disabled=byId('blind').checked;
+}
+function select(entry) {
+  const changed=current?.column!==entry.column;
+  current=entry;
+  const {column,index,id,row}=current;
+  byId('title').textContent=column.title;
+  byId('number').textContent=`${index+1} / ${column.rows.length} · ${row[4]}`;
+  byId('prev').disabled=entry===entries[0];
+  byId('next').disabled=entry===entries.at(-1);
+  for(const field of fields) byId(field).value=review(id)[field];
+  byId('columnNote').value=drafts[column.id]??'';
+  [...nav.children].forEach((tab,pos)=>tab.setAttribute('aria-pressed',columns[pos]===column));
+  reveal();
+  if(changed) {
+    strip.replaceChildren(scan);
+    canvas.width=0;
+    scan.src=`${column.id}.png`;
+    byId('scroll').scrollTop=0;
+  } else draw();
+}
+scan.onload=draw;
+columns.forEach((column,pos)=>{
+  const button=document.createElement('button');
+  button.textContent=`图 ${pos+1} · ${column.rows.length} 框`;
+  button.onclick=()=>select(entries.find(item=>item.column===column));
+  nav.append(button);
+});
+byId('prev').onclick=()=>select(entries[entries.indexOf(current)-1]);
+byId('next').onclick=()=>select(entries[entries.indexOf(current)+1]);
+byId('blind').onchange=reveal;
+for(const field of [...fields,'columnNote']) byId(field).oninput=save;
+byId('export').onclick=()=>{
+  const data={version:key,columns:columns.map(column=>({source:column.source,title:column.title,note:drafts[column.id]??'',
+    records:entries.filter(item=>item.column===column).map(({id,row})=>({id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],aiText:row[5],...review(id)}))}))};
+  byId('preview').value=JSON.stringify(data,null,2);
+  byId('file').href=URL.createObjectURL(new Blob([byId('preview').value],{type:'application/json'}));
+  byId('dialog').showModal();
+};
+byId('copy').onclick=()=>byId('preview').select();
+byId('dialog').onclose=()=>URL.revokeObjectURL(byId('file').href);
+progress();
+select(entries[0]);
+</script>
+</html>
