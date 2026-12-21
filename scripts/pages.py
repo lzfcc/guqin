@@ -11,6 +11,11 @@ from pathlib import Path
 
 from PIL import Image
 
+if __package__:
+    from .second_read import v2_fingerprint
+else:
+    from second_read import v2_fingerprint
+
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ('谱字', '小字', '题署', '歌词', '圈记')
@@ -57,7 +62,7 @@ def attach_history(page, image, columns, layouts):
             page['history'].append(dict(old, matches=matches))
 
 
-def build(images, folder, output, history=None):
+def build(images, folder, output, history=None, second_read=None):
     if output.exists():
         raise FileExistsError(f'不会覆盖已有输出: {output}')
     layouts = {}
@@ -84,12 +89,27 @@ def build(images, folder, output, history=None):
             attach_history(page, im.convert('RGB'), columns, layouts)
             sources.append(f'data:{im.get_format_mimetype()};base64,{base64.b64encode(raw).decode()}')
             pages.append(page)
-    payload = json.dumps(dict(version='guqin.pages/1', coordinates='original-pixel-xyxy-exclusive',
-                              pages=pages, kinds=KINDS), ensure_ascii=False)
+    data = dict(version='guqin.pages/1', coordinates='original-pixel-xyxy-exclusive',
+                pages=pages, kinds=KINDS)
+    payload = json.dumps(data, ensure_ascii=False)
+    fingerprint = hashlib.sha256(payload.encode()).hexdigest()
+    if second_read:
+        frozen = json.loads(second_read.read_text('utf8'))
+        if frozen['version'] != 'guqin.second-read/1' or frozen['fingerprint'] != fingerprint:
+            raise ValueError('V2 与原始页面指纹不匹配')
+        regions = (r for page in pages for r in page['regions'])
+        for region, row in zip(regions, frozen['rows'], strict=True):
+            if (region['id'] != row['id'] or region['candidate'] != row['v1']
+                    or not isinstance(row['v2'], str) or not row['v2'].strip()):
+                raise ValueError(f"V2 框号或释读不匹配: {region['id']}")
+            region['candidate'] = row['v2']
+        data['prefill'] = 'V2'
+        payload = json.dumps(data, ensure_ascii=False)
+        fingerprint = v2_fingerprint(frozen)
     template = (ROOT / 'review' / 'pages.html').read_text('utf8')
     script = (ROOT / 'review' / 'pages.js').read_text('utf8')
     html = template.replace('/* editor */', script).replace('/* images */', json.dumps(sources))
-    html = html.replace('/* fingerprint */', hashlib.sha256(payload.encode()).hexdigest())
+    html = html.replace('/* fingerprint */', fingerprint)
     html = html.replace('/* pages */', payload.replace('<', '\\u003c'))
     output.mkdir(parents=True)
     (output / 'review.html').write_text(html, encoding='utf8')
@@ -102,5 +122,6 @@ if __name__ == '__main__':
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--history', type=Path)
+    parser.add_argument('--second-read', type=Path, help='使用已冻结的 V2 释读预填')
     args = parser.parse_args()
-    build(args.images, args.data, args.output, args.history)
+    build(args.images, args.data, args.output, args.history, args.second_read)

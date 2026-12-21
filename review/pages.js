@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const {pages, kinds} = sourceData;
+const {pages, kinds, prefill='V1'} = sourceData;
+$('edition').textContent = `${prefill} 预填`;
 const version = 'guqin.pages.review/1';
 const key = `${version}:${fingerprint}`;
 const statuses = ['未校', '已校', '存疑'];
@@ -369,7 +370,7 @@ $('layer').onpointerup = e => {
 };
 
 $('export').onclick = () => {
-  const data = {version, fingerprint, coordinates:'original-pixel-xyxy-exclusive', pages, drafts};
+  const data = {version, fingerprint, prefill, coordinates:'original-pixel-xyxy-exclusive', pages, drafts};
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   link.download = 'guqin-pages-review.json';

@@ -1,5 +1,37 @@
 # 免训练识谱实验
 
+## 实验 04：视觉索引与独立复核
+
+### M3 检索
+
+先按[谱例库说明](../README.md#换机器后恢复谱例库)重建 `output/library`，另需本地 Jianzipu-13k ZIP。以下从仓库根目录运行；批量查询使用与发布版匹配的 `result.json` 和原图，见[整页打包](../review/README.md#从本机判读打包)。
+
+```powershell
+uv run --python 3.12 .\scripts\visual_index.py build
+uv run --python 3.12 .\scripts\visual_index.py query .\output\pages\crops\test02\test02-67.png --exclude-source test02.webp
+New-Item -ItemType Directory -Force .\output\m35
+uv run --python 3.12 .\scripts\visual_index.py pages .\output\pages\result.json .\output\m35\evidence.json
+```
+
+- 13,607 个天闻阁样本排除 310 个保留字，20 个已校编号优先采用本地参考而不重复计算。加上 75 个六列参考，共 13,372 个唯一编号。标签来源 `dataset`、`accepted`、`reading` 分别表示数据集、琴人接受原读、琴人填写释读。`split` 和 `pending` 不入参考库。
+- `output/visual.npz` 缓存归一化笔画梯度和来源。查询核对原始 ZIP、清单、参考图、特征实现和依赖版本，失效时用 `--index .\output\新索引.npz build` 另建；查询也须指定同一路径。索引不覆盖旧文件。
+- `whole` 为整字，`head` 为墨迹包围盒顶部 40% 的近似对照，**不是已经切分的语义构件**。每路取最多五个不同标签，分数表示视觉相似度而非置信度。七页按类别查 377 个谱字和 245 个小字；圈记、歌词和题署不套用谱字库。排除同来源页标签，另在 `peers` 给出同页其他谱字的上部近邻编号，不读取候选文字。字形大小、扫描质量会影响排名。
+
+### M3.5 复核与比较
+
+独立助手按版式分组。第一轮只看整页与按编号排列的裁片，在各组目录保存 `blind.json`（框号到独立读法）。第二轮才看 V1，保存 `review.json`（框号到 `decision`、`reason`，改判或存疑另填 `text`）与 `layout.txt`。`keep` 表示接受，`change` 提请裁决，`flag` 保留分歧。每条改判须主审填写裁决（框号到 `text`、`reason`，已见案例加 `known: true`）。框号与 V1 对齐，不在此轮改框。检索用于主审对照，不是盲读输入。
+
+```powershell
+uv run --python 3.12 .\scripts\second_read.py freeze .\output\pages\result.json .\output\m35\evidence.json .\output\m35\decisions.json .\output\m35\v2.json .\output\m35\early .\output\m35\songs .\output\m35\red
+uv run --python 3.12 .\scripts\second_read.py compare .\output\m35\v2.json .\guqin-pages-review.json .\output\m35\comparison.json
+```
+
+冻结命令输出 SHA-256，不覆盖现有文件；实验输入、索引及回传文件保留在本机。比较时按 `prefill` 核对预填指纹（旧导出缺省 V1）。`changedCandidates` 单列 15 个改判框中已校且结构未变的结果，含已见案例：`v2Only` 确认 V2，`v1Only` 改回 V1，`neither` 另写答案。`counts` 另计已见案例，其余同框同类别已校结果按上述分类及 `both`（两版一致）统计。标点、异体和等价写法须人工复查；琴人看到 V2 预填，不能把字符串一致率当作盲测准确率。结构变更、增删、存疑和未校另计。
+
+**2026-12-22 冻结记录。** V1 为 `b1af465` 的七页 736 框。三组独立初读后复核：664 保留、56 存疑、16 建议改判。主审采用 15 条；`test03-34` 的指位建议与琴人旧评相左，暂保留原读。V2 SHA-256：`a72c651618b62865c9ccdefa5226111a6b113034887919dd52f837985661fc97`。请在复校回传前勿将分歧表发给校对人。
+
+已见回归组 `test02-67` 上部同页最近邻是 `85`（历五），但整字异页前五没有历七。独立初读对 `67`、`69` 均记「历？」；对照后区分厂与尸，V2 将 `67→68` 改为历七、六（承历七），保留 `69` 擘七、`85` 历五。四框排除后有 13 项新改判候选，尚未验证对错。另需复核双排小字顺序、跨栏承前和 `test03-34` 越栏笔画。
+
 ## 实验 03：网络谱页三列试读 · 2026-12-21
 
 与实验 02 的九个手工框不同，这次指定列而不提供字框。独立视觉助手直接读整图，提出 42 个框并转录；其中 20 条带问号。项目发起人初看分框和小字基本可用，但谱字有明显的形似汉字误读。这是定性反馈，不是专家验收。

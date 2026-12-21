@@ -13,10 +13,12 @@
 每张原图对应一个同名 `.tsv`，UTF-8 无表头，每行用制表符分隔：栏号（从 1 开始）、类别（谱字、小字、圈记、题署、歌词）、左、上、右、下、试读。坐标用原图像素，右下不含；按实际阅读顺序排列，疑处标 `？`。打包器不负责识别。示例（输出目录须不存在）：
 
 ```powershell
-uv run --python 3.12 .\scripts\pages.py .\test01.webp .\test02.webp .\test03.jpg .\test04.jpg .\test05.jpg .\test06.webp .\test08.webp --data .\output\m26 --history .\guqin-columns-review.json --output .\output\pages
+uv run --python 3.12 .\scripts\pages.py .\test01.webp .\test02.webp .\test03.jpg .\test04.jpg .\test05.jpg .\test06.webp .\test08.webp --data .\output\m26 --history .\guqin-columns-review.json --second-read .\output\m35\v2.json --output .\output\pages-v2
 ```
 
-可省略 `--history`。指定时通过 Node.js 读取旧列原点，逐像素验证同名原图的对应列，再按框交叠关联，位置相近不代表释读相同。`result.json` 为整页初稿 `guqin.pages/1`；复校导出 `guqin.pages.review/1` 保留初稿、来源框、编辑记录与各页最新草稿。两者不适用固定六列转换器。确认后的增量入库另行处理。
+不带 `--second-read` 时生成 V1。指定冻结版时须与 V1 数据匹配，只替换候选，不嵌入内部审核意见。两版草稿和回传文件按指纹隔离，不混用。
+
+可省略 `--history`。指定时通过 Node.js 读取旧列原点，逐像素验证同名原图的对应列，再按框交叠关联，位置相近不代表释读相同。`result.json` 为整页初稿 `guqin.pages/1`；复校导出 `guqin.pages.review/1` 保留预填版本、来源框、编辑记录与各页最新草稿。两者不适用固定六列转换器。确认后的增量入库另行处理。
 
 ## 双列扩样 · 2026-12-21
 
