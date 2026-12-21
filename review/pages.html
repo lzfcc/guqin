@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>琴谱 · 整页复校</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#243733;background:#f5f3ec;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+header,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+header{background:#153f3a;color:white;padding:12px 20px}
+header strong{font:600 21px serif;letter-spacing:3px;margin-right:8px}
+#save{margin-left:auto;font-size:13px}
+button,select,input,textarea{border:1px solid #bccbc3;background:white;border-radius:6px;font:inherit;color:inherit;padding:5px 9px;min-width:0}
+button,select{cursor:pointer;color:#17453f}
+button:hover:not(:disabled),button.active{background:#d8eee5;border-color:#377466}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:#21695b;color:white}
+button.primary:hover:not(:disabled){background:#13473e}
+button.danger,#error{color:#a23022}
+#error:not(:empty){background:#ffe9dd;padding:8px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:calc(100dvh - 62px)}
+article{display:flex;flex-direction:column;min-height:0;min-width:0}
+nav,aside{background:#fffefa;padding:12px}
+nav{border-bottom:1px solid #d4d8cc}
+#viewport,aside{overflow:auto}
+#viewport{background:#dedfd8;flex:1;padding:16px}
+#paper{position:relative;margin:auto;box-shadow:0 4px 12px #182c2822}
+#scan{display:block;width:100%;user-select:none}
+#layer{position:absolute;inset:0}
+#layer.edit{cursor:crosshair;touch-action:none}
+#layer i{position:absolute;outline:1px solid #067787aa;cursor:pointer;background:#17aec507}
+#layer i.done{outline-color:#448534}
+#layer i.doubt{outline-color:#c68a00}
+#layer i.current,#layer i:hover{outline:3px solid #d03c21;background:#fc9a2333;z-index:1}
+#layer.edit i{pointer-events:none}
+#layer i.preview{outline:2px dashed #d03c21;background:#ffcc7755;z-index:2}
+aside{border-left:1px solid #cdd5ce}
+aside>*{margin:0 0 10px}
+small,#progress,#stats,#instruction{font-size:13px;color:#52645f}
+#crop{display:block;width:100%;height:145px;object-fit:contain;background:#f3f1e9}
+dialog{width:min(1080px,95vw);border:none;border-radius:10px;color:inherit;background:#f5f3ec;padding:0}
+dialog::backdrop{background:#112d2bac}
+dialog nav{position:sticky;top:0;justify-content:space-between}
+#cards{padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:9px}
+#cards button{display:flex;flex-direction:column;align-items:center;gap:6px;overflow-wrap:anywhere}
+#cards canvas{width:100%;height:115px;object-fit:contain}
+#answers{background:#f2eee2;padding:10px;border-left:3px solid #a68a49;white-space:pre-wrap;overflow-wrap:anywhere}
+#reading,textarea,#jump{width:100%}
+#column{width:62px}
+summary{cursor:pointer;font-weight:600}
+details .row{margin-top:8px}
+@media(max-width:800px){main{display:block;height:auto}article{height:56dvh;position:sticky;top:0;z-index:3}aside{overflow:visible}#crop{height:105px}nav{padding:6px}#viewport{padding:6px}header{padding:8px}}
+</style>
+<header><strong>琴谱 · 整页复校</strong><select id="page" aria-label="选择原图"></select>
+<button id="export">导出全部 JSON</button><button id="load">载入复校</button><input id="file" type="file" accept=".json" hidden>
+<span id="save" role="status"></span></header>
+<div id="error" role="alert"></div>
+<main>
+<article>
+<nav>
+<button id="minus" aria-label="缩小">−</button><button id="fit">适宽</button><button id="plus" aria-label="放大">＋</button>
+<label><input type="checkbox" id="boxes" checked>显示框</label>
+<button id="add">补框</button><button id="redraw">重画</button><button id="split">上下拆</button><button id="vertical">左右拆</button>
+<button id="undo">撤销</button><button id="table">本页试读表</button>
+<span id="instruction"></span>
+</nav>
+<div id="viewport"><div id="paper"><img id="scan" alt="原谱整页" draggable="false"><div id="layer"></div></div></div>
+</article>
+<aside>
+<div id="progress"></div>
+<div class="row"><button id="prev">上一框</button><button id="next">下一框</button><button id="pending">下个未校</button></div>
+<select id="jump" aria-label="跳转到框"></select>
+<canvas id="crop"></canvas>
+<div class="row"><label>栏 <input id="column" type="number" min="1"></label><select id="kind" aria-label="类别"></select>
+<button id="up">顺序提前</button><button id="down">顺序延后</button></div>
+<div id="order" role="status">调序只改变校对和导出顺序，不移动原图上的框。</div>
+<label for="reading">释读 · 正确直接确认，有误请修改</label><input id="reading" autocomplete="off" placeholder="填写释读，疑处可留空">
+<textarea id="notes" rows="2" aria-label="校记" placeholder="校记、承前、异读或分框意见"></textarea>
+<div class="row"><select id="status" aria-label="复校状态"><option>未校</option><option>已校</option><option>存疑</option></select>
+<button id="reveal">查看原判与旧评</button></div>
+<div id="answers" hidden></div>
+<div class="row"><button class="primary" id="accept">确认并下一框</button><button id="merge">合并下一框</button><button class="danger" id="remove">删误框</button></div>
+<div id="stats"></div>
+<details><summary>校对说明</summary>
+从右向左逐栏核对。预填的释读不算已校，核对后点“确认并下一框”。点原图选框；补框、重画时拖出矩形，拆框时点分界线。再按工具或 Esc 取消。补框插在当前框后，栏号和顺序分别调整。拆合后请重新判读。红色为选中，绿色为已校，黄色为存疑。候选含旧评辅助结果，不是标准答案；旧框按位置关联，拆合后可能显示多条。按页统计可见窗口内的操作时间，空闲超过一分钟暂停。草稿只保存在当前浏览器，换设备前请导出全部 JSON，连同同版 HTML 私下交接。</details>
+</aside>
+</main>
+<dialog id="overview">
+<nav><strong id="title"></strong><button id="close">返回复校</button></nav>
+<div id="cards"></div>
+</dialog>
+<script>
+const sourceData = /* pages */;
+const images = /* images */;
+const fingerprint = '/* fingerprint */';
+/* editor */
+</script>
+</html>
