@@ -20,6 +20,19 @@
 
 节选自 Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始 JPEG 和标签，按曲和标签长度选样，排除官方保留集。曲内页码可能为估算值，20 字不代表总体准确率。
 
-仅重新生成样本时需要 PowerShell 7 和原始数据包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。完整数据集和本地参考谱页不随仓库分发。
+仅重新生成样本时需要 PowerShell 7 和原始数据包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。完整数据集不随仓库分发。
+
+## 换机器后恢复谱例库
+
+仓库包含本轮获准公开的[六列评审](guqin-columns-review.json)、[单字校对](jianzipu-review.json)、六张列图和 20 个内嵌单字样本。拉取后在仓库根目录使用 Node.js 24 和 uv 运行：
+
+```powershell
+uv run --python 3.12 .\scripts\library.py .\guqin-columns-review.json .\jianzipu-review.json .\output\library
+node .\scripts\result.mjs .\guqin-columns-review.json .\output\result.json
+```
+
+第一条命令生成 95 个可参考样本和 3 个待拆框样本；第二条生成可在分框评审页载入的标准结果。两者都不会覆盖已有输出。`output` 不随 Git 同步。
+
+重建不需要整页图。下一步 [M2.6 整页复校](docs/superpowers/plans/2026-12-20-guqin.md) 等待补齐原图，先试一页再扩至其余页。仓库公开，后续提交图片或评审文件前请确认发布授权并检查校记内容。
 
 [讨论与调研](docs/guqin.md) · [整页录入计划](docs/superpowers/plans/2026-12-20-guqin.md)

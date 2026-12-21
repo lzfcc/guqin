@@ -90,3 +90,5 @@ const columns = [
     [274,930,302,985,'小字','下七九']
   ]}
 ];
+
+if (typeof module !== 'undefined') module.exports = columns;

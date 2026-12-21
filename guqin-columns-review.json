@@ -1,0 +1,1469 @@
+{
+  "version": "guqin:columns:20261221:v2",
+  "columns": [
+    {
+      "id": "test01",
+      "source": "test01.webp",
+      "title": "最右谱列",
+      "note": "",
+      "records": [
+        {
+          "id": "test01-1",
+          "originalPixelXYXY": [
+            407,
+            75,
+            427,
+            115
+          ],
+          "aiKind": "小字",
+          "originalText": "上三二",
+          "aiText": "上三二",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test01-2",
+          "originalPixelXYXY": [
+            388,
+            121,
+            425,
+            161
+          ],
+          "aiKind": "谱字",
+          "originalText": "大四池？",
+          "aiText": "大四 · 注 · 挑七",
+          "reviewHint": "右上似四，左侧点画疑为注；下部挑内为七。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-3",
+          "originalPixelXYXY": [
+            408,
+            165,
+            427,
+            209
+          ],
+          "aiKind": "小字",
+          "originalText": "下四四",
+          "aiText": "下四四",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test01-4",
+          "originalPixelXYXY": [
+            389,
+            216,
+            424,
+            270
+          ],
+          "aiKind": "谱字",
+          "originalText": "足云巴？",
+          "aiText": "跪五 · 掐起",
+          "reviewHint": "与第 11 框对照，此处跪指旁只见五。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-5",
+          "originalPixelXYXY": [
+            387,
+            274,
+            425,
+            311
+          ],
+          "aiKind": "谱字",
+          "originalText": "日一双六四？",
+          "aiText": "撮 · 大五六 · 散四",
+          "reviewHint": "撮下分左右两组。左组徽位五待核，与第 12 框同形。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-6",
+          "originalPixelXYXY": [
+            407,
+            316,
+            427,
+            360
+          ],
+          "aiKind": "小字",
+          "originalText": "上四六",
+          "aiText": "上四六",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test01-7",
+          "originalPixelXYXY": [
+            388,
+            366,
+            424,
+            410
+          ],
+          "aiKind": "谱字",
+          "originalText": "大七凵六？",
+          "aiText": "就 · 挑六",
+          "reviewHint": "上部疑为就，需与大九区分。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-8",
+          "originalPixelXYXY": [
+            408,
+            416,
+            427,
+            446
+          ],
+          "aiKind": "小字",
+          "originalText": "下五",
+          "aiText": "下五",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test01-9",
+          "originalPixelXYXY": [
+            388,
+            451,
+            424,
+            491
+          ],
+          "aiKind": "谱字",
+          "originalText": "大五凵六？",
+          "aiText": "大五 · 挑六",
+          "reviewHint": "上部大、五；下部挑内为六。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-10",
+          "originalPixelXYXY": [
+            408,
+            496,
+            427,
+            514
+          ],
+          "aiKind": "小字",
+          "originalText": "立",
+          "aiText": "立",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "撞",
+          "notes": ""
+        },
+        {
+          "id": "test01-11",
+          "originalPixelXYXY": [
+            389,
+            521,
+            424,
+            577
+          ],
+          "aiKind": "谱字",
+          "originalText": "足云巴？",
+          "aiText": "跪五六 · 掐起",
+          "reviewHint": "较第 4 框多一个小六，徽分待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01-12",
+          "originalPixelXYXY": [
+            387,
+            580,
+            425,
+            618
+          ],
+          "aiKind": "谱字",
+          "originalText": "日一双六四？",
+          "aiText": "撮 · 大五六 · 散四",
+          "reviewHint": "与第 5 框同形，左组徽位五待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        }
+      ]
+    },
+    {
+      "id": "test01b",
+      "source": "test01.webp",
+      "title": "其八前 · 末列",
+      "note": "",
+      "records": [
+        {
+          "id": "test01b-1",
+          "originalPixelXYXY": [
+            364,
+            74,
+            383,
+            119
+          ],
+          "aiKind": "小字",
+          "originalText": "上四六",
+          "aiText": "上四六",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test01b-2",
+          "originalPixelXYXY": [
+            364,
+            125,
+            383,
+            164
+          ],
+          "aiKind": "小字",
+          "originalText": "泛已？",
+          "aiText": "泛已？",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "抓起",
+          "notes": ""
+        },
+        {
+          "id": "test01b-3",
+          "originalPixelXYXY": [
+            343,
+            166,
+            383,
+            207
+          ],
+          "aiKind": "谱字",
+          "originalText": "名？六七",
+          "aiText": "指法待辨 · 名七？ · 散六？",
+          "reviewHint": "下部似分两组，上部指法及左右归属待核。",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "潑·大四四·七·散·六",
+          "notes": "",
+          "aidedVerdict": "不符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01b-4",
+          "originalPixelXYXY": [
+            343,
+            209,
+            383,
+            253
+          ],
+          "aiKind": "谱字",
+          "originalText": "合七？",
+          "aiText": "轮七",
+          "reviewHint": "与轮七例字相近，七在下方。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test01b-5",
+          "originalPixelXYXY": [
+            364,
+            257,
+            383,
+            295
+          ],
+          "aiKind": "小字",
+          "originalText": "泛已？",
+          "aiText": "泛已？",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "抓起",
+          "notes": ""
+        },
+        {
+          "id": "test01b-6",
+          "originalPixelXYXY": [
+            343,
+            297,
+            383,
+            337
+          ],
+          "aiKind": "谱字",
+          "originalText": "撮？六三",
+          "aiText": "撮 · 散六 · 散三",
+          "reviewHint": "撮下两组疑为散六与散三，右组三横待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        }
+      ]
+    },
+    {
+      "id": "test02",
+      "source": "test02.webp",
+      "title": "樵人指路 · 题左首列",
+      "note": "",
+      "records": [
+        {
+          "id": "test02-1",
+          "originalPixelXYXY": [
+            282,
+            6,
+            322,
+            45
+          ],
+          "aiKind": "标记",
+          "originalText": "圈内色？",
+          "aiText": "圈内色？",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "泛起",
+          "notes": ""
+        },
+        {
+          "id": "test02-2",
+          "originalPixelXYXY": [
+            282,
+            52,
+            323,
+            102
+          ],
+          "aiKind": "谱字",
+          "originalText": "人七四丁",
+          "aiText": "食七 · 打四 / 勾四",
+          "reviewHint": "食指与七较清楚。下部直钩似打，亦近勾，待核。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "食七 · 打四",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-3",
+          "originalPixelXYXY": [
+            281,
+            106,
+            323,
+            153
+          ],
+          "aiKind": "谱字",
+          "originalText": "大七六凵",
+          "aiText": "大七 · 挑六",
+          "reviewHint": "上部大七；下部挑内为六。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-4",
+          "originalPixelXYXY": [
+            282,
+            156,
+            321,
+            209
+          ],
+          "aiKind": "小字",
+          "originalText": "右三作，左双夹？",
+          "aiText": "右三作，左双夹？",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "三作後抹六",
+          "notes": ""
+        },
+        {
+          "id": "test02-5",
+          "originalPixelXYXY": [
+            281,
+            210,
+            323,
+            254
+          ],
+          "aiKind": "谱字",
+          "originalText": "长？",
+          "aiText": "指法待辨",
+          "reviewHint": "下部三道曲笔。相似例字不足以确认，需结合后框的六。",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "長鎖",
+          "notes": "",
+          "aidedVerdict": "不符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-6",
+          "originalPixelXYXY": [
+            282,
+            266,
+            323,
+            301
+          ],
+          "aiKind": "谱字",
+          "originalText": "六",
+          "aiText": "六",
+          "reviewHint": "仅见数字，是否与第 5 框合读待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-7",
+          "originalPixelXYXY": [
+            282,
+            313,
+            324,
+            363
+          ],
+          "aiKind": "谱字",
+          "originalText": "大七四凵",
+          "aiText": "大七 · 挑四",
+          "reviewHint": "与第 9、13 框相似，右上七或九待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-8",
+          "originalPixelXYXY": [
+            282,
+            368,
+            325,
+            424
+          ],
+          "aiKind": "谱字",
+          "originalText": "夕七丁",
+          "aiText": "名九 · 打一 / 勾一",
+          "reviewHint": "左上名指待核；下部打、勾难分，与第 12 框对照。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "名九 · 打一",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-9",
+          "originalPixelXYXY": [
+            282,
+            425,
+            324,
+            473
+          ],
+          "aiKind": "谱字",
+          "originalText": "大九四凵",
+          "aiText": "大七 · 挑四",
+          "reviewHint": "下部挑四，右上七或九待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-10",
+          "originalPixelXYXY": [
+            281,
+            487,
+            326,
+            526
+          ],
+          "aiKind": "谱字",
+          "originalText": "五",
+          "aiText": "历五",
+          "reviewHint": "可能与下一框的四连读为历五四，暂不合框。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-11",
+          "originalPixelXYXY": [
+            285,
+            549,
+            324,
+            580
+          ],
+          "aiKind": "谱字",
+          "originalText": "四",
+          "aiText": "四",
+          "reviewHint": "仅见数字，可能承接前框的历五。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-12",
+          "originalPixelXYXY": [
+            282,
+            591,
+            326,
+            648
+          ],
+          "aiKind": "谱字",
+          "originalText": "夕九丁",
+          "aiText": "名九 · 打一 / 勾一",
+          "reviewHint": "同第 8 框，名指及打、勾之辨待核。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "名九 · 打一",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-13",
+          "originalPixelXYXY": [
+            282,
+            649,
+            325,
+            694
+          ],
+          "aiKind": "谱字",
+          "originalText": "大九四凵",
+          "aiText": "大七 · 挑四",
+          "reviewHint": "与第 7、9 框对照，右上七或九待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02-14",
+          "originalPixelXYXY": [
+            309,
+            695,
+            322,
+            706
+          ],
+          "aiKind": "标记",
+          "originalText": "小圈",
+          "aiText": "小圈",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "句號",
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "id": "test02b",
+      "source": "test02.webp",
+      "title": "樵人指路 · 题左次列",
+      "note": "",
+      "records": [
+        {
+          "id": "test02b-1",
+          "originalPixelXYXY": [
+            231,
+            4,
+            275,
+            50
+          ],
+          "aiKind": "谱字",
+          "originalText": "食？",
+          "aiText": "全扶？",
+          "reviewHint": "疑为复合指法，需结合下两框的三、四判读。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "全扶",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-2",
+          "originalPixelXYXY": [
+            232,
+            58,
+            275,
+            99
+          ],
+          "aiKind": "谱字",
+          "originalText": "三",
+          "aiText": "三",
+          "reviewHint": "仅转录数字，待核与前框的关系。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-3",
+          "originalPixelXYXY": [
+            235,
+            106,
+            274,
+            146
+          ],
+          "aiKind": "谱字",
+          "originalText": "四",
+          "aiText": "四",
+          "reviewHint": "未见独立的右手指法。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-4",
+          "originalPixelXYXY": [
+            231,
+            158,
+            275,
+            202
+          ],
+          "aiKind": "谱字",
+          "originalText": "历五",
+          "aiText": "历五",
+          "reviewHint": "与下框的四可能连读为历五四。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-5",
+          "originalPixelXYXY": [
+            235,
+            211,
+            275,
+            253
+          ],
+          "aiKind": "谱字",
+          "originalText": "四",
+          "aiText": "四",
+          "reviewHint": "可能承接历五，暂不补写。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-6",
+          "originalPixelXYXY": [
+            231,
+            257,
+            277,
+            313
+          ],
+          "aiKind": "谱字",
+          "originalText": "？七",
+          "aiText": "名九 · 勾一",
+          "reviewHint": "名指与九下见一横，右缘靠近栏线。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "名九 · 打一",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-7",
+          "originalPixelXYXY": [
+            231,
+            313,
+            277,
+            364
+          ],
+          "aiKind": "谱字",
+          "originalText": "大七挑四？",
+          "aiText": "大七 · 挑四",
+          "reviewHint": "右下小圈是否另记待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-8",
+          "originalPixelXYXY": [
+            229,
+            365,
+            277,
+            420
+          ],
+          "aiKind": "谱字",
+          "originalText": "？四",
+          "aiText": "名十 · 勾四",
+          "reviewHint": "名十与勾四例字相似，右边笔画贴栏。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "名十 · 打四",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-9",
+          "originalPixelXYXY": [
+            231,
+            420,
+            278,
+            478
+          ],
+          "aiKind": "谱字",
+          "originalText": "名九挑四？",
+          "aiText": "大九 · 挑六",
+          "reviewHint": "下部六与第 11 框五对照。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-10",
+          "originalPixelXYXY": [
+            231,
+            480,
+            278,
+            531
+          ],
+          "aiKind": "谱字",
+          "originalText": "名七打三？",
+          "aiText": "名十 · 勾三",
+          "reviewHint": "勾内三横，右上十待核。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "名十 · 打三",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-11",
+          "originalPixelXYXY": [
+            231,
+            531,
+            279,
+            591
+          ],
+          "aiKind": "谱字",
+          "originalText": "名九挑四？",
+          "aiText": "大九 · 挑五",
+          "reviewHint": "下方圈记另框，需核对与小注的关系。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test02b-12",
+          "originalPixelXYXY": [
+            258,
+            591,
+            275,
+            604
+          ],
+          "aiKind": "标记",
+          "originalText": "圈",
+          "aiText": "圈",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "句號",
+          "notes": ""
+        },
+        {
+          "id": "test02b-13",
+          "originalPixelXYXY": [
+            250,
+            605,
+            278,
+            646
+          ],
+          "aiKind": "小字",
+          "originalText": "二作？ / 三下？",
+          "aiText": "二作？ / 三下？",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "二作",
+          "notes": ""
+        },
+        {
+          "id": "test02b-14",
+          "originalPixelXYXY": [
+            231,
+            647,
+            276,
+            698
+          ],
+          "aiKind": "谱字",
+          "originalText": "打二？",
+          "aiText": "名十 · 勾一",
+          "reviewHint": "可能属于上方小注所引异读，是否入主谱待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        }
+      ]
+    },
+    {
+      "id": "test03",
+      "source": "test03.jpg",
+      "title": "关山月 · 第一段首列",
+      "note": "",
+      "records": [
+        {
+          "id": "test03-1",
+          "originalPixelXYXY": [
+            316,
+            59,
+            359,
+            122
+          ],
+          "aiKind": "谱字",
+          "originalText": "廿勹一",
+          "aiText": "散 · 勾一",
+          "reviewHint": "上部散音记号，下部勾内一横。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-2",
+          "originalPixelXYXY": [
+            319,
+            131,
+            359,
+            182
+          ],
+          "aiKind": "谱字",
+          "originalText": "勹二",
+          "aiText": "勾二",
+          "reviewHint": "勾内两横，未补写前字的散音记号。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-3",
+          "originalPixelXYXY": [
+            319,
+            195,
+            359,
+            242
+          ],
+          "aiKind": "谱字",
+          "originalText": "勹三",
+          "aiText": "勾三",
+          "reviewHint": "勾内三横，末横靠近外框。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-4",
+          "originalPixelXYXY": [
+            318,
+            248,
+            360,
+            309
+          ],
+          "aiKind": "谱字",
+          "originalText": "夕十七六凵？",
+          "aiText": "名十 · 绰？ · 挑六",
+          "reviewHint": "十下附笔是否为绰待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "名十 · 绰 · 挑六",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-5",
+          "originalPixelXYXY": [
+            318,
+            315,
+            360,
+            366
+          ],
+          "aiKind": "谱字",
+          "originalText": "大九兴？",
+          "aiText": "大九 · 罨六",
+          "reviewHint": "中部罨及下部六与例字相近。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-6",
+          "originalPixelXYXY": [
+            316,
+            368,
+            368,
+            419
+          ],
+          "aiKind": "谱字",
+          "originalText": "大九走？",
+          "aiText": "大七六 · 抹七",
+          "reviewHint": "右上七、六纵排，中部抹的笔画较密。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "大七六 · 潑七",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-7",
+          "originalPixelXYXY": [
+            338,
+            428,
+            367,
+            525
+          ],
+          "aiKind": "小字",
+          "originalText": "廿六女一？",
+          "aiText": "廿六女一？",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "散六如一",
+          "notes": ""
+        },
+        {
+          "id": "test03-8",
+          "originalPixelXYXY": [
+            324,
+            529,
+            366,
+            584
+          ],
+          "aiKind": "谱字",
+          "originalText": "宀合七？",
+          "aiText": "就？ · 指法待辨 · 七",
+          "reviewHint": "底部七较清楚。上部疑为就，中部未能确认。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "就·輪·七",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-9",
+          "originalPixelXYXY": [
+            345,
+            590,
+            371,
+            648
+          ],
+          "aiKind": "小字",
+          "originalText": "爪已已？",
+          "aiText": "爪已已？",
+          "boundary": "应拆开",
+          "verdict": "部分相符",
+          "reading": "抓起。泛起",
+          "notes": ""
+        },
+        {
+          "id": "test03-10",
+          "originalPixelXYXY": [
+            323,
+            648,
+            366,
+            698
+          ],
+          "aiKind": "谱字",
+          "originalText": "亻七四凵",
+          "aiText": "食七 · 挑四",
+          "reviewHint": "左上疑为食指，需核对本谱减写。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-11",
+          "originalPixelXYXY": [
+            318,
+            700,
+            364,
+            756
+          ],
+          "aiKind": "谱字",
+          "originalText": "早木六木一？",
+          "aiText": "撮 · 大九六 · 散一",
+          "reviewHint": "左组徽位九待核，右组疑为散一。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "撮·大七·六·中七·一",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-12",
+          "originalPixelXYXY": [
+            344,
+            757,
+            364,
+            784
+          ],
+          "aiKind": "小字",
+          "originalText": "有？",
+          "aiText": "有？",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "少息",
+          "notes": ""
+        },
+        {
+          "id": "test03-13",
+          "originalPixelXYXY": [
+            343,
+            787,
+            365,
+            809
+          ],
+          "aiKind": "小字",
+          "originalText": "仝",
+          "aiText": "仝",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "泛止",
+          "notes": ""
+        },
+        {
+          "id": "test03-14",
+          "originalPixelXYXY": [
+            317,
+            809,
+            364,
+            867
+          ],
+          "aiKind": "谱字",
+          "originalText": "大九早七廿？",
+          "aiText": "大六半？ · 撮 · 七 · 散三",
+          "reviewHint": "六下附笔疑为半，撮下两组需复核。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "大六二·撮·七·散三",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03-15",
+          "originalPixelXYXY": [
+            340,
+            869,
+            365,
+            923
+          ],
+          "aiKind": "小字",
+          "originalText": "上五六",
+          "aiText": "上五六",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        },
+        {
+          "id": "test03-16",
+          "originalPixelXYXY": [
+            316,
+            922,
+            364,
+            983
+          ],
+          "aiKind": "谱字",
+          "originalText": "反早木七廿？",
+          "aiText": "反撮？ · 指位待辨 · 七 · 散三",
+          "reviewHint": "上部疑为反撮，左组七上方的构件待辨。",
+          "boundary": "合适",
+          "verdict": "部分相符",
+          "reading": "反撮·大六二·七·散·三",
+          "notes": "",
+          "aidedVerdict": "部分相符",
+          "originalVerdict": "未评"
+        }
+      ]
+    },
+    {
+      "id": "test03b",
+      "source": "test03.jpg",
+      "title": "关山月 · 第一段次列",
+      "note": "",
+      "records": [
+        {
+          "id": "test03b-1",
+          "originalPixelXYXY": [
+            246,
+            60,
+            291,
+            124
+          ],
+          "aiKind": "谱字",
+          "originalText": "名？掐起",
+          "aiText": "名七 · 掐起",
+          "reviewHint": "结合前列末尾走手小字复核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-2",
+          "originalPixelXYXY": [
+            243,
+            132,
+            291,
+            184
+          ],
+          "aiKind": "谱字",
+          "originalText": "撮六四？",
+          "aiText": "撮 · 六 · 散一",
+          "reviewHint": "左侧仅见六，未补左手指位。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-3",
+          "originalPixelXYXY": [
+            269,
+            190,
+            297,
+            256
+          ],
+          "aiKind": "小字",
+          "originalText": "待辨",
+          "aiText": "待辨",
+          "boundary": "应拆开",
+          "verdict": "不符",
+          "reading": "帶起。泛起",
+          "notes": ""
+        },
+        {
+          "id": "test03b-4",
+          "originalPixelXYXY": [
+            248,
+            256,
+            295,
+            310
+          ],
+          "aiKind": "谱字",
+          "originalText": "名？勾四",
+          "aiText": "食七？ · 勾四",
+          "reviewHint": "左上食指减形待辨。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "食七·勾四",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-5",
+          "originalPixelXYXY": [
+            248,
+            319,
+            301,
+            367
+          ],
+          "aiKind": "谱字",
+          "originalText": "挑五",
+          "aiText": "挑五",
+          "reviewHint": "上方单横的归属待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "挑五",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-6",
+          "originalPixelXYXY": [
+            249,
+            369,
+            295,
+            420
+          ],
+          "aiKind": "谱字",
+          "originalText": "中？一",
+          "aiText": "中七 · 勾一",
+          "reviewHint": "勾内一横，右上七待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-7",
+          "originalPixelXYXY": [
+            249,
+            426,
+            297,
+            479
+          ],
+          "aiKind": "谱字",
+          "originalText": "大七挑六？",
+          "aiText": "大七 · 托六",
+          "reviewHint": "下部托、挑易混，参照托六。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-8",
+          "originalPixelXYXY": [
+            269,
+            496,
+            295,
+            521
+          ],
+          "aiKind": "小字",
+          "originalText": "正",
+          "aiText": "正",
+          "boundary": "合适",
+          "verdict": "不符",
+          "reading": "泛止",
+          "notes": ""
+        },
+        {
+          "id": "test03b-9",
+          "originalPixelXYXY": [
+            251,
+            530,
+            295,
+            592
+          ],
+          "aiKind": "谱字",
+          "originalText": "大？撮七三",
+          "aiText": "大六二？ · 撮 · 七 · 散三",
+          "reviewHint": "徽分二及撮下左右两组待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "大六二 · 撮 · 七 · 散三",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-10",
+          "originalPixelXYXY": [
+            249,
+            595,
+            295,
+            651
+          ],
+          "aiKind": "谱字",
+          "originalText": "厚？",
+          "aiText": "反撮？",
+          "reviewHint": "是否承前框的弦序与指位待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "反撮",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-11",
+          "originalPixelXYXY": [
+            253,
+            650,
+            296,
+            704
+          ],
+          "aiKind": "谱字",
+          "originalText": "？撮六四",
+          "aiText": "大七 · 撮 · 六 · 散一",
+          "reviewHint": "撮下右侧散一，左侧六。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-12",
+          "originalPixelXYXY": [
+            249,
+            704,
+            298,
+            765
+          ],
+          "aiKind": "谱字",
+          "originalText": "大？撮七三",
+          "aiText": "大六二？ · 撮 · 七 · 散三",
+          "reviewHint": "与第 9 框近似，徽分待核。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "大六二 · 撮 · 七 · 散三",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-13",
+          "originalPixelXYXY": [
+            272,
+            768,
+            297,
+            819
+          ],
+          "aiKind": "小字",
+          "originalText": "下七六？",
+          "aiText": "下七六？",
+          "boundary": "应拆开",
+          "verdict": "部分相符",
+          "reading": "下七。吟",
+          "notes": ""
+        },
+        {
+          "id": "test03b-14",
+          "originalPixelXYXY": [
+            254,
+            818,
+            297,
+            875
+          ],
+          "aiKind": "谱字",
+          "originalText": "名？掐起",
+          "aiText": "名七六？ · 掐起",
+          "reviewHint": "徽分六待核，与上框小字对照。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "名七六 · 掐起",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-15",
+          "originalPixelXYXY": [
+            251,
+            875,
+            303,
+            926
+          ],
+          "aiKind": "谱字",
+          "originalText": "？六四",
+          "aiText": "名七？ · 撮 · 六 · 散一",
+          "reviewHint": "左手及右侧附笔待核，可能涉及框界。",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "名七 · 撮 · 六 · 散一",
+          "notes": "",
+          "aidedVerdict": "相符",
+          "originalVerdict": "未评"
+        },
+        {
+          "id": "test03b-16",
+          "originalPixelXYXY": [
+            274,
+            930,
+            302,
+            985
+          ],
+          "aiKind": "小字",
+          "originalText": "下七九",
+          "aiText": "下七九",
+          "boundary": "合适",
+          "verdict": "相符",
+          "reading": "",
+          "notes": ""
+        }
+      ]
+    }
+  ]
+}

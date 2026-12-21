@@ -29,7 +29,7 @@ dialog{border:1px solid var(--line);color:inherit;width:min(92%,520px);border-ra
 @media(max-width:540px){header,main,footer{padding:12px}h1{font-size:23px}article{grid-template-columns:104px minmax(0,1fr);gap:10px}#strip{width:68px;margin-left:26px}#scroll{height:530px}.row{gap:6px}h2{font-size:17px}strong{font-size:20px}button{padding:7px}nav{gap:5px}#crop{height:125px}canvas{max-height:117px}article section:last-child{grid-column:2}}
 nav{margin-bottom:8px}#columnTabs{margin-bottom:18px}#columnTabs button{padding:6px}
 </style>
-<header><h1>琴谱试读 · 分框评审</h1><a href="../index.html">天闻阁 20 字</a><small id="progress"></small><button id="export" class="primary">导出 JSON</button></header>
+<header><h1>琴谱试读 · 分框评审</h1><a href="../index.html">天闻阁 20 字</a><small id="progress"></small><button id="importResult">载入标准结果</button><input id="importFile" type="file" accept="application/json,.json" hidden><button id="export" class="primary">导出 JSON</button></header>
 <main>
   <nav aria-label="原谱节选"></nav>
   <nav id="columnTabs" aria-label="谱列"></nav>
@@ -53,10 +53,11 @@ nav{margin-bottom:8px}#columnTabs{margin-bottom:18px}#columnTabs button{padding:
     </section>
   </article>
 </main>
-<footer>网络谱页双列节选 · 2026-12-21　谱字参照 <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k</a>（Liu, yingkai，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）试读，未经琴人核定。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
+<footer>网络谱页双列节选 · 2026-12-21　谱字参照 <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k</a>（Liu, yingkai，<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）试读，AI 候选与人工判读分开保存。草稿仅保存在本机，评审结果需导出后私下回传。</footer>
 <dialog id="dialog"><h2>六列评审记录</h2><textarea id="preview" readonly rows="12" aria-label="导出数据"></textarea><div class="row"><a id="file" download="guqin-columns-review.json">下载 JSON</a><button id="copy">全选文本</button><form method="dialog"><button>关闭</button></form></div></dialog>
 <script src="columns.js"></script>
 <script src="readings.js"></script>
+<script src="result.js"></script>
 <script>
 const byId = id => document.getElementById(id);
 const key = 'guqin:columns:20261221:v1';
@@ -73,11 +74,16 @@ try {
 }
 function review(id) {
   const draft={boundary:'未评',verdict:'未评',reading:'',notes:'',...drafts[id]};
-  if(readings[id]) {
+  if(aidedCandidate(id)) {
     draft.originalVerdict ??= draft.verdict;
     draft.verdict=draft.aidedVerdict ?? '未评';
   }
   return draft;
+}
+function aidedCandidate(id) {
+  const draft=drafts[id]??{};
+  if(typeof draft.aiText==='string') return [draft.aiText,draft.reviewHint??'',draft.evidence??[]];
+  return readings[id];
 }
 function progress() {
   const count = entries.filter(({id})=>review(id).boundary!=='未评' && review(id).verdict!=='未评').length;
@@ -85,7 +91,11 @@ function progress() {
 }
 function save() {
   const values=Object.fromEntries(fields.map(field=>[field,byId(field).value]));
-  if(readings[current.id]) {
+  const previous=drafts[current.id]??{};
+  for(const field of ['aiText','reviewHint','evidence']) {
+    if(Object.hasOwn(previous,field)) values[field]=previous[field];
+  }
+  if(aidedCandidate(current.id)) {
     values.aidedVerdict=values.verdict;
     values.verdict=review(current.id).originalVerdict;
   }
@@ -128,10 +138,11 @@ function draw() {
 }
 function reveal() {
   const blind=byId('blind').checked;
-  const candidate=readings[current.id];
+  const candidate=aidedCandidate(current.id);
   byId('method').textContent=candidate?'构件试读 · 待核':'原页试读 · 待核';
   byId('guess').textContent=blind?'···':candidate?.[0] ?? current.row[5];
-  byId('reason').textContent=blind?'':candidate?.[1] ?? '';
+  const evidence=(candidate?.[2]??[]).map(item=>`${item.label} [${item.id}]`);
+  byId('reason').textContent=blind?'':[candidate?.[1],evidence.length?`参考例：${evidence.join('；')}`:''].filter(Boolean).join('\n');
   byId('baseline').hidden=blind || !candidate;
   byId('baseline').open=false;
   byId('original').textContent=blind?'':current.row[5]+' · 原评：'+review(current.id).originalVerdict;
@@ -177,9 +188,38 @@ byId('prev').onclick=()=>select(entries[entries.indexOf(current)-1]);
 byId('next').onclick=()=>select(entries[entries.indexOf(current)+1]);
 byId('blind').onchange=reveal;
 for(const field of [...fields,'columnNote']) byId(field).oninput=save;
+byId('importResult').onclick=()=>byId('importFile').click();
+byId('importFile').onchange=async event=>{
+  const [file]=event.target.files;
+  if(!file) return;
+  try {
+    if(!writable) throw new Error('本地草稿不可写，无法载入');
+    const {draftsFromResult}=globalThis.GuqinResult;
+    const restored=draftsFromResult(JSON.parse(await file.text()),columns);
+    if(Object.keys(drafts).length && !confirm('载入会替换本机六列草稿。请先导出需要保留的校记。确定替换？')) {
+      byId('status').textContent='已取消载入，保留当前草稿';
+      return;
+    }
+    localStorage.setItem(key,JSON.stringify(restored));
+    drafts=restored;
+    progress();
+    select(current);
+    byId('status').textContent='已载入标准结果并保存到本机';
+  } catch(error) {
+    byId('status').textContent=`载入失败：${error.message}`;
+  } finally {
+    event.target.value='';
+  }
+};
 byId('export').onclick=()=>{
   const data={version:'guqin:columns:20261221:v2',columns:columns.map(column=>({id:column.id,source:column.source,title:column.title,note:drafts[column.id]??'',
-    records:entries.filter(item=>item.column===column).map(({id,row})=>({id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],originalText:row[5],aiText:readings[id]?.[0] ?? row[5],reviewHint:readings[id]?.[1],...review(id)}))}))};
+    imageSize:drafts.__imageSizes?.[column.source]??column.imageSize??null,
+    records:entries.filter(item=>item.column===column).map(({id,row})=>{
+      const candidate=aidedCandidate(id);
+      return {id,originalPixelXYXY:row.slice(0,4),aiKind:row[4],originalText:row[5],
+        aiText:candidate?.[0]??row[5],reviewHint:candidate?.[1],...review(id),
+        ...(candidate?.[2]?.length?{evidence:candidate[2]}:{})};
+    })}))};
   byId('preview').value=JSON.stringify(data,null,2);
   byId('file').href=URL.createObjectURL(new Blob([byId('preview').value],{type:'application/json'}));
   byId('dialog').showModal();

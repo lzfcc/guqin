@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "source": "https://doi.org/10.5281/zenodo.24437901",
+  "creator": "Liu, yingkai",
+  "license": "CC BY 4.0",
+  "records": [
+    {
+      "id": 999,
+      "piece": 10,
+      "page": "33",
+      "filename": "twg-999.jpg",
+      "label": "勾四",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 1298,
+      "piece": 10,
+      "page": "43",
+      "filename": "twg-1298.jpg",
+      "label": "就勾二",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 1207,
+      "piece": 10,
+      "page": "41",
+      "filename": "twg-1207.jpg",
+      "label": "名八掐起",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 269,
+      "piece": 10,
+      "page": "9",
+      "filename": "twg-269.jpg",
+      "label": "大五六抹七",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 2816,
+      "piece": 10,
+      "page": "91",
+      "filename": "twg-2816.jpg",
+      "label": "大五六挑七",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 3913,
+      "piece": 11,
+      "page": "41",
+      "filename": "twg-3913.jpg",
+      "label": "勾五",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 3539,
+      "piece": 11,
+      "page": "21",
+      "filename": "twg-3539.jpg",
+      "label": "注勾二",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 3603,
+      "piece": 11,
+      "page": "27",
+      "filename": "twg-3603.jpg",
+      "label": "大七挑五",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 5492,
+      "piece": 11,
+      "page": "113",
+      "filename": "twg-5492.jpg",
+      "label": "撮三散六",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 5376,
+      "piece": 11,
+      "page": "109",
+      "filename": "twg-5376.jpg",
+      "label": "名十一掐起",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 6571,
+      "piece": 12,
+      "page": "43",
+      "filename": "twg-6571.jpg",
+      "label": "挑六",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 6248,
+      "piece": 12,
+      "page": "29",
+      "filename": "twg-6248.jpg",
+      "label": "历七六",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 6444,
+      "piece": 12,
+      "page": "38",
+      "filename": "twg-6444.jpg",
+      "label": "大四挑六",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 8735,
+      "piece": 12,
+      "page": "145",
+      "filename": "twg-8735.jpg",
+      "label": "名九勾四",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 9066,
+      "piece": 12,
+      "page": "160",
+      "filename": "twg-9066.jpg",
+      "label": "名七七勾四",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 10200,
+      "piece": 13,
+      "page": "37",
+      "filename": "twg-10200.jpg",
+      "label": "勾四",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 10492,
+      "piece": 13,
+      "page": "47",
+      "filename": "twg-10492.jpg",
+      "label": "散挑四",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 10080,
+      "piece": 13,
+      "page": "34",
+      "filename": "twg-10080.jpg",
+      "label": "大七挑七",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 13199,
+      "piece": 13,
+      "page": "152",
+      "filename": "twg-13199.jpg",
+      "label": "大九挑六",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    },
+    {
+      "id": 13228,
+      "piece": 13,
+      "page": "153",
+      "filename": "twg-13228.jpg",
+      "label": "大九抹挑五",
+      "status": "相符",
+      "reading": "",
+      "notes": ""
+    }
+  ]
+}
