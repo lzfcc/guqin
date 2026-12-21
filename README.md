@@ -27,7 +27,7 @@
 
 ## 数据与开发
 
-[在线图解：跟着 Python 读第 67 框](https://lzfcc.github.io/guqin/docs/guqin-visual-walkthrough.html) · [离线 HTML](docs/guqin-visual-walkthrough.html)。从原图、灰度和梯度到近邻排名、独立复核，一步步查看真实中间结果。
+[工程师图解：通用模型为什么能读古琴减字谱？](https://lzfcc.github.io/guqin/docs/guqin-visual-walkthrough.html) · [离线 HTML](docs/guqin-visual-walkthrough.html)。从传统 OpenCV 流程、多模态模型与知识迁移讲起，跟着一页古谱看分栏、切字、检索、复核和效果验证。
 
 前期单字校对样本节选自 Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始 JPEG 和标签，按曲和标签长度选样，排除官方保留集。曲内页码可能为估算值，20 字不代表总体准确率。
 
