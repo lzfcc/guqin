@@ -15,12 +15,10 @@ from zipfile import ZipFile
 
 import numpy as np
 
-if __package__:
-    from . import visual_index as vi
-    from .retrieve import corrections
-else:
-    import visual_index as vi
-    from retrieve import corrections
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.guqin import visual_index as vi
+from src.guqin.dataset import corrections
 
 
 # Reviewed windows, not an instruction to shift every label by a fixed offset.
@@ -114,7 +112,7 @@ def priority(candidates, limit=150):
 def build(output, archive, cache, library):
     if output.exists():
         raise FileExistsError(f'不会覆盖复核页：{output}')
-    prior = json.loads((vi.ROOT / 'jianzipu-review.json').read_bytes())
+    prior = json.loads((vi.ROOT / 'data' / 'reviews' / 'jianzipu-review.json').read_bytes())
     reviewed = {r['id'] for r in prior['records'] if r['status'] != '未校'}
     suspect = {int(key.removeprefix('twg-')) for key in vi.QUARANTINE}
     records, matrix = vi.load(cache, archive, library)
@@ -163,7 +161,7 @@ def build(output, archive, cache, library):
     payload = json.dumps(dict(source=meta['source'], archive=meta['archive'], legacy=legacy,
                               old=old, groups=groups, singles=singles, images=images, fingerprint=fingerprint),
                          ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
-    template = (vi.ROOT / 'review' / 'twg.html').read_text('utf8')
+    template = (vi.ROOT / 'web' / 'twg.html').read_text('utf8')
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf8') as stream:
         stream.write(template.replace('/* dataset */', payload))

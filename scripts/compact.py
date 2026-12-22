@@ -4,42 +4,40 @@
 # ///
 """Reproduce and verify the portable Tianwenge mask archive from the publisher's ZIP."""
 import argparse
+import sys
 import tempfile
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import numpy as np
 
-if __package__:
-    from . import retrieve, roles
-else:
-    import retrieve
-    import roles
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.guqin import dataset, roles, visual_index as vi
 
 
-vi = roles.vi
 SOURCE_SHA256 = 'f260ce63e31f0c380b71473c353ec2d723a7c9ed89e18290f2d5e5568af83938'
 TABLES = ('metadata.csv', 'splits/holdout_S10.csv', 'label_vocabulary.csv', 'MANIFEST.csv', 'README.md')
 
 
 def write(source, target):
     with ZipFile(target, 'x') as dest:
-        dest.comment = retrieve.MASK_FORMAT
+        dest.comment = dataset.MASK_FORMAT
         for name in TABLES:
             key = 'jianzipu13k/' + name
             dest.writestr(ZipInfo(key), source.read(key), ZIP_DEFLATED)
-        licence = (retrieve.DATA / 'LICENSE.txt').read_text('utf8')
+        licence = (dataset.DATA / 'LICENSE.txt').read_text('utf8')
         dest.writestr(ZipInfo('LICENSE.txt'), licence.encode(), ZIP_DEFLATED)
         for row in vi.table(source, 'metadata'):
             name = Path(row['filename']).stem
-            bits = retrieve.mask_bytes(vi.glyph(source, row))
+            bits = dataset.mask_bytes(vi.glyph(source, row))
             dest.writestr(ZipInfo(f'jianzipu13k/masks/{name}.bin'), bits, ZIP_DEFLATED)
 
 
 def verify(source, target):
     with ZipFile(target) as compact:
         rows = vi.table(source, 'metadata')
-        if len(rows) != 13607 or compact.comment != retrieve.MASK_FORMAT:
+        if len(rows) != 13607 or compact.comment != dataset.MASK_FORMAT:
             raise ValueError('版本或数量错误')
         for name in TABLES:
             key = 'jianzipu13k/' + name
@@ -59,8 +57,8 @@ def verify(source, target):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--source', type=Path, default=retrieve.ORIGINAL)
-    parser.add_argument('--output', type=Path, default=retrieve.ARCHIVE)
+    parser.add_argument('--source', type=Path, default=dataset.ORIGINAL)
+    parser.add_argument('--output', type=Path, default=dataset.ARCHIVE)
     parser.add_argument('--verify-only', action='store_true')
     args = parser.parse_args()
     if vi.digest(args.source) != SOURCE_SHA256:

@@ -96,7 +96,7 @@ def create_review_excerpts():
         with Image.open(root / filename) as image:
             excerpt = image.convert('RGB').crop(bounds)
             excerpt.info.clear()
-            excerpt.save(root / 'review' / (Path(filename).stem + suffix + '.png'))
+            excerpt.save(root / 'data' / 'samples' / 'columns' / (Path(filename).stem + suffix + '.png'))
 
 
 def main(argv=None):

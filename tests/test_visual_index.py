@@ -7,12 +7,12 @@ from zipfile import ZipFile
 
 from PIL import Image
 
-from scripts import guide, visual_index as vi
+from src.guqin import guide, visual_index as vi
 
 
 class VisualIndexTests(unittest.TestCase):
     def test_component_evidence_uses_independent_roles_and_original_coordinates(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         from PIL import ImageDraw
         images = []
         for name, digit in [('test03-2', 2), ('test03-3', 3)]:
@@ -57,7 +57,7 @@ class VisualIndexTests(unittest.TestCase):
             self.assertFalse(row['whole'] or row['components']['candidates'])
 
     def test_structure_keeps_missing_branches_and_rejects_invalid_roles(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         self.assertIn('？', cp.render('pluckPair', {'left': '六', 'rightMode': '散'}))
         self.assertEqual(cp.render('lift', {'finger': '名', 'hui': '十', 'action': '掐起'}), '名十·掐起')
         with self.assertRaises(ValueError):
@@ -66,7 +66,7 @@ class VisualIndexTests(unittest.TestCase):
             cp.render('bare', {'action': '勾', 'string': '九'})
 
     def test_positions_follow_notation_not_a_sample_whitelist(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         for hui in ('三二', '八半', '十', '十二', '十三', '十一二', '十徽二分', '徽外', '外'):
             with self.subTest(hui=hui):
                 values = dict(finger='中', hui=hui, modifier='绰', action='勾', string='四')
@@ -76,7 +76,7 @@ class VisualIndexTests(unittest.TestCase):
                 cp.render('pressed', dict(hui=hui))
 
     def test_variants_preserve_original_action_and_string_roles(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         for action in ('大撮', '反撮'):
             self.assertEqual(cp.render('leadingPair', dict(action=action, finger='大', hui='六二',
                                                            left='七', rightMode='散', right='三')),
@@ -87,7 +87,7 @@ class VisualIndexTests(unittest.TestCase):
                          '大九·罨三')
 
     def test_right_hand_strokes_keep_left_finger_and_string_independent(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         for stroke in '擘托抹挑勾剔打摘':
             self.assertEqual(cp.render('pressed', dict(finger='食', hui='七', action=stroke, string='四')),
                              f'食七·{stroke}四')
@@ -99,7 +99,7 @@ class VisualIndexTests(unittest.TestCase):
             cp.render('pressed', dict(action='打', string='八'))
 
     def test_mining_keeps_source_spelling_and_excludes_ambiguous_sequences(self):
-        from scripts import mine
+        from src.guqin import grammar as mine
         self.assertEqual(mine.parse('名十八勾三'), ('名', '十八', '', '勾', '三'))
         self.assertEqual(mine.parse('大七注踢二'), ('大', '七', '注', '踢', '二'))
         self.assertEqual(mine.parse('散打四'), ('散', '', '', '打', '四'))
@@ -107,7 +107,7 @@ class VisualIndexTests(unittest.TestCase):
             self.assertIsNone(mine.parse(text))
 
     def test_strike_reference_is_retrievable_but_excluded_on_its_own_page(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         refs = cp.extra_references()
         index = cp.catalog(self.folder, refs)
         with Image.open(refs['test02-105']['image']) as image:
@@ -117,7 +117,7 @@ class VisualIndexTests(unittest.TestCase):
             self.assertFalse(any('打' in c['text'] for c in excluded['candidates']))
 
     def test_reviewed_marks_can_be_queried_without_zip_and_excluded_by_source(self):
-        from scripts import components as cp
+        from src.guqin import components as cp
         mark = cp.extra_references()['test08-140']
         with Image.open(mark['image']) as im:
             im.save(self.folder / 'mark.png')

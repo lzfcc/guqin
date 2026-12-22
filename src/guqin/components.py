@@ -6,13 +6,10 @@ from pathlib import Path
 
 from PIL import Image
 
-if __package__:
-    from . import visual_index as vi
-else:
-    import visual_index as vi
+from . import visual_index as vi
 
 
-KNOWLEDGE = vi.ROOT / 'data' / 'components.json'
+KNOWLEDGE = vi.ROOT / 'data' / 'knowledge' / 'components.json'
 RULES = json.loads(KNOWLEDGE.read_bytes())
 LAYOUTS = RULES['layouts']
 ROLES = {'left': 'string', 'right': 'string', 'rightMode': 'mode'}
@@ -36,7 +33,7 @@ def extra_references():
             stem, _, _ = key.partition('-')
             if stem not in sources:
                 continue
-            path = KNOWLEDGE.parent / 'component-examples' / f'{key}.png'
+            path = KNOWLEDGE.parent / 'examples' / f'{key}.png'
             if path.is_file():
                 refs[key] = dict(id=key, source=sources[stem], image=path, label=label,
                                  kind=spec.get('kind', '谱字'), basis='reading')

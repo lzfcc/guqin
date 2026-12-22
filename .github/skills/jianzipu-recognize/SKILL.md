@@ -40,12 +40,12 @@ description: Use when the user supplies a guqin score image and asks to 识别�
 
 ## CLI 交付
 
-在仓库根目录为本次任务新建独立工作目录。正向 PNG、JPEG、WebP 使用原图左上角为原点，像素右下界不含；若预览缩放，换算回原图。按读序写 UTF-8 的同名 TSV，无表头，七项以真实制表符分隔：`列号(从1起) 类别 左 上 右 下 释读`。类别限谱字、小字、题署、歌词、圈记。
+在仓库根目录的 `output\runs` 下为本次任务新建独立工作目录。正向 PNG、JPEG、WebP 使用原图左上角为原点，像素右下界不含；若预览缩放，换算回原图。按读序写 UTF-8 的同名 TSV，无表头，七项以真实制表符分隔：`列号(从1起) 类别 左 上 右 下 释读`。类别限谱字、小字、题署、歌词、圈记。
 
-例如原图 `新谱.png`，先写 `output\试读01\新谱.tsv`，再运行：
+例如原图 `新谱.png`，先写 `output\runs\试读01\新谱.tsv`，再运行：
 
 ```powershell
-uv run --python 3.12 .\scripts\pages.py '.\新谱.png' --data '.\output\试读01' --output '.\output\试读01\初读' --cli
+uv run --python 3.12 .\scripts\pages.py '.\新谱.png' --data '.\output\runs\试读01' --output '.\output\runs\试读01\初读' --cli
 ```
 
 打开 `crops` 对照原图，逐列核对框数、夹注和边缘。被截断、粘连或漏框要先修框并重新导出；坐标合法不保证框对。保留初读 TSV，不用后续判断覆盖它。
@@ -55,14 +55,14 @@ uv run --python 3.12 .\scripts\pages.py '.\新谱.png' --data '.\output\试读01
 首次在新机器使用需 Node.js 和 uv。默认用随 Git 同步的 `data\jianzipu13k\glyphs.zip` 及同目录修正表。下列命令自动建缺失的小库、整字与角色索引，再次使用会复用匹配的缓存。`--root` 是原图目录，输出必须是新目录。
 
 ```powershell
-uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '.\output\试读01\图例' --root '.' --auto
+uv run --python 3.12 .\scripts\guide.py '.\output\runs\试读01\初读\result.json' '.\output\runs\试读01\图例' --root '.' --auto
 ```
 
 精简包只保留二值笔画；需核对灰度原图时可在上面命令追加 `--archive 原始ZIP路径`。若精简包缺失，先报告，不自动下载；明确仅用小库时如下操作（第一条仅在小库不存在时执行）：
 
 ```powershell
-uv run --python 3.12 .\scripts\library.py .\guqin-columns-review.json .\jianzipu-review.json .\output\library
-uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '.\output\试读01\图例' --root '.'
+uv run --python 3.12 .\scripts\library.py .\data\reviews\guqin-columns-review.json .\data\reviews\jianzipu-review.json .\output\library
+uv run --python 3.12 .\scripts\guide.py '.\output\runs\试读01\初读\result.json' '.\output\runs\试读01\图例' --root '.'
 ```
 
 同名来源页自动排除；改名图、列图或拼图已知原页时追加 `--exclude-source 原页名`，多来源可重复。不要把待测页人工答案作为参考。索引失效要报告，改用已校小库时明确注明；无图例或无法执行工具时只能交付“未对照初读”，列出缺口。
@@ -91,7 +91,7 @@ uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '
 2. 例如例字外框相同、内数字不同，迁移手法但从 Q 重新读弦序；同页两字上部相同、下部不同，只互证上部。撮类分开查左右两组，再回看原栏承前；不要把“像普通汉字”当作指法。逐框复核，包括初读没打问号的框。
 3. 按框号记下二读、所用图例字母和差异理由。没有足够证据就保留初读和疑点。新建 `复读` 目录写同名 TSV，保持原顺序和框号，再跑 `pages.py --cli`，把 `--data` 换为复读目录，`--output` 换为新目录 `终稿`。若改框，重新生成对应图例。核对终稿框数、原图摘要和改判记录。
 
-复读命令追加 `--compare '.\output\试读01\初读\result.json'`。初读和复读均查看 `checks.json`，它列出结构疑点，复读还列出所有改判。逐条回看原框：写出「可见构件 → 指法／徽位 → 动作／弦序」并核对有没有笔画算了两次。撮分左右两支验算，不能只数数字。近邻标签或同形重复本身不够推翻初读；没有新笔画依据则保留初读并标疑。空检查表也不表示全对。
+复读命令追加 `--compare '.\output\runs\试读01\初读\result.json'`。初读和复读均查看 `checks.json`，它列出结构疑点，复读还列出所有改判。逐条回看原框：写出「可见构件 → 指法／徽位 → 动作／弦序」并核对有没有笔画算了两次。撮分左右两支验算，不能只数数字。近邻标签或同形重复本身不够推翻初读；没有新笔画依据则保留初读并标疑。空检查表也不表示全对。
 
 终端按列输出释读、疑点框号、漏读区域、所用库、角色索引是否启用、实际看过的图例和结果路径。仅能回复文本时，按列返回 JSON，每框含 `column, kind, box, candidate`，说明未落盘。校验失败或未读完时报告具体缺口，不宣称完成或给出未经校对的准确率。
 

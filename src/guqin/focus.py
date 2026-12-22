@@ -2,22 +2,19 @@
 import re
 from collections import defaultdict
 
-if __package__:
-    from . import mine
-else:
-    import mine
+from . import grammar
 
 
 def primary(row):
     candidates = row.get('roles', {}).get('candidates', [])
-    return mine.parse(candidates[0]['text']) if candidates else None
+    return grammar.parse(candidates[0]['text']) if candidates else None
 
 
 def anchors(regions, results):
     return {r['id'] for r in regions if r['kind'] == '谱字' and r.get('candidate')
             and not re.search('[？?]', r['candidate'])
             and primary(results[r['id']]) is not None
-            and mine.parse(r['candidate']) == primary(results[r['id']])}
+            and grammar.parse(r['candidate']) == primary(results[r['id']])}
 
 
 def disputes(text, row):
@@ -25,15 +22,15 @@ def disputes(text, row):
     if not top or not text:
         return []
     plain = re.sub('[？?]', '', text)
-    first = mine.parse(plain)
+    first = grammar.parse(plain)
     if not first:
         # A missing string is not an invitation to recast a 撮 or 掐起 as a single stroke.
-        if re.search('[？?]$', text) and mine.parse(plain + '一'):
+        if re.search('[？?]$', text) and grammar.parse(plain + '一'):
             return ['string', 'modifier']
         return []
-    slots = [s for s, a, b in zip(mine.SLOTS, first, top, strict=True) if a != b]
+    slots = [s for s, a, b in zip(grammar.SLOTS, first, top, strict=True) if a != b]
     for candidate in row.get('components', {}).get('candidates', []):
-        other = mine.parse(candidate['text'])
+        other = grammar.parse(candidate['text'])
         if other and other[2] != first[2] and other[3:] == first[3:] and 'modifier' not in slots:
             slots.append('modifier')
     return slots
@@ -74,7 +71,7 @@ def questions(regions, results, groups):
         key = region['id']
         row = results[key]
         text = region.get('candidate', '')
-        first = mine.parse(re.sub('[？?]', '', text))
+        first = grammar.parse(re.sub('[？?]', '', text))
         for slot in disputes(text, row):
             choices_for_slot = choices(slot, row, groups, first)
             if not choices_for_slot:
@@ -82,6 +79,6 @@ def questions(regions, results, groups):
             peers = [row.get('wholePeer', {})] if slot in ('string', 'stroke', 'modifier') else row['peers']
             peer = next((r['id'] for r in peers if r.get('id') in stable and r['id'] != key), None)
             yield dict(id=key, slot=slot, box=row['roles']['boxes'][slot],
-                       initial=first[mine.SLOTS.index(slot)] if first else None,
-                       suggested=primary(row)[mine.SLOTS.index(slot)],
+                       initial=first[grammar.SLOTS.index(slot)] if first else None,
+                       suggested=primary(row)[grammar.SLOTS.index(slot)],
                        choices=choices_for_slot, peer=peer)

@@ -7,18 +7,18 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from scripts import guide, mine, roles
+from src.guqin import grammar as mine, guide, roles, visual_index as vi
 
 
 class RoleTests(unittest.TestCase):
     def test_suspect_sequence_removed_from_existing_cache_in_lockstep(self):
         records = [dict(id=f'twg-{n}') for n in (5273, 5274, 5286, 5291, 5292)]
-        kept, matrix = mine.vi.reviewed_pool(records, np.arange(5))
+        kept, matrix = vi.reviewed_pool(records, np.arange(5))
         self.assertEqual([r['id'] for r in kept], ['twg-5273', 'twg-5292'])
         self.assertEqual(matrix.tolist(), [0, 4])
 
     def test_focus_checks_modifier_even_if_primary_answers_agree(self):
-        from scripts import focus
+        from src.guqin import focus
         row = dict(roles=dict(candidates=[dict(text='中十勾四')]),
                    components=dict(candidates=[dict(text='中十·绰勾四')]))
         self.assertEqual(focus.disputes('中十·勾四', row), ['modifier'])
@@ -27,7 +27,7 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(focus.disputes('中十勾四', dict(roles=dict(candidates=[]))), [])
 
     def test_focus_choices_do_not_copy_another_unconfirmed_reading(self):
-        from scripts import focus
+        from src.guqin import focus
         rows = [dict(id='a', kind='谱字', candidate='中十勾四'),
                 dict(id='b', kind='谱字', candidate='中十勾四？'),
                 dict(id='c', kind='谱字', candidate='中十勾五')]
@@ -35,7 +35,7 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(focus.anchors(rows, results), {'a'})
 
     def test_modifier_contrast_keeps_other_fields_fixed_despite_string_dispute(self):
-        from scripts import focus
+        from src.guqin import focus
         texts = ['名十勾五', '名十绰勾五', '名十注勾五', '名十勾二', '名十绰勾二']
         refs = [dict(label=text, id=str(n), boxes={'modifier': [0, 0, 10, 10]})
                 for n, text in enumerate(texts)]
@@ -55,7 +55,7 @@ class RoleTests(unittest.TestCase):
             example = dict(id='ref', source='other', kind='谱字', basis='reading',
                            label='散挑六', state='reference', image=source.name)
             (root / 'library.json').write_text(json.dumps(dict(version='guqin.library/0.1', entries=[example])))
-            page = dict(source=source.name, sha256=mine.vi.digest(source), regions=[
+            page = dict(source=source.name, sha256=vi.digest(source), regions=[
                 dict(id='q', box=[0, 0, 60, 60], kind='谱字', candidate='不可泄漏')])
             path = root / 'pages.json'
             path.write_text(json.dumps(dict(version='guqin.pages/1',

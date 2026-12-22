@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from scripts.pages import attach_history, build
+from src.guqin.pages import attach_history, build
 
 
 class PageTests(unittest.TestCase):
@@ -73,7 +73,7 @@ class PageTests(unittest.TestCase):
             self.assertIn('弦序', str(checks['p-3']))
 
     def test_cli_keeps_order_and_exports_original_crops_without_html(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('scripts.pages.ROOT', Path(tmp)):
+        with tempfile.TemporaryDirectory() as tmp, patch('src.guqin.pages.ROOT', Path(tmp)):
             root = Path(tmp)
             image = root / '琴 页.png'
             source = Image.new('RGB', (12, 9), 'white')
@@ -118,9 +118,9 @@ class PageTests(unittest.TestCase):
             self.assertFalse((root / 'bad').exists())
 
     def test_history_requires_matching_pixels_and_allows_split(self):
-        with tempfile.TemporaryDirectory() as tmp, patch('scripts.pages.ROOT', Path(tmp)):
-            folder = Path(tmp) / 'review'
-            folder.mkdir()
+        with tempfile.TemporaryDirectory() as tmp, patch('src.guqin.pages.ROOT', Path(tmp)):
+            folder = Path(tmp) / 'data' / 'samples' / 'columns'
+            folder.mkdir(parents=True)
             image = Image.new('RGB', (10, 20), 'white')
             image.crop((2, 4, 8, 18)).save(folder / 'strip.png')
             page = dict(source='a.png', history=[], regions=[

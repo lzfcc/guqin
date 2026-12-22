@@ -1,13 +1,33 @@
+import json
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from PIL import Image
 
-from scripts.library import column_examples, single_examples
+from src.guqin.library import column_examples, single_examples
 
 
 class LibraryTests(unittest.TestCase):
+    def test_clean_runtime_without_experiments_supports_existing_commands(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp)
+            for folder in ('scripts', 'src', 'data/reviews', 'data/samples'):
+                shutil.copytree(root / folder, checkout / folder, ignore=shutil.ignore_patterns('__pycache__'))
+            columns = 'guqin-columns-review.json'
+            singles = 'jianzipu-review.json'
+            subprocess.run([sys.executable, 'scripts/library.py', columns, singles, 'out'],
+                           cwd=checkout, check=True, stdout=subprocess.PIPE)
+            entries = json.loads((checkout / 'out/library.json').read_bytes())['entries']
+            self.assertEqual(sum(e['state'] == 'reference' for e in entries), 95)
+            subprocess.run(['node', 'scripts/result.mjs', columns, 'six.json'], cwd=checkout, check=True)
+            result = json.loads((checkout / 'six.json').read_bytes())
+            self.assertEqual(sum(len(c['regions']) for c in result['columns']), 78)
+
     def test_original_coordinates_and_review_precedence(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

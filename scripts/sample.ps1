@@ -33,6 +33,6 @@ try {
     }
     if ($samples.Count -ne 20) { throw 'Missing samples' }
     $json = ConvertTo-Json -InputObject $samples -Compress -EscapeHandling EscapeHtml
-    [IO.File]::WriteAllText((Join-Path $PSScriptRoot '../samples.js'), "const samples = $json;`n")
+    [IO.File]::WriteAllText((Join-Path $PSScriptRoot '../data/samples/samples.js'), "const samples = $json;`n")
     $samples | ForEach-Object { "S$($_.piece) #$($_.id) $($_.label)" }
 } finally { $zip.Dispose() }

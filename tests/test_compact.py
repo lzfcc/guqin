@@ -6,7 +6,7 @@ from zipfile import ZipFile
 import numpy as np
 from PIL import Image
 
-from scripts import guide, retrieve, roles, visual_index as vi
+from src.guqin import dataset as retrieve, guide, roles, visual_index as vi
 
 
 class CompactTests(unittest.TestCase):

@@ -23,7 +23,7 @@
 
 草稿只保存在当前浏览器。中途休息建议先导出备份；换设备、换浏览器或从在线版切到离线版时，用同版网页的“载入复校”选择备份。载入会替换全部当前草稿，不会合并。
 
-[详细复校说明](review/README.md#整页离线复校)
+[详细复校说明](web/README.md#整页离线复校)
 
 ## 天闻阁疑字复核（独立任务）
 
@@ -51,7 +51,7 @@ uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html --index .\
 
 技能附带[谱词相间](.github/skills/jianzipu-recognize/test04-layout.jpg)、[密排夹注](.github/skills/jianzipu-recognize/test02-layout.jpg)和[构件对照图](.github/skills/jianzipu-recognize/components.png)。`pages.py --cli` 还输出 `checks.json`，按框号列出需回看的结构。复读时追加 `--compare <初读结果路径>` 可检查同图同框的改判和撤疑；改框后需重新初读。这些提示不会改写候选，也不是正确性证明。
 
-`context.json` 记录前字及跨栏提示；`guide.py` 同时生成整字图 `guide-*.png`、谱字局部对照 `parts-*.png` 和 `evidence.json`。图中 Q 下方是待核候选，不是原图的人工标签。当前[构形字典](data/components.json)覆盖勾／挑、散／按、绰注、撮类、掐起和掩罨的部分写法。构件框是墨迹比例假设，并非琴人逐笔确认。默认小库另用[已校补充裁片](data/component-examples)，按文件主干关联七页回传的框号；自定义库只用自身数据。完整 ZIP 只扩展整字检索。见[实现与验收](docs/superpowers/plans/2026-12-20-guqin.md#从图像到可解释候选)。
+`context.json` 记录前字及跨栏提示；`guide.py` 同时生成整字图 `guide-*.png`、谱字局部对照 `parts-*.png` 和 `evidence.json`。图中 Q 下方是待核候选，不是原图的人工标签。当前[构形字典](data/knowledge/components.json)覆盖勾／挑、散／按、绰注、撮类、掐起和掩罨的部分写法。构件框是墨迹比例假设，并非琴人逐笔确认。默认小库另用[已校补充裁片](data/knowledge/examples)，按文件主干关联七页回传的框号；自定义库只用自身数据。完整 ZIP 只扩展整字检索。见[实现与验收](docs/superpowers/plans/2026-12-20-guqin.md#从图像到可解释候选)。
 
 右手八法和复合指法的判读依据见[构形说明](docs/guqin.md#构形判读依据指法位置与省略)。有完整 ZIP 和索引时可复跑[角色分析与跨曲对照](experiments/README.md#天闻阁按角色挖掘与跨曲验证)，生成按指法、徽位和附笔分组的图例。语法支持不等于每种指法都有足量的参考图。
 
@@ -60,6 +60,8 @@ uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html --index .\
 启用角色索引时，另生成 `focus.json` 和按需生成的 `focus-*.png`。先看初读与局部识别有分歧的字段，再回看整字。旧索引加载时会排除[待核的天闻阁错位段](experiments/README.md#天闻阁错位排查与分歧复核)，不改写下载包。
 
 ## 数据与开发
+
+[当前目录与换机自检](docs/development.md) · [历史试卷与实验记录](experiments/README.md#实验归档) · [校对页源码说明](web/README.md)
 
 [工程师图解：通用模型为什么能读古琴减字谱？](https://lzfcc.github.io/guqin/docs/guqin-visual-walkthrough.html) · [离线 HTML](docs/guqin-visual-walkthrough.html)。从传统 OpenCV 流程、多模态模型与知识迁移讲起，跟着一页古谱看分栏、切字、检索、复核和效果验证。
 
@@ -88,15 +90,15 @@ Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901) �
 - [七页人工复校](data/reviews/guqin-pages-review.json)：本轮已获准公开的 V2 回传，含 734 条校后记录及校记。根目录同名下载文件仅供本机使用，新回传须确认授权后另存到 `data/reviews`。
 - [V1 初稿](data/baselines/pages-v1.json) 和 [V2 预填](data/baselines/pages-v2.json)：分别从 `b1af465` 和 `16a8846` 的发布页提取，均为 `guqin.pages/1`，各 736 框。七页原图内嵌在 [发布页](index.html)。
 
-`output` 仍是本机工作目录，拉取不会覆盖其中的旧实验。V2 预填不含盲读和裁决，不能替代冻结文件。持有原始实验的电脑需按[复核与比较说明](experiments/README.md#m35-复核与比较)另行归档并推送，单独 `pull` 不会上传本机文件。
+`output` 仍是本机工作目录，拉取不会覆盖其中的旧实验。新任务放在 `output/runs/<任务名>`；人工校记和模型判读不能靠重建缓存恢复。V2 预填不含盲读和裁决，不能替代冻结文件。持有原始实验的电脑需按[复核与比较说明](experiments/README.md#m35-复核与比较)另行归档，单独 `pull` 不会上传本机文件。
 
 ## 换机器后恢复谱例库
 
-仓库包含本轮获准公开的[六列评审](guqin-columns-review.json)、[单字校对](jianzipu-review.json)、六张列图和 20 个内嵌单字样本。拉取后在仓库根目录使用 Node.js 24 和 uv 运行：
+仓库包含本轮获准公开的[六列评审](data/reviews/guqin-columns-review.json)、[单字校对](data/reviews/jianzipu-review.json)、六张列图和 20 个内嵌单字样本。拉取后在仓库根目录使用 Node.js 24 和 uv 运行：
 
 ```powershell
-uv run --python 3.12 .\scripts\library.py .\guqin-columns-review.json .\jianzipu-review.json .\output\library
-node .\scripts\result.mjs .\guqin-columns-review.json .\output\result.json
+uv run --python 3.12 .\scripts\library.py .\data\reviews\guqin-columns-review.json .\data\reviews\jianzipu-review.json .\output\library
+node .\scripts\result.mjs .\data\reviews\guqin-columns-review.json .\output\result.json
 ```
 
 第一条命令生成 95 个可参考样本和 3 个待拆框样本；第二条生成旧版六列标准结果，不能直接载入整页复校。两者都不会覆盖已有输出。`output` 不随 Git 同步。

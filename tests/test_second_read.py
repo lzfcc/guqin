@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.second_read import compare, freeze, sha, v2_fingerprint
+from src.guqin.second_read import compare, freeze, sha, v2_fingerprint
 
 
 class SecondReadTests(unittest.TestCase):

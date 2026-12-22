@@ -2,6 +2,8 @@
 
 [进入整页复校](../index.html) · 原六列入口已改为跳转。下方双列版内容为前期实验记录。
 
+`pages.html` 和 `pages.js` 是 [pages.py](../src/guqin/pages.py) 的打包输入，`twg.html` 是 [twg_review.py](../scripts/twg_review.py) 的模板，不能当成已发布的校对页直接打开。网站仍使用根目录的 [index.html](../index.html) 和 [twg-review.html](../twg-review.html)。旧链接 [review/](../review/index.html) 仍跳转到首页。
+
 ## 整页离线复校
 
 打开根目录 `index.html` 或打包好的 `review.html`，无需安装、联网或另选原图。左上切页，点框对照原谱和裁片。释读已预填，正确直接确认，有误就地修改后确认，不确定可标存疑。预填不算已校。“查看原判与旧评”可对照原始候选，“本页试读表”显示全页候选。顺序提前或延后会与相邻框交换校对和导出顺序，不改变坐标；要调整框的位置请用“重画”。
@@ -13,7 +15,7 @@
 每张原图对应一个同名 `.tsv`，UTF-8 无表头，每行用制表符分隔：栏号（从 1 开始）、类别（谱字、小字、圈记、题署、歌词）、左、上、右、下、试读。坐标用原图像素，右下不含；按实际阅读顺序排列，疑处标 `？`。打包器不负责识别。示例（输出目录须不存在）：
 
 ```powershell
-uv run --python 3.12 .\scripts\pages.py .\test01.webp .\test02.webp .\test03.jpg .\test04.jpg .\test05.jpg .\test06.webp .\test08.webp --data .\output\m26 --history .\guqin-columns-review.json --second-read .\output\m35\v2.json --output .\output\pages-v2
+uv run --python 3.12 .\scripts\pages.py .\test01.webp .\test02.webp .\test03.jpg .\test04.jpg .\test05.jpg .\test06.webp .\test08.webp --data .\output\m26 --history .\data\reviews\guqin-columns-review.json --second-read .\output\m35\v2.json --output .\output\pages-v2
 ```
 
 不带 `--second-read` 时生成 V1。指定冻结版时须与 V1 数据匹配，只替换候选，不嵌入内部审核意见。两版草稿和回传文件按指纹隔离，不混用。

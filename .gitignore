@@ -1,6 +1,7 @@
 *.[zZ][iI][pP]
 !/data/jianzipu13k/glyphs.zip
 /output/
+/.playwright-mcp/
 # Local exports stay private until approved and copied into data/reviews.
 /guqin-pages-review.json
 /twg-review.json
