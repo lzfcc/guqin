@@ -63,11 +63,17 @@ uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html --index .\
 
 [工程师图解：通用模型为什么能读古琴减字谱？](https://lzfcc.github.io/guqin/docs/guqin-visual-walkthrough.html) · [离线 HTML](docs/guqin-visual-walkthrough.html)。从传统 OpenCV 流程、多模态模型与知识迁移讲起，跟着一页古谱看分栏、切字、检索、复核和效果验证。
 
-前期单字校对样本节选自 Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始 JPEG 和标签，按曲和标签长度选样，排除官方保留集。曲内页码可能为估算值，20 字不代表总体准确率。
+### 天闻阁数据的授权与署名
+
+Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901) 采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.zh-hans)，允许复制、修改和商业使用。对外分享数据、裁片或衍生图例时，请保留[署名与来源声明](data/jianzipu13k/LICENSE.txt)，附许可链接并说明所做修改。不得暗示原作者背书，也不得通过额外条款或技术措施限制接收者依许可享有的权利。该许可不自动适用于仓库代码或其他来源的琴谱。
+
+本项目将全库图像二值化压缩，保留原始标签，人工修正另存。前期 20 个单字样本保留原始 JPEG 和标签，按曲和标签长度选样，排除官方保留集。曲内页码可能为估算值，20 字不代表总体准确率。
 
 重新生成 20 张原始 JPEG 样本时需要 PowerShell 7 和原始包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。
 
 ## 换机器使用天闻阁全库
+
+项目交接、识谱流程图和朋友回传后的处理顺序见[当前流程与交接](docs/superpowers/plans/2026-12-20-guqin.md#当前流程与交接2026-12-22)。
 
 `git pull --ff-only` 即可获取 [精简包](data/jianzipu13k/glyphs.zip)、[授权及原包地址](data/jianzipu13k/LICENSE.txt) 和[修正表](data/jianzipu13k/corrections.json)。初读后运行 [Skill](.github/skills/jianzipu-recognize/SKILL.md#构建本次图例) 中的 `guide.py --auto` 即可自动建库。需要 Node.js 和 uv，首次可能需要联网安装 Python 依赖，不需要下载 241 MB 原包。
 
