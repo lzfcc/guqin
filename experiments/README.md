@@ -63,7 +63,7 @@ uv run --python 3.12 .\scripts\roles.py evaluate .\output\role-evaluation.json
 
 ### 《秋風詞》跨谱本诊断：字段、组合与复读 · 2026-12-22
 
-**同谱本跨曲的高命中率不能直接推到陌生谱本。** 天闻阁实验使用已切好的单拨字；[梅庵本《秋風詞》](fixtures/qiufengci/input.jpg)使用 GPT-6 Luna 自行估的框。[人工复校](../data/reviews/guqin-pages-review.json)的 26 个谱字中，按上节口径匹配 24 个。取其中 19 个常规勾、挑单拨字，排除两处撮、两处掐起和按校记读作「潑七」的 `test05-8`。字段只统计原谱明写该项的字，首选指组合约束前的 `roles.fields` 第一项。
+**同谱本跨曲的高命中率不能直接推到陌生谱本。** 天闻阁实验使用已切好的单拨字；梅庵本《秋風詞》（`test05.jpg`）使用 GPT-6 Luna 自行估的框。[人工复校](../data/reviews/guqin-pages-review.json)的 26 个谱字中，按上节口径匹配 24 个。取其中 19 个常规勾、挑单拨字，排除两处撮、两处掐起和按校记读作「潑七」的 `test05-8`。字段只统计原谱明写该项的字，首选指组合约束前的 `roles.fields` 第一项。
 
 | 指标 | 天闻阁四曲轮换留出 | 梅庵本本页 |
 |---|---:|---:|
