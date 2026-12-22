@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from retrieve import ARCHIVE, ROOT, features, glyph, table
+from retrieve import ORIGINAL, ROOT, features, glyph, table
 
 OUT = ROOT / 'experiments' / 'comparison'
 
@@ -134,5 +134,5 @@ def run(archive):
 
 
 if __name__ == '__main__':
-    with ZipFile(ARCHIVE) as archive:
+    with ZipFile(ORIGINAL) as archive:
         run(archive)

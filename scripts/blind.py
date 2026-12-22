@@ -1,4 +1,4 @@
-from retrieve import ARCHIVE, OUTPUT, ZipFile, Image, ImageDraw, table, glyph, json
+from retrieve import ORIGINAL, OUTPUT, ZipFile, Image, ImageDraw, table, glyph, json
 
 
 def sheet(archive, rows, ids, columns, name):
@@ -17,7 +17,7 @@ if __name__ == '__main__':
     quiz = results[7::15][:20]
     refs = [next(iter(item['candidates'].values())) for item in quiz]
     assert len(quiz) == 20 and all(index > 3093 for index in refs)
-    with ZipFile(ARCHIVE) as archive:
+    with ZipFile(ORIGINAL) as archive:
         rows = table(archive, 'metadata')
         sheet(archive, rows, [item['id'] for item in quiz], 5, 'quiz.png')
         sheet(archive, rows, refs, 5, 'references.png')

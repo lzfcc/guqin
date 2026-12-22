@@ -56,7 +56,8 @@ def signature(archive):
     rules = ''.join(inspect.getsource(f) for f in
                     (windows, describe, cp.bounds, vi.ink, vi.features, vi.glyph, mine.parse))
     rules += mine.SINGLE.pattern
-    return dict(version='guqin.roles/1', archive=vi.digest(archive), dictionary=vi.digest(cp.KNOWLEDGE),
+    return dict(version='guqin.roles/1', archive=vi.digest(archive), corrections=vi.digest(vi.CORRECTIONS),
+                dictionary=vi.digest(cp.KNOWLEDGE),
                 rules=hashlib.sha256(rules.encode()).hexdigest(), numpy=np.__version__, pillow=Image.__version__)
 
 
@@ -66,7 +67,7 @@ def build(path, archive):
     records = []
     with ZipFile(archive) as dataset:
         held = {r['index'] for r in vi.table(dataset, 'splits/holdout_S10')}
-        rows = [r for r in vi.table(dataset, 'metadata') if r['index'] not in held and mine.parse(r['label'])]
+        rows = [r for r in vi.metadata(dataset) if r['index'] not in held and mine.parse(r['label'])]
         if len(held) != 310 or len(rows) != len({r['index'] for r in rows}) or not rows:
             raise ValueError('保留集或单拨编号无效')
         matrix = np.empty((len(rows), len(SLOTS)+1, 512), dtype=np.float32)

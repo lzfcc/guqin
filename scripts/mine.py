@@ -141,7 +141,7 @@ def mine(archive, cache, library, output):
     lookup = {r['id']: i for i, r in enumerate(records)}
     with ZipFile(archive) as dataset:
         excluded = {r['index'] for r in vi.table(dataset, 'splits/holdout_S10')}
-        rows = [r for r in vi.table(dataset, 'metadata') if r['index'] not in excluded]
+        rows = [r for r in vi.metadata(dataset) if r['index'] not in excluded]
         if len(excluded) != 310 or len(rows) != 13297 or len({r['index'] for r in rows}) != len(rows):
             raise ValueError('数据集不是预期的 Jianzipu-13k v1.0 划分')
         rows = [r for r in rows if 'twg-' + r['index'] not in vi.QUARANTINE]

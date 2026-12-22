@@ -52,23 +52,16 @@ uv run --python 3.12 .\scripts\pages.py '.\新谱.png' --data '.\output\试读01
 
 ### 构建本次图例
 
-首次缺 `output\library\library.json` 时，用仓库内已校数据重建（需 Node.js）。初读后按可用资料选一次检索命令；`--root` 是原图目录，输出必须是新目录。
+首次在新机器使用需 Node.js 和 uv。默认用随 Git 同步的 `data\jianzipu13k\glyphs.zip` 及同目录修正表。下列命令自动建缺失的小库、整字与角色索引，再次使用会复用匹配的缓存。`--root` 是原图目录，输出必须是新目录。
+
+```powershell
+uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '.\output\试读01\图例' --root '.' --auto
+```
+
+精简包只保留二值笔画；需核对灰度原图时可在上面命令追加 `--archive 原始ZIP路径`。若精简包缺失，先报告，不自动下载；明确仅用小库时如下操作（第一条仅在小库不存在时执行）：
 
 ```powershell
 uv run --python 3.12 .\scripts\library.py .\guqin-columns-review.json .\jianzipu-review.json .\output\library
-```
-
-有仓库根目录的 `guqin-24437901-jianzipu13k_v1.0.zip` 时，默认使用整字和角色两个索引。前两条只对尚未建立的索引各运行一次，之后直接用第三条。若仅缺整字索引且已有角色索引，也可去掉 `--index`，保留 `--roles`。
-
-```powershell
-uv run --python 3.12 .\scripts\visual_index.py build
-uv run --python 3.12 .\scripts\roles.py build
-uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '.\output\试读01\图例' --root '.' --index '.\output\visual.npz' --roles '.\output\roles.npz'
-```
-
-无 ZIP 时不自动下载，用小库并注明未启用天闻阁角色分类：
-
-```powershell
 uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '.\output\试读01\图例' --root '.'
 ```
 
@@ -84,7 +77,7 @@ uv run --python 3.12 .\scripts\guide.py '.\output\试读01\初读\result.json' '
 - `string` 单看框内数字，结合原框排除边线；`hui` 回看上部。争议未决不要因此删去已有的指形、散记或附笔。若检测到撮类，返回原图分支核对，不套用单拨选项。
 - 同一框的争议项核完后，按指形或散记、徽位、附笔、动作、弦序组合。只改有新笔画依据的项；两个模型建议相同也不是证明。没有复核题的框仍要按原流程核对。
 
-启用 `--roles` 时，逐张查看 `roles-*.png`。按 `evidence.json` 的 `roles.sheet` 和 `line` 关联原框。先判定是否单拨：撮、掐起、勾剔、打圆、走手等不在此分类器范围，拒绝套用单拨候选。对单拨字，按左指或散记、徽位、绰注、右手动作、弦序五格逐一看上排目标与下排近邻。“未写”只表示该参考标签无此项，不代表目标没有。`roles.fields` 各有最多三个不同值；`roles.candidates[].ranks` 按上述顺序从零引用，分数不是概率。若候选漏笔或矛盾，保留原读与疑点，不强选第一名。测天闻阁本源时加 `--exclude-source Jianzipu-13k`。
+启用 `--auto` 或 `--roles` 时，逐张查看 `roles-*.png`。按 `evidence.json` 的 `roles.sheet` 和 `line` 关联原框。先判定是否单拨：撮、掐起、勾剔、打圆、走手等不在此分类器范围，拒绝套用单拨候选。对单拨字，按左指或散记、徽位、绰注、右手动作、弦序五格逐一看上排目标与下排近邻。“未写”只表示该参考标签无此项，不代表目标没有。`roles.fields` 各有最多三个不同值；`roles.candidates[].ranks` 按上述顺序从零引用，分数不是概率。若候选漏笔或矛盾，保留原读与疑点，不强选第一名。测天闻阁本源时加 `--exclude-source Jianzipu-13k`。
 
 用看图工具逐张打开 `guide-*.png`，不只是列文件或读 JSON。每行自左向右：Q 是目标；A–E 是异源近邻，先整字、再补上部相似例；peer 是同页未标注的近邻。图片不显示中文时按命令行图例查标签。用**文件名和行号**对应 `evidence.json` 中的框号，Q 序号不是原框号。上部只截取墨迹顶部约 40%，不是可靠的构件分割。
 

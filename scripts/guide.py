@@ -3,6 +3,7 @@
 # dependencies = ["numpy==2.4.2", "pillow==12.1.1"]
 # ///
 import argparse
+import hashlib
 import json
 import sys
 from contextlib import ExitStack
@@ -14,11 +15,29 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 if __package__:
     from . import components, focus, roles, visual_index as vi
+    from .library import build as build_library
 else:
     import components
     import focus
     import roles
     import visual_index as vi
+    from library import build as build_library
+
+
+def prepare(library, archive):
+    if not library.exists():
+        build_library(vi.ROOT / 'guqin-columns-review.json', vi.ROOT / 'jianzipu-review.json', library)
+    visual, _ = vi.inputs(archive, library)
+    paths = []
+    for name, signature, builder, args in (
+            ('visual', visual, vi.build, (archive, library)),
+            ('roles', roles.signature(archive), roles.build, (archive,))):
+        fingerprint = hashlib.sha256(json.dumps(signature, sort_keys=True).encode()).hexdigest()
+        path = vi.ROOT / 'output' / 'indexes' / f'{name}-{fingerprint[:16]}.npz'
+        if not path.exists():
+            print(f'构建 {path.name}：{builder(path, *args)} 条')
+        paths.append(path)
+    return tuple(paths)
 
 
 def examples(row):
@@ -245,10 +264,17 @@ if __name__ == '__main__':
     parser.add_argument('output', type=Path)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--library', type=Path, default=vi.ROOT / 'output' / 'library')
+    parser.add_argument('--auto', action='store_true', help='自动重建缺失的小库及版本化双索引')
     parser.add_argument('--index', type=Path, help='指定时使用已建完整索引，否则仅用已校谱例')
     parser.add_argument('--roles', type=Path, help='额外加载单拨角色索引，保留整字和构件候选')
     parser.add_argument('--archive', type=Path, default=vi.ARCHIVE)
     parser.add_argument('--exclude-source', action='append', default=[])
     args = parser.parse_args()
+    if args.auto:
+        if args.index or args.roles:
+            parser.error('--auto 与 --index、--roles 不能同时使用')
+        if args.output.exists():
+            parser.error(f'不会覆盖已有图例：{args.output}')
+        args.index, args.roles = prepare(args.library, args.archive)
     build(args.pages, args.root, args.output, args.library, args.index, args.archive, args.exclude_source,
           role_index=args.roles)

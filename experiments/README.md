@@ -4,7 +4,7 @@
 
 ### M3 检索
 
-先按[谱例库说明](../README.md#换机器后恢复谱例库)重建 `output/library`，另需本地 Jianzipu-13k ZIP。以下从仓库根目录运行；批量查询使用与发布版匹配的 `result.json` 和原图，见[整页打包](../review/README.md#从本机判读打包)。
+手工建库先按[谱例库说明](../README.md#换机器后恢复谱例库)重建 `output/library`。M3 和角色分类默认读取[精简包和修正表](../README.md#换机器使用天闻阁全库)，历史结果为当时的原始标签快照。旧灰度实验、原始抽样及复核页重新生成仍需原包。以下从仓库根目录运行；批量查询使用与发布版匹配的 `result.json` 和原图，见[整页打包](../review/README.md#从本机判读打包)。
 
 ```powershell
 uv run --python 3.12 .\scripts\visual_index.py build

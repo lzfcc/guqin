@@ -14,9 +14,9 @@ import numpy as np
 from PIL import Image
 
 if __package__:
-    from .retrieve import ARCHIVE, ROOT, features, glyph, ink, table
+    from .retrieve import ARCHIVE, CORRECTIONS, ORIGINAL, ROOT, features, glyph, ink, metadata, table
 else:
-    from retrieve import ARCHIVE, ROOT, features, glyph, ink, table
+    from retrieve import ARCHIVE, CORRECTIONS, ORIGINAL, ROOT, features, glyph, ink, metadata, table
 
 
 # Tianwenge v1.0 S11: consecutive image/label disagreements around #5286.
@@ -63,7 +63,7 @@ def inputs(archive, library):
     path = library / 'library.json'
     refs = references(library)
     rules = ''.join(inspect.getsource(f) for f in (ink, features, vectors, entries))
-    signature = dict(version='guqin.index/1', archive=digest(archive), library=digest(path),
+    signature = dict(version='guqin.index/1', archive=digest(archive), corrections=digest(CORRECTIONS), library=digest(path),
                      images={r['id']: digest(library / r['image']) for r in refs},
                      rules=hashlib.sha256(rules.encode()).hexdigest(),
                      numpy=np.__version__, pillow=Image.__version__)
@@ -74,7 +74,7 @@ def entries(archive, library, refs):
     reviewed = {r['id'] for r in refs}
     with ZipFile(archive) as dataset:
         reserved = {f"twg-{r['index']}" for r in table(dataset, 'splits/holdout_S10')}
-        for r in table(dataset, 'metadata'):
+        for r in metadata(dataset):
             key = f"twg-{r['index']}"
             if key in reserved or key in reviewed:
                 continue

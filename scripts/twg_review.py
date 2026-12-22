@@ -17,13 +17,15 @@ import numpy as np
 
 if __package__:
     from . import visual_index as vi
+    from .retrieve import corrections
 else:
     import visual_index as vi
+    from retrieve import corrections
 
 
 # Reviewed windows, not an instruction to shift every label by a fixed offset.
 WINDOWS = ((1044, 1057), (2352, 2368), (4739, 4759), (5274, 5291), (11849, 11868))
-READINGS = {1049: '大九托七', 1050: '散勾一', 1051: '中九勾二'}
+READINGS = {key: corrected for key, (_, corrected) in corrections().items()}
 # Visually shortlisted after grouping repeated original/nearest-label disagreements.
 SINGLES = (1654, 2764, 2789, 3037, 3465, 4137, 4931, 542, 10562, 10727, 11430, 12309)
 
@@ -173,7 +175,7 @@ if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf8')
     parser = argparse.ArgumentParser(description='生成天闻阁低置信标注离线复核页')
     parser.add_argument('output', type=Path)
-    parser.add_argument('--archive', type=Path, default=vi.ARCHIVE)
+    parser.add_argument('--archive', type=Path, default=vi.ORIGINAL, help='复核页使用原始 JPEG，避免丢失灰度')
     parser.add_argument('--index', type=Path, default=vi.ROOT / 'output' / 'visual.npz')
     parser.add_argument('--library', type=Path, default=vi.ROOT / 'output' / 'library')
     args = parser.parse_args()

@@ -1,0 +1,8 @@
+{
+  "dataset": "jianzipu13k_v1.0",
+  "corrections": [
+    {"id": 1049, "original": "中九勾二", "corrected": "大九托七"},
+    {"id": 1050, "original": "大七托七", "corrected": "散勾一"},
+    {"id": 1051, "original": "散勾一", "corrected": "中九勾二"}
+  ]
+}

@@ -1,0 +1,19 @@
+Jianzipu-13k v1.0 — Liu, yingkai
+Jianzipu: 13,607 annotated single-glyph images of guqin tablature from the Tianwenge Qinpu
+https://doi.org/10.5281/zenodo.24437901
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Associated paper listed in the source release:
+When Does Proofreading Pay Back? Designing Expert-Feedback Loops for
+Human–AI Transcription of Guqin Tablature (CSCWD 2027 submission).
+
+Changes by the guqin project: converted the original 300 x 300 JPEGs
+to 1-bit masks (grayscale < 150 is ink), compressed each with DEFLATE.
+The source CSVs, stream IDs, official split and original JPEG manifest
+are unchanged. The original JPEGs are not included in this pack.
+Local corrections are separate; they are not the original author's labels.
+No endorsement by the original author is implied.
+
+Original archive: https://zenodo.org/records/24437901/files/jianzipu13k_v1.0.zip
+SHA-256: f260ce63e31f0c380b71473c353ec2d723a7c9ed89e18290f2d5e5568af83938

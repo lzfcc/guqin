@@ -34,10 +34,11 @@
 
 点“导出两组进度”，私下发回 `twg-review.json`。旧版浏览器记录和旧 JSON 均可恢复，单字同编号延续旧评，其他旧记录随导出保留。不会自动上传，也不替换七页复校。
 
-开发者在[完整索引](experiments/README.md)建好后执行：
+复核网页保留原始灰度和标注。重新生成时使用原始 JPEG 包及基于该包构建的整字索引，不要混用精简版缓存：
 
 ```powershell
-uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html
+uv run --python 3.12 .\scripts\visual_index.py --archive .\guqin-24437901-jianzipu13k_v1.0.zip --index .\output\original.npz build
+uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html --index .\output\original.npz
 ```
 
 初筛按异曲整字近邻定位分歧，原 150 项及其他可选项不再作为待办。按连续五字中至少三张图更接近同方向邻位标签的线索查看原图，人工选定五段边界；段外单字按原标与近邻的分歧类型去重后看图选取。具体名单见[生成脚本](scripts/twg_review.py)。段落只表示疑点范围，各字不一定都错。导出保留 `holdout`，不要将官方留出字的复核结果加入参考库。
@@ -54,7 +55,7 @@ uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html
 
 右手八法和复合指法的判读依据见[构形说明](docs/guqin.md#构形判读依据指法位置与省略)。有完整 ZIP 和索引时可复跑[角色分析与跨曲对照](experiments/README.md#天闻阁按角色挖掘与跨曲验证)，生成按指法、徽位和附笔分组的图例。语法支持不等于每种指法都有足量的参考图。
 
-**单拨识别器**使用 CPU 笔画梯度和最近邻，不调用模型。将 `guqin-24437901-jianzipu13k_v1.0.zip` 放在仓库根目录后，运行一次 `uv run --python 3.12 .\scripts\roles.py build`；之后给 `guide.py` 追加 `--roles .\output\roles.npz`。它与整字 `--index` 可同时使用，生成 `roles-*.png` 和逐字段证据，不覆盖初读。无 ZIP 仍可用小库。详见[命令、指标与适用范围](experiments/README.md#单拨角色分类与组合)。
+**单拨识别器**使用 CPU 笔画梯度和最近邻，不调用模型。默认 `guide.py --auto` 使用仓库内精简包，生成 `roles-*.png` 和逐字段证据，不覆盖初读。也可单独指定 `--index` 和 `--roles`。详见[命令、指标与适用范围](experiments/README.md#单拨角色分类与组合)。
 
 启用角色索引时，另生成 `focus.json` 和按需生成的 `focus-*.png`。先看初读与局部识别有分歧的字段，再回看整字。旧索引加载时会排除[待核的天闻阁错位段](experiments/README.md#天闻阁错位排查与分歧复核)，不改写下载包。
 
@@ -64,7 +65,15 @@ uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html
 
 前期单字校对样本节选自 Liu, yingkai 的 [Jianzipu-13k v1.0](https://doi.org/10.5281/zenodo.24437901)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。保留原始 JPEG 和标签，按曲和标签长度选样，排除官方保留集。曲内页码可能为估算值，20 字不代表总体准确率。
 
-仅重新生成样本时需要 PowerShell 7 和原始数据包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。完整数据集不随仓库分发。
+重新生成 20 张原始 JPEG 样本时需要 PowerShell 7 和原始包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。
+
+## 换机器使用天闻阁全库
+
+`git pull --ff-only` 即可获取 [精简包](data/jianzipu13k/glyphs.zip)、[授权及原包地址](data/jianzipu13k/LICENSE.txt) 和[修正表](data/jianzipu13k/corrections.json)。初读后运行 [Skill](.github/skills/jianzipu-recognize/SKILL.md#构建本次图例) 中的 `guide.py --auto` 即可自动建库。需要 Node.js 和 uv，首次可能需要联网安装 Python 依赖，不需要下载 241 MB 原包。
+
+精简包约 23 MB，保留 13,607 张 300×300 黑白笔画和未经修改的原始 CSV、保留集及 JPEG 清单。每张 `masks/twg-N.bin` 为每行 38 字节的 1 位位图（灰度 < 150 为黑），不能恢复灰度或原 JPEG。全库验证当前整字、顶部和五项局部检索特征逐值相同，不代表灰度显示、旧缩图实验或模型读图结果相同。核验命令：`uv run --python 3.12 .\scripts\compact.py --verify-only`；有原包时可用 `--output <新路径>` 重建。
+
+确认的修订以原编号、原文和修正值单独提交，不修改压缩包。整字和角色索引加载时校验修正表，`--auto` 在 `output/indexes` 按指纹另建缓存，旧文件不删除。1051 仍属官方保留集，不因修订进入参考库。朋友的导出文件不会自动导入或发布。
 
 ## 跨机器同步整页校对
 

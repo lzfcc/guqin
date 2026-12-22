@@ -1,4 +1,5 @@
 *.[zZ][iI][pP]
+!/data/jianzipu13k/glyphs.zip
 /output/
 # Local exports stay private until approved and copied into data/reviews.
 /guqin-pages-review.json

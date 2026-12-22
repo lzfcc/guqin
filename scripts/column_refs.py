@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from retrieve import ARCHIVE, ROOT, features, glyph, table
+from retrieve import ORIGINAL, ROOT, features, glyph, table
 
 out = ROOT / 'experiments' / 'columns'
 out.mkdir(parents=True, exist_ok=True)
@@ -17,7 +17,7 @@ columns = json.loads(subprocess.check_output([
 ], cwd=ROOT))
 font = ImageFont.truetype('msyh.ttc', 18)
 records = {}
-with ZipFile(ARCHIVE) as archive:
+with ZipFile(ORIGINAL) as archive:
     holdout = {row['index'] for row in table(archive, 'splits/holdout_S10')}
     rows = [row for row in table(archive, 'metadata') if row['index'] not in holdout]
     matrix = np.stack([features(glyph(archive, row))[1] for row in rows])
