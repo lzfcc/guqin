@@ -1,3 +1,5 @@
 # Preserve the original bytes of archived JSON for cross-machine fingerprints.
 data/**/*.json -text
 data/jianzipu13k/glyphs.zip binary
+experiments/results/** -text
+experiments/fixtures/** -text

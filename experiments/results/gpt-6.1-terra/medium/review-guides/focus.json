@@ -1,0 +1,2041 @@
+[
+  {
+    "id": "input-5",
+    "slot": "modifier",
+    "box": [
+      803,
+      256,
+      913,
+      318
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-168",
+        "value": "注",
+        "label": "大九注挑六",
+        "box": [
+          56,
+          75,
+          236,
+          191
+        ]
+      },
+      {
+        "id": "twg-1556",
+        "value": "",
+        "label": "大九挑六",
+        "box": [
+          41,
+          74,
+          231,
+          187
+        ]
+      },
+      {
+        "id": "twg-2904",
+        "value": "绰",
+        "label": "大九绰挑六",
+        "box": [
+          27,
+          65,
+          243,
+          179
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-001.png",
+    "line": 1
+  },
+  {
+    "id": "input-6",
+    "slot": "fingerOrOpen",
+    "box": [
+      806,
+      414,
+      855,
+      481
+    ],
+    "initial": "散",
+    "suggested": "大",
+    "choices": [
+      {
+        "id": "twg-4638",
+        "value": "散",
+        "label": "散勾一",
+        "box": [
+          43,
+          6,
+          144,
+          131
+        ]
+      },
+      {
+        "id": "twg-4839",
+        "value": "大",
+        "label": "大九勾三",
+        "box": [
+          61,
+          0,
+          155,
+          122
+        ]
+      },
+      {
+        "id": "twg-7117",
+        "value": "名",
+        "label": "名十一勾三",
+        "box": [
+          28,
+          0,
+          139,
+          127
+        ]
+      }
+    ],
+    "peer": "input-28",
+    "sheet": "focus-01-001.png",
+    "line": 2
+  },
+  {
+    "id": "input-6",
+    "slot": "hui",
+    "box": [
+      854,
+      414,
+      905,
+      476
+    ],
+    "initial": "",
+    "suggested": "六半",
+    "choices": [
+      {
+        "id": "twg-13029",
+        "value": "六半",
+        "label": "大六半挑六",
+        "box": [
+          138,
+          0,
+          265,
+          120
+        ]
+      },
+      {
+        "id": "twg-7846",
+        "value": "六二",
+        "label": "大六二挑五",
+        "box": [
+          138,
+          10,
+          253,
+          122
+        ]
+      },
+      {
+        "id": "twg-8520",
+        "value": "十二",
+        "label": "名十二勾二",
+        "box": [
+          142,
+          16,
+          247,
+          130
+        ]
+      }
+    ],
+    "peer": "input-28",
+    "sheet": "focus-01-001.png",
+    "line": 3
+  },
+  {
+    "id": "input-6",
+    "slot": "modifier",
+    "box": [
+      806,
+      448,
+      896,
+      511
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-27",
+        "value": "",
+        "label": "勾四",
+        "box": [
+          26,
+          66,
+          260,
+          186
+        ]
+      },
+      {
+        "id": "twg-165",
+        "value": "注",
+        "label": "注勾四",
+        "box": [
+          15,
+          74,
+          254,
+          191
+        ]
+      },
+      {
+        "id": "twg-315",
+        "value": "绰",
+        "label": "绰勾四",
+        "box": [
+          20,
+          70,
+          239,
+          189
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-001.png",
+    "line": 4
+  },
+  {
+    "id": "input-7",
+    "slot": "fingerOrOpen",
+    "box": [
+      804,
+      614,
+      861,
+      676
+    ],
+    "initial": "大",
+    "suggested": "名",
+    "choices": [
+      {
+        "id": "twg-2945",
+        "value": "名",
+        "label": "名十一勾三",
+        "box": [
+          48,
+          18,
+          152,
+          138
+        ]
+      },
+      {
+        "id": "twg-8544",
+        "value": "大",
+        "label": "大七挑七",
+        "box": [
+          45,
+          0,
+          146,
+          121
+        ]
+      },
+      {
+        "id": "twg-9680",
+        "value": "跪",
+        "label": "跪六勾三",
+        "box": [
+          44,
+          4,
+          151,
+          132
+        ]
+      }
+    ],
+    "peer": "input-5",
+    "sheet": "focus-01-001.png",
+    "line": 5
+  },
+  {
+    "id": "input-7",
+    "slot": "hui",
+    "box": [
+      860,
+      614,
+      920,
+      672
+    ],
+    "initial": "九",
+    "suggested": "八",
+    "choices": [
+      {
+        "id": "twg-8666",
+        "value": "",
+        "label": "挑七",
+        "box": [
+          145,
+          0,
+          250,
+          102
+        ]
+      },
+      {
+        "id": "twg-12710",
+        "value": "八",
+        "label": "大八注踢六",
+        "box": [
+          161,
+          2,
+          276,
+          118
+        ]
+      },
+      {
+        "id": "twg-2788",
+        "value": "六三",
+        "label": "大六三抹七",
+        "box": [
+          145,
+          9,
+          256,
+          117
+        ]
+      }
+    ],
+    "peer": "input-5",
+    "sheet": "focus-01-002.png",
+    "line": 1
+  },
+  {
+    "id": "input-7",
+    "slot": "modifier",
+    "box": [
+      804,
+      645,
+      909,
+      704
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-78",
+        "value": "绰",
+        "label": "绰挑六",
+        "box": [
+          52,
+          90,
+          226,
+          193
+        ]
+      },
+      {
+        "id": "twg-377",
+        "value": "",
+        "label": "挑六",
+        "box": [
+          38,
+          66,
+          232,
+          186
+        ]
+      },
+      {
+        "id": "twg-7194",
+        "value": "注",
+        "label": "注挑六",
+        "box": [
+          41,
+          61,
+          242,
+          173
+        ]
+      }
+    ],
+    "peer": "input-5",
+    "sheet": "focus-01-002.png",
+    "line": 2
+  },
+  {
+    "id": "input-13",
+    "slot": "fingerOrOpen",
+    "box": [
+      805,
+      1708,
+      856,
+      1777
+    ],
+    "initial": "散",
+    "suggested": "中",
+    "choices": [
+      {
+        "id": "twg-4858",
+        "value": "中",
+        "label": "中十注踢一",
+        "box": [
+          50,
+          13,
+          154,
+          136
+        ]
+      },
+      {
+        "id": "twg-267",
+        "value": "大",
+        "label": "大六半注踢六",
+        "box": [
+          56,
+          0,
+          156,
+          129
+        ]
+      },
+      {
+        "id": "twg-12585",
+        "value": "散",
+        "label": "散踢一",
+        "box": [
+          32,
+          8,
+          138,
+          129
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-002.png",
+    "line": 3
+  },
+  {
+    "id": "input-13",
+    "slot": "hui",
+    "box": [
+      855,
+      1708,
+      908,
+      1772
+    ],
+    "initial": "",
+    "suggested": "十",
+    "choices": [
+      {
+        "id": "twg-12352",
+        "value": "",
+        "label": "散勾一",
+        "box": [
+          152,
+          5,
+          260,
+          120
+        ]
+      },
+      {
+        "id": "twg-12213",
+        "value": "十",
+        "label": "中十勾四",
+        "box": [
+          148,
+          0,
+          262,
+          120
+        ]
+      },
+      {
+        "id": "twg-12733",
+        "value": "十一",
+        "label": "大十一挑六",
+        "box": [
+          152,
+          0,
+          280,
+          119
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-002.png",
+    "line": 4
+  },
+  {
+    "id": "input-13",
+    "slot": "modifier",
+    "box": [
+      805,
+      1743,
+      898,
+      1808
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-27",
+        "value": "",
+        "label": "勾四",
+        "box": [
+          26,
+          66,
+          260,
+          186
+        ]
+      },
+      {
+        "id": "twg-165",
+        "value": "注",
+        "label": "注勾四",
+        "box": [
+          15,
+          74,
+          254,
+          191
+        ]
+      },
+      {
+        "id": "twg-315",
+        "value": "绰",
+        "label": "绰勾四",
+        "box": [
+          20,
+          70,
+          239,
+          189
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-002.png",
+    "line": 5
+  },
+  {
+    "id": "input-15",
+    "slot": "fingerOrOpen",
+    "box": [
+      800,
+      2011,
+      847,
+      2078
+    ],
+    "initial": "散",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-7299",
+        "value": "名",
+        "label": "名十挑五",
+        "box": [
+          17,
+          0,
+          134,
+          127
+        ]
+      },
+      {
+        "id": "twg-3138",
+        "value": "食",
+        "label": "食七勾五",
+        "box": [
+          53,
+          18,
+          154,
+          137
+        ]
+      },
+      {
+        "id": "twg-4956",
+        "value": "",
+        "label": "勾三",
+        "box": [
+          38,
+          2,
+          139,
+          121
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-003.png",
+    "line": 1
+  },
+  {
+    "id": "input-18",
+    "slot": "fingerOrOpen",
+    "box": [
+      520,
+      224,
+      569,
+      286
+    ],
+    "initial": "散",
+    "suggested": "大",
+    "choices": [
+      {
+        "id": "twg-2643",
+        "value": "大",
+        "label": "大七挑五",
+        "box": [
+          47,
+          9,
+          152,
+          126
+        ]
+      },
+      {
+        "id": "twg-11430",
+        "value": "散",
+        "label": "散托七",
+        "box": [
+          28,
+          0,
+          152,
+          127
+        ]
+      },
+      {
+        "id": "twg-7064",
+        "value": "跪",
+        "label": "跪五六挑七",
+        "box": [
+          53,
+          2,
+          150,
+          119
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-003.png",
+    "line": 2
+  },
+  {
+    "id": "input-18",
+    "slot": "hui",
+    "box": [
+      569,
+      224,
+      620,
+      281
+    ],
+    "initial": "",
+    "suggested": "七",
+    "choices": [
+      {
+        "id": "twg-1488",
+        "value": "七",
+        "label": "大七挑五",
+        "box": [
+          149,
+          8,
+          255,
+          122
+        ]
+      },
+      {
+        "id": "twg-7611",
+        "value": "",
+        "label": "挑七",
+        "box": [
+          166,
+          19,
+          279,
+          130
+        ]
+      },
+      {
+        "id": "twg-2199",
+        "value": "七六",
+        "label": "大七六挑七",
+        "box": [
+          154,
+          0,
+          270,
+          116
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-003.png",
+    "line": 3
+  },
+  {
+    "id": "input-19",
+    "slot": "fingerOrOpen",
+    "box": [
+      516,
+      416,
+      565,
+      482
+    ],
+    "initial": "散",
+    "suggested": "名",
+    "choices": [
+      {
+        "id": "twg-7303",
+        "value": "名",
+        "label": "名九绰勾三",
+        "box": [
+          49,
+          17,
+          147,
+          134
+        ]
+      },
+      {
+        "id": "twg-288",
+        "value": "大",
+        "label": "大五半勾六",
+        "box": [
+          32,
+          11,
+          147,
+          136
+        ]
+      },
+      {
+        "id": "twg-9480",
+        "value": "食",
+        "label": "食九勾三",
+        "box": [
+          51,
+          6,
+          154,
+          127
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-003.png",
+    "line": 4
+  },
+  {
+    "id": "input-19",
+    "slot": "hui",
+    "box": [
+      564,
+      416,
+      615,
+      478
+    ],
+    "initial": "",
+    "suggested": "十",
+    "choices": [
+      {
+        "id": "twg-12371",
+        "value": "",
+        "label": "散勾一",
+        "box": [
+          146,
+          20,
+          254,
+          128
+        ]
+      },
+      {
+        "id": "twg-12326",
+        "value": "十",
+        "label": "大十勾四",
+        "box": [
+          157,
+          15,
+          268,
+          129
+        ]
+      },
+      {
+        "id": "twg-5417",
+        "value": "十一",
+        "label": "中十一勾一",
+        "box": [
+          163,
+          5,
+          290,
+          123
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-003.png",
+    "line": 5
+  },
+  {
+    "id": "input-19",
+    "slot": "string",
+    "box": [
+      521,
+      489,
+      610,
+      560
+    ],
+    "initial": "五",
+    "suggested": "二",
+    "choices": [
+      {
+        "id": "twg-11855",
+        "value": "二",
+        "label": "勾二",
+        "box": [
+          54,
+          139,
+          243,
+          266
+        ]
+      },
+      {
+        "id": "twg-12664",
+        "value": "五",
+        "label": "名十勾五",
+        "box": [
+          42,
+          148,
+          235,
+          274
+        ]
+      },
+      {
+        "id": "twg-3411",
+        "value": "三",
+        "label": "散勾三",
+        "box": [
+          56,
+          144,
+          249,
+          282
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-004.png",
+    "line": 1
+  },
+  {
+    "id": "input-19",
+    "slot": "modifier",
+    "box": [
+      516,
+      449,
+      606,
+      511
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-24",
+        "value": "",
+        "label": "名十勾五",
+        "box": [
+          41,
+          80,
+          227,
+          192
+        ]
+      },
+      {
+        "id": "twg-7634",
+        "value": "绰",
+        "label": "名十绰勾五",
+        "box": [
+          35,
+          73,
+          255,
+          190
+        ]
+      },
+      {
+        "id": "twg-10555",
+        "value": "注",
+        "label": "名十注勾五",
+        "box": [
+          54,
+          78,
+          246,
+          193
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-004.png",
+    "line": 2
+  },
+  {
+    "id": "input-20",
+    "slot": "fingerOrOpen",
+    "box": [
+      519,
+      608,
+      568,
+      670
+    ],
+    "initial": "散",
+    "suggested": "大",
+    "choices": [
+      {
+        "id": "twg-3634",
+        "value": "大",
+        "label": "大八挑三",
+        "box": [
+          54,
+          0,
+          160,
+          124
+        ]
+      },
+      {
+        "id": "twg-11430",
+        "value": "散",
+        "label": "散托七",
+        "box": [
+          28,
+          0,
+          152,
+          127
+        ]
+      },
+      {
+        "id": "twg-10894",
+        "value": "",
+        "label": "注抹七",
+        "box": [
+          42,
+          35,
+          141,
+          141
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-004.png",
+    "line": 3
+  },
+  {
+    "id": "input-20",
+    "slot": "hui",
+    "box": [
+      567,
+      608,
+      618,
+      666
+    ],
+    "initial": "",
+    "suggested": "四四",
+    "choices": [
+      {
+        "id": "twg-3779",
+        "value": "四四",
+        "label": "大四四挑七",
+        "box": [
+          157,
+          12,
+          267,
+          122
+        ]
+      },
+      {
+        "id": "twg-7611",
+        "value": "",
+        "label": "挑七",
+        "box": [
+          166,
+          19,
+          279,
+          130
+        ]
+      },
+      {
+        "id": "twg-10532",
+        "value": "十八",
+        "label": "名十八注勾三",
+        "box": [
+          154,
+          0,
+          270,
+          120
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-004.png",
+    "line": 4
+  },
+  {
+    "id": "input-26",
+    "slot": "fingerOrOpen",
+    "box": [
+      515,
+      1648,
+      566,
+      1705
+    ],
+    "initial": "散",
+    "suggested": "大",
+    "choices": [
+      {
+        "id": "twg-438",
+        "value": "大",
+        "label": "大六二绰挑七",
+        "box": [
+          39,
+          1,
+          146,
+          122
+        ]
+      },
+      {
+        "id": "twg-1205",
+        "value": "中",
+        "label": "中八注勾一",
+        "box": [
+          72,
+          0,
+          170,
+          125
+        ]
+      },
+      {
+        "id": "twg-12654",
+        "value": "散",
+        "label": "散挑六",
+        "box": [
+          50,
+          8,
+          152,
+          129
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-004.png",
+    "line": 5
+  },
+  {
+    "id": "input-26",
+    "slot": "hui",
+    "box": [
+      565,
+      1648,
+      619,
+      1701
+    ],
+    "initial": "",
+    "suggested": "七",
+    "choices": [
+      {
+        "id": "twg-6767",
+        "value": "七",
+        "label": "大七勾四",
+        "box": [
+          144,
+          11,
+          260,
+          122
+        ]
+      },
+      {
+        "id": "twg-3794",
+        "value": "六",
+        "label": "跪六注勾三",
+        "box": [
+          165,
+          0,
+          275,
+          117
+        ]
+      },
+      {
+        "id": "twg-7846",
+        "value": "六二",
+        "label": "大六二挑五",
+        "box": [
+          138,
+          10,
+          253,
+          122
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-005.png",
+    "line": 1
+  },
+  {
+    "id": "input-27",
+    "slot": "fingerOrOpen",
+    "box": [
+      513,
+      1827,
+      564,
+      1896
+    ],
+    "initial": "散",
+    "suggested": "名",
+    "choices": [
+      {
+        "id": "twg-12664",
+        "value": "名",
+        "label": "名十勾五",
+        "box": [
+          29,
+          17,
+          137,
+          135
+        ]
+      },
+      {
+        "id": "twg-5156",
+        "value": "大",
+        "label": "大五勾三",
+        "box": [
+          28,
+          6,
+          153,
+          133
+        ]
+      },
+      {
+        "id": "twg-4843",
+        "value": "中",
+        "label": "中九勾二",
+        "box": [
+          51,
+          15,
+          149,
+          138
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-005.png",
+    "line": 2
+  },
+  {
+    "id": "input-27",
+    "slot": "hui",
+    "box": [
+      563,
+      1827,
+      617,
+      1891
+    ],
+    "initial": "",
+    "suggested": "十",
+    "choices": [
+      {
+        "id": "twg-5037",
+        "value": "",
+        "label": "散挑五",
+        "box": [
+          146,
+          0,
+          262,
+          109
+        ]
+      },
+      {
+        "id": "twg-12213",
+        "value": "十",
+        "label": "中十勾四",
+        "box": [
+          148,
+          0,
+          262,
+          120
+        ]
+      },
+      {
+        "id": "twg-12733",
+        "value": "十一",
+        "label": "大十一挑六",
+        "box": [
+          152,
+          0,
+          280,
+          119
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-005.png",
+    "line": 3
+  },
+  {
+    "id": "input-27",
+    "slot": "string",
+    "box": [
+      519,
+      1903,
+      611,
+      1977
+    ],
+    "initial": "四",
+    "suggested": "二",
+    "choices": [
+      {
+        "id": "twg-13570",
+        "value": "二",
+        "label": "中外勾二",
+        "box": [
+          47,
+          153,
+          265,
+          284
+        ]
+      },
+      {
+        "id": "twg-8374",
+        "value": "四",
+        "label": "名十勾四",
+        "box": [
+          58,
+          143,
+          256,
+          277
+        ]
+      },
+      {
+        "id": "twg-12461",
+        "value": "五",
+        "label": "散勾五",
+        "box": [
+          48,
+          137,
+          252,
+          267
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-005.png",
+    "line": 4
+  },
+  {
+    "id": "input-27",
+    "slot": "modifier",
+    "box": [
+      513,
+      1861,
+      607,
+      1926
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-627",
+        "value": "",
+        "label": "名十勾四",
+        "box": [
+          41,
+          66,
+          246,
+          186
+        ]
+      },
+      {
+        "id": "twg-1637",
+        "value": "注",
+        "label": "名十注勾四",
+        "box": [
+          35,
+          73,
+          236,
+          190
+        ]
+      },
+      {
+        "id": "twg-4222",
+        "value": "绰",
+        "label": "名十绰勾四",
+        "box": [
+          42,
+          79,
+          241,
+          193
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-005.png",
+    "line": 5
+  },
+  {
+    "id": "input-29",
+    "slot": "string",
+    "box": [
+      510,
+      2296,
+      616,
+      2375
+    ],
+    "initial": null,
+    "suggested": "二",
+    "choices": [
+      {
+        "id": "twg-12228",
+        "value": "二",
+        "label": "中外注勾二",
+        "box": [
+          53,
+          139,
+          243,
+          274
+        ]
+      },
+      {
+        "id": "twg-8969",
+        "value": "三",
+        "label": "名十八注勾三",
+        "box": [
+          43,
+          140,
+          254,
+          275
+        ]
+      },
+      {
+        "id": "twg-3359",
+        "value": "一",
+        "label": "中外注勾一",
+        "box": [
+          58,
+          147,
+          263,
+          278
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-006.png",
+    "line": 1
+  },
+  {
+    "id": "input-29",
+    "slot": "modifier",
+    "box": [
+      503,
+      2251,
+      611,
+      2321
+    ],
+    "initial": null,
+    "suggested": "注",
+    "choices": [
+      {
+        "id": "twg-33",
+        "value": "",
+        "label": "勾二",
+        "box": [
+          20,
+          67,
+          244,
+          185
+        ]
+      },
+      {
+        "id": "twg-3476",
+        "value": "注",
+        "label": "注勾二",
+        "box": [
+          12,
+          66,
+          234,
+          186
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-006.png",
+    "line": 2
+  },
+  {
+    "id": "input-34",
+    "slot": "string",
+    "box": [
+      229,
+      868,
+      337,
+      938
+    ],
+    "initial": null,
+    "suggested": "三",
+    "choices": [
+      {
+        "id": "twg-8969",
+        "value": "三",
+        "label": "名十八注勾三",
+        "box": [
+          43,
+          140,
+          254,
+          275
+        ]
+      },
+      {
+        "id": "twg-3805",
+        "value": "五",
+        "label": "名九注勾五",
+        "box": [
+          56,
+          149,
+          243,
+          278
+        ]
+      },
+      {
+        "id": "twg-13282",
+        "value": "一",
+        "label": "中九注勾一",
+        "box": [
+          82,
+          143,
+          259,
+          274
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-006.png",
+    "line": 3
+  },
+  {
+    "id": "input-34",
+    "slot": "modifier",
+    "box": [
+      222,
+      829,
+      332,
+      890
+    ],
+    "initial": null,
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-339",
+        "value": "注",
+        "label": "名外注勾三",
+        "box": [
+          46,
+          64,
+          257,
+          183
+        ]
+      },
+      {
+        "id": "twg-1085",
+        "value": "",
+        "label": "名外勾三",
+        "box": [
+          23,
+          70,
+          241,
+          184
+        ]
+      },
+      {
+        "id": "twg-4963",
+        "value": "绰",
+        "label": "名外绰勾三",
+        "box": [
+          52,
+          74,
+          232,
+          188
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-006.png",
+    "line": 4
+  },
+  {
+    "id": "input-37",
+    "slot": "fingerOrOpen",
+    "box": [
+      227,
+      1268,
+      278,
+      1324
+    ],
+    "initial": "散",
+    "suggested": "中",
+    "choices": [
+      {
+        "id": "twg-10894",
+        "value": "",
+        "label": "注抹七",
+        "box": [
+          42,
+          35,
+          141,
+          141
+        ]
+      },
+      {
+        "id": "twg-8752",
+        "value": "中",
+        "label": "中八注勾一",
+        "box": [
+          63,
+          10,
+          164,
+          132
+        ]
+      },
+      {
+        "id": "twg-10590",
+        "value": "大",
+        "label": "大九挑四",
+        "box": [
+          52,
+          1,
+          173,
+          130
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-006.png",
+    "line": 5
+  },
+  {
+    "id": "input-37",
+    "slot": "hui",
+    "box": [
+      277,
+      1268,
+      330,
+      1320
+    ],
+    "initial": "",
+    "suggested": "七",
+    "choices": [
+      {
+        "id": "twg-4481",
+        "value": "七",
+        "label": "大七擘六",
+        "box": [
+          123,
+          7,
+          231,
+          123
+        ]
+      },
+      {
+        "id": "twg-10963",
+        "value": "十二",
+        "label": "名十二绰挑五",
+        "box": [
+          140,
+          21,
+          239,
+          133
+        ]
+      },
+      {
+        "id": "twg-964",
+        "value": "四六",
+        "label": "大四六挑六",
+        "box": [
+          144,
+          0,
+          268,
+          115
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-007.png",
+    "line": 1
+  },
+  {
+    "id": "input-37",
+    "slot": "string",
+    "box": [
+      233,
+      1329,
+      324,
+      1389
+    ],
+    "initial": "四",
+    "suggested": "五",
+    "choices": [
+      {
+        "id": "twg-3372",
+        "value": "五",
+        "label": "散挑五",
+        "box": [
+          37,
+          138,
+          247,
+          271
+        ]
+      },
+      {
+        "id": "twg-2960",
+        "value": "四",
+        "label": "挑四",
+        "box": [
+          59,
+          142,
+          259,
+          271
+        ]
+      },
+      {
+        "id": "twg-3468",
+        "value": "七",
+        "label": "跪五挑七",
+        "box": [
+          62,
+          143,
+          264,
+          267
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-007.png",
+    "line": 2
+  },
+  {
+    "id": "input-38",
+    "slot": "fingerOrOpen",
+    "box": [
+      223,
+      1442,
+      271,
+      1504
+    ],
+    "initial": "散",
+    "suggested": "名",
+    "choices": [
+      {
+        "id": "twg-59",
+        "value": "名",
+        "label": "名十勾二",
+        "box": [
+          34,
+          9,
+          148,
+          135
+        ]
+      },
+      {
+        "id": "twg-6917",
+        "value": "大",
+        "label": "大九勾三",
+        "box": [
+          40,
+          22,
+          146,
+          140
+        ]
+      },
+      {
+        "id": "twg-3241",
+        "value": "食",
+        "label": "食七勾四",
+        "box": [
+          51,
+          7,
+          162,
+          127
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-007.png",
+    "line": 3
+  },
+  {
+    "id": "input-38",
+    "slot": "hui",
+    "box": [
+      270,
+      1442,
+      320,
+      1499
+    ],
+    "initial": "",
+    "suggested": "十",
+    "choices": [
+      {
+        "id": "twg-5107",
+        "value": "",
+        "label": "散挑五",
+        "box": [
+          142,
+          23,
+          257,
+          134
+        ]
+      },
+      {
+        "id": "twg-13399",
+        "value": "十",
+        "label": "名十挑四",
+        "box": [
+          139,
+          0,
+          267,
+          120
+        ]
+      },
+      {
+        "id": "twg-5366",
+        "value": "十一",
+        "label": "大十一挑六",
+        "box": [
+          138,
+          5,
+          254,
+          117
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-007.png",
+    "line": 4
+  },
+  {
+    "id": "input-38",
+    "slot": "string",
+    "box": [
+      228,
+      1510,
+      315,
+      1576
+    ],
+    "initial": "五",
+    "suggested": "二",
+    "choices": [
+      {
+        "id": "twg-13236",
+        "value": "二",
+        "label": "中外勾二",
+        "box": [
+          61,
+          153,
+          256,
+          280
+        ]
+      },
+      {
+        "id": "twg-5356",
+        "value": "三",
+        "label": "大十一勾三",
+        "box": [
+          45,
+          149,
+          253,
+          283
+        ]
+      },
+      {
+        "id": "twg-13421",
+        "value": "一",
+        "label": "散勾一",
+        "box": [
+          38,
+          144,
+          279,
+          282
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-007.png",
+    "line": 5
+  },
+  {
+    "id": "input-39",
+    "slot": "fingerOrOpen",
+    "box": [
+      224,
+      1610,
+      275,
+      1670
+    ],
+    "initial": "散",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-9689",
+        "value": "跪",
+        "label": "跪六勾三",
+        "box": [
+          45,
+          13,
+          149,
+          134
+        ]
+      },
+      {
+        "id": "twg-4030",
+        "value": "",
+        "label": "注抹七",
+        "box": [
+          44,
+          24,
+          154,
+          143
+        ]
+      },
+      {
+        "id": "twg-578",
+        "value": "名",
+        "label": "名十八注勾三",
+        "box": [
+          31,
+          0,
+          148,
+          129
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-008.png",
+    "line": 1
+  },
+  {
+    "id": "input-39",
+    "slot": "string",
+    "box": [
+      230,
+      1676,
+      322,
+      1740
+    ],
+    "initial": "四",
+    "suggested": "五",
+    "choices": [
+      {
+        "id": "twg-3306",
+        "value": "五",
+        "label": "散挑五",
+        "box": [
+          56,
+          140,
+          258,
+          261
+        ]
+      },
+      {
+        "id": "twg-1872",
+        "value": "四",
+        "label": "大十绰挑四",
+        "box": [
+          44,
+          144,
+          235,
+          283
+        ]
+      },
+      {
+        "id": "twg-3330",
+        "value": "三",
+        "label": "散挑三",
+        "box": [
+          56,
+          140,
+          256,
+          266
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-008.png",
+    "line": 2
+  },
+  {
+    "id": "input-40",
+    "slot": "string",
+    "box": [
+      223,
+      1849,
+      325,
+      1929
+    ],
+    "initial": null,
+    "suggested": "五",
+    "choices": [
+      {
+        "id": "twg-7853",
+        "value": "五",
+        "label": "名七六勾五",
+        "box": [
+          50,
+          143,
+          256,
+          281
+        ]
+      },
+      {
+        "id": "twg-12023",
+        "value": "三",
+        "label": "名十八勾三",
+        "box": [
+          52,
+          138,
+          245,
+          263
+        ]
+      },
+      {
+        "id": "twg-4635",
+        "value": "四",
+        "label": "大八注踢四",
+        "box": [
+          68,
+          139,
+          250,
+          273
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-008.png",
+    "line": 3
+  },
+  {
+    "id": "input-40",
+    "slot": "modifier",
+    "box": [
+      217,
+      1804,
+      320,
+      1874
+    ],
+    "initial": null,
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-24",
+        "value": "",
+        "label": "名十勾五",
+        "box": [
+          41,
+          80,
+          227,
+          192
+        ]
+      },
+      {
+        "id": "twg-7634",
+        "value": "绰",
+        "label": "名十绰勾五",
+        "box": [
+          35,
+          73,
+          255,
+          190
+        ]
+      },
+      {
+        "id": "twg-10555",
+        "value": "注",
+        "label": "名十注勾五",
+        "box": [
+          54,
+          78,
+          246,
+          193
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-008.png",
+    "line": 4
+  },
+  {
+    "id": "input-42",
+    "slot": "hui",
+    "box": [
+      282,
+      2205,
+      344,
+      2274
+    ],
+    "initial": "九",
+    "suggested": "五",
+    "choices": [
+      {
+        "id": "twg-3790",
+        "value": "五",
+        "label": "大五勾五",
+        "box": [
+          147,
+          0,
+          275,
+          120
+        ]
+      },
+      {
+        "id": "twg-3157",
+        "value": "四",
+        "label": "大四挑七",
+        "box": [
+          144,
+          18,
+          261,
+          122
+        ]
+      },
+      {
+        "id": "twg-8186",
+        "value": "十",
+        "label": "名十勾二",
+        "box": [
+          147,
+          0,
+          266,
+          120
+        ]
+      }
+    ],
+    "peer": "input-5",
+    "sheet": "focus-01-008.png",
+    "line": 5
+  },
+  {
+    "id": "input-42",
+    "slot": "modifier",
+    "box": [
+      223,
+      2242,
+      332,
+      2312
+    ],
+    "initial": "",
+    "suggested": "",
+    "choices": [
+      {
+        "id": "twg-78",
+        "value": "绰",
+        "label": "绰挑六",
+        "box": [
+          52,
+          90,
+          226,
+          193
+        ]
+      },
+      {
+        "id": "twg-377",
+        "value": "",
+        "label": "挑六",
+        "box": [
+          38,
+          66,
+          232,
+          186
+        ]
+      },
+      {
+        "id": "twg-7194",
+        "value": "注",
+        "label": "注挑六",
+        "box": [
+          41,
+          61,
+          242,
+          173
+        ]
+      }
+    ],
+    "peer": null,
+    "sheet": "focus-01-009.png",
+    "line": 1
+  }
+]

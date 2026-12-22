@@ -1,5 +1,25 @@
 # 免训练识谱实验
 
+## 实验归档
+
+这里存放历史实验，不参与日常建库。`fixtures` 是固定输入，`results` 为按来源归档的实验快照，不能把一次运行的结果当成人工标准答案。转交或公开前先确认授权与校记内容；本机 `output` 中未归档的文件不会因 `git pull` 同步。
+
+| 输入 | 可直接查看的结果 |
+|---|---|
+| [秋風詞原图](fixtures/qiufengci/input.jpg) | [Astra](results/gpt-6.3-astra/page/review.tsv)、[Grok 初版](results/grok-4.7/page/final/result.json)、[领域版](results/grok-4.7/domain/final/result.json)、[完整索引版](results/grok-4.7/indexed/final/result.json)、[Luna](results/gpt-5.6-luna/indexed/final/result.json) |
+| 同一原图 | [Terra 中断初读](results/gpt-6.1-terra/incomplete/first/result.json)、[Terra Medium 判读记录](results/gpt-6.1-terra/medium/review.txt)、[独立验收终稿](results/skill-acceptance/final/result.json)、[逐框依据](results/skill-acceptance/review.tsv) |
+| [21 字试卷](fixtures/cli-21/blind.png) · [顺序](fixtures/cli-21/order.json) · [七张辅助图](fixtures/cli-21/) | [各模型回答](comparison/cli-21.json)、[Luna 试读](results/gpt-5.6-luna/blind/trial/result.json)、[辅助图检索证据](fixtures/cli-21/evidence.json) |
+| [单列原图](../data/samples/columns/test01.png) | [Luna 单列](results/gpt-5.6-luna/column/first/result.json) |
+| 天闻阁数据集 | [角色分类](results/python/role-evaluation.json)、[隔离前](results/python/twg-study/analysis.json)、[隔离后](results/python/twg-study-reviewed/analysis.json) |
+
+整页运行中的 `first`、`final` 分别保存初读和复读；只有初读的批次不补写终稿。`evidence.json` 记录当时的检索结果，`baseline` 是对应输入的 SHA-256。[多版 Python 回放](results/python/m5-replay/)复用 [Grok 领域版初读](results/grok-4.7/domain/first/result.json)，不重复保存相同结果。21 字辅助图的[原框输入](fixtures/cli-21/result.json)由七页回传和抽题顺序重建，摘要与原证据一致。与结果 JSON 重复的输入 TSV、临时脚本、检查表和上下文不重复归档；当前代码重跑的图例不一定与历史版本相同。
+
+复查已有模型试读不需要再调用模型。要用**当前**检索逻辑回放初读，可在根目录运行：
+
+```powershell
+uv run --python 3.12 .\scripts\guide.py .\experiments\results\skill-acceptance\first\result.json .\output\runs\acceptance-replay --root .\experiments\fixtures\qiufengci --auto --exclude-source test05.jpg
+```
+
 ## 实验 04：视觉索引与独立复核
 
 ### M3 检索

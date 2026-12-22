@@ -1,0 +1,192 @@
+{
+  "index": "c3cb1389c7cd9280686d415ba209cdfdabadbe0b978f3972e87a1d3aa35ab194",
+  "weights": {
+    "fingerOrOpen": 0.75,
+    "hui": 0.9,
+    "modifier": 0.65,
+    "stroke": 0.65,
+    "string": 0.8
+  },
+  "pieces": {
+    "10": {
+      "total": 2071,
+      "top1": 1794,
+      "top3": 1966,
+      "unseen": 68,
+      "unseenTop1": 37,
+      "unseenTop3": 51,
+      "slots": {
+        "fingerOrOpen": {
+          "top1": 2039,
+          "top3": 2064,
+          "present": 1651,
+          "presentTop1": 1622,
+          "presentTop3": 1644
+        },
+        "hui": {
+          "top1": 1853,
+          "top3": 2009,
+          "present": 1302,
+          "presentTop1": 1105,
+          "presentTop3": 1243
+        },
+        "modifier": {
+          "top1": 2037,
+          "top3": 2071,
+          "present": 309,
+          "presentTop1": 300,
+          "presentTop3": 309
+        },
+        "stroke": {
+          "top1": 2038,
+          "top3": 2068,
+          "present": 2071,
+          "presentTop1": 2038,
+          "presentTop3": 2068
+        },
+        "string": {
+          "top1": 1997,
+          "top3": 2060,
+          "present": 2071,
+          "presentTop1": 1997,
+          "presentTop3": 2060
+        }
+      }
+    },
+    "11": {
+      "total": 1775,
+      "top1": 1472,
+      "top3": 1663,
+      "unseen": 36,
+      "unseenTop1": 6,
+      "unseenTop3": 15,
+      "slots": {
+        "fingerOrOpen": {
+          "top1": 1734,
+          "top3": 1763,
+          "present": 1241,
+          "presentTop1": 1214,
+          "presentTop3": 1232
+        },
+        "hui": {
+          "top1": 1605,
+          "top3": 1720,
+          "present": 975,
+          "presentTop1": 832,
+          "presentTop3": 928
+        },
+        "modifier": {
+          "top1": 1704,
+          "top3": 1775,
+          "present": 386,
+          "presentTop1": 335,
+          "presentTop3": 386
+        },
+        "stroke": {
+          "top1": 1726,
+          "top3": 1763,
+          "present": 1775,
+          "presentTop1": 1726,
+          "presentTop3": 1763
+        },
+        "string": {
+          "top1": 1666,
+          "top3": 1755,
+          "present": 1775,
+          "presentTop1": 1666,
+          "presentTop3": 1755
+        }
+      }
+    },
+    "12": {
+      "total": 2829,
+      "top1": 2532,
+      "top3": 2719,
+      "unseen": 21,
+      "unseenTop1": 17,
+      "unseenTop3": 19,
+      "slots": {
+        "fingerOrOpen": {
+          "top1": 2782,
+          "top3": 2824,
+          "present": 2120,
+          "presentTop1": 2085,
+          "presentTop3": 2118
+        },
+        "hui": {
+          "top1": 2634,
+          "top3": 2777,
+          "present": 1608,
+          "presentTop1": 1460,
+          "presentTop3": 1561
+        },
+        "modifier": {
+          "top1": 2777,
+          "top3": 2829,
+          "present": 382,
+          "presentTop1": 347,
+          "presentTop3": 382
+        },
+        "stroke": {
+          "top1": 2778,
+          "top3": 2826,
+          "present": 2829,
+          "presentTop1": 2778,
+          "presentTop3": 2826
+        },
+        "string": {
+          "top1": 2745,
+          "top3": 2825,
+          "present": 2829,
+          "presentTop1": 2745,
+          "presentTop3": 2825
+        }
+      }
+    },
+    "13": {
+      "total": 3345,
+      "top1": 2922,
+      "top3": 3189,
+      "unseen": 54,
+      "unseenTop1": 29,
+      "unseenTop3": 42,
+      "slots": {
+        "fingerOrOpen": {
+          "top1": 3288,
+          "top3": 3329,
+          "present": 2472,
+          "presentTop1": 2429,
+          "presentTop3": 2461
+        },
+        "hui": {
+          "top1": 3090,
+          "top3": 3276,
+          "present": 1893,
+          "presentTop1": 1676,
+          "presentTop3": 1830
+        },
+        "modifier": {
+          "top1": 3247,
+          "top3": 3345,
+          "present": 574,
+          "presentTop1": 513,
+          "presentTop3": 574
+        },
+        "stroke": {
+          "top1": 3266,
+          "top3": 3343,
+          "present": 3345,
+          "presentTop1": 3266,
+          "presentTop3": 3343
+        },
+        "string": {
+          "top1": 3228,
+          "top3": 3329,
+          "present": 3345,
+          "presentTop1": 3228,
+          "presentTop3": 3329
+        }
+      }
+    }
+  }
+}
