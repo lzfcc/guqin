@@ -5,8 +5,11 @@
 import argparse
 import base64
 import hashlib
+import io
 import json
+import re
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -62,7 +65,73 @@ def attach_history(page, image, columns, layouts):
             page['history'].append(dict(old, matches=matches))
 
 
-def build(images, folder, output, history=None, second_read=None):
+def reading_checks(text):
+    compact = re.sub(r'[\s·?？]', '', text)
+    issues = []
+    if '撮' in compact:
+        # A number before 撮 may be a position; only inspect the two branches after it.
+        branches = compact.split('撮', 1)[1]
+        if '酉' in branches or len(re.findall('[一二三四五六七]', branches)) < 2:
+            issues.append('撮：分两侧核对弦序，检查艹形散记与下方数字是否误合；也可能承前')
+    if re.search(r'[勾剔抹挑托擘打摘散潑泼](?:[八九十零0-9]|$)', compact):
+        issues.append('核对弦序（一至七），区分徽位、承前和漏读')
+    if re.search(r'散[綽绰注]', compact):
+        issues.append('散记与滑音相邻：复看上部是否为指形及徽位，或属于不同声部')
+    if re.search(r'·[一二三四五六七]·掐起', re.sub(r'[\s?？]', '', text)):
+        issues.append('掐起：核对独立数字是否重复拆读巴形内部笔画')
+    return issues
+
+
+def cli_checks(data, compare):
+    previous = {}
+    if compare:
+        prior = json.loads(compare.read_bytes())
+        if (prior['version'] != data['version'] or prior['coordinates'] != data['coordinates']
+                or len(prior['pages']) != len(data['pages'])):
+            raise ValueError('初读格式或页数不一致')
+        for before, page in zip(prior['pages'], data['pages'], strict=True):
+            if before['sha256'] != page['sha256'] or len(before['regions']) != len(page['regions']):
+                raise ValueError('初读原图或框数不一致，改框后请重新初读')
+            for old, row in zip(before['regions'], page['regions'], strict=True):
+                if any(old[k] != row[k] for k in ('id', 'column', 'box')):
+                    raise ValueError(f"初读框不一致：{row['id']}，请重新初读")
+                previous[row['id']] = old
+    checks = {}
+    for page in data['pages']:
+        for row in page['regions']:
+            text = row['candidate']
+            issues = reading_checks(text) if row['kind'] == '谱字' else []
+            old = previous.get(row['id'])
+            if old and (old['kind'] != row['kind'] or old['candidate'] != text):
+                issues.append(f"初读 {old['kind']}「{old['candidate']}」→ {row['kind']}「{text}」：核对改判笔画")
+                if re.search('[?？]', old['candidate']) and not re.search('[?？]', text):
+                    issues.append('撤销存疑需指出新证据；未解决的构件仍应标疑')
+            if issues:
+                checks[row['id']] = issues
+    return checks
+
+
+def context_links(page):
+    links = {}
+    previous = None
+    for row in page['regions']:
+        if row['kind'] == '题署':
+            previous = None
+            continue
+        crossing = bool(previous and previous['column'] != row['column'])
+        note = row['kind'] in ('小字', '圈记')
+        if note or (row['kind'] == '谱字' and ('承前' in row['candidate'] or crossing)):
+            links[row['id']] = dict(previous=previous['id'] if previous else None,
+                                    crossColumn=crossing,
+                                    reason='核对夹注或圈记归属' if note else '核对承前，不自动补写')
+        if row['kind'] == '谱字':
+            previous = row
+    return links
+
+
+def build(images, folder, output, history=None, second_read=None, *, cli=False, compare=None):
+    if compare and not cli:
+        raise ValueError('--compare 仅用于 --cli 复读')
     if output.exists():
         raise FileExistsError(f'不会覆盖已有输出: {output}')
     layouts = {}
@@ -86,8 +155,12 @@ def build(images, folder, output, history=None, second_read=None):
             page = dict(source=path.name, sha256=hashlib.sha256(raw).hexdigest(),
                         imageSize=im.size, history=[],
                         regions=read_regions(folder / f'{path.stem}.tsv', im.size))
-            attach_history(page, im.convert('RGB'), columns, layouts)
-            sources.append(f'data:{im.get_format_mimetype()};base64,{base64.b64encode(raw).decode()}')
+            if columns:
+                attach_history(page, im.convert('RGB'), columns, layouts)
+            if cli:
+                sources.append(raw)
+            else:
+                sources.append(f'data:{im.get_format_mimetype()};base64,{base64.b64encode(raw).decode()}')
             pages.append(page)
     data = dict(version='guqin.pages/1', coordinates='original-pixel-xyxy-exclusive',
                 pages=pages, kinds=KINDS)
@@ -106,6 +179,32 @@ def build(images, folder, output, history=None, second_read=None):
         data['prefill'] = 'V2'
         payload = json.dumps(data, ensure_ascii=False)
         fingerprint = v2_fingerprint(frozen)
+    if cli:
+        checks = cli_checks(data, compare)
+        context = {}
+        output.mkdir(parents=True)
+        crops = output / 'crops'
+        crops.mkdir()
+        for page, raw in zip(pages, sources, strict=True):
+            context.update(context_links(page))
+            seen = {}
+            with Image.open(io.BytesIO(raw)) as image:
+                for region in page['regions']:
+                    tile = image.crop(region['box'])
+                    tile.save(crops / f"{region['id']}.png")
+                    low, high = tile.convert('L').getextrema()
+                    if region['kind'] == '谱字' and low < 150 <= high:
+                        key = tile.size, hashlib.sha256(tile.tobytes()).digest()
+                        prior = seen.setdefault(key, region)
+                        if prior['candidate'] != region['candidate']:
+                            checks.setdefault(region['id'], []).append(f"同像素异读：对照 {prior['id']}")
+                    print(f"{region['id']}\t第{region['column']}列\t{region['kind']}\t{region['candidate']}")
+        for key, issues in checks.items():
+            print(f"复核 {key}：{'；'.join(issues)}")
+        (output / 'checks.json').write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding='utf8')
+        (output / 'context.json').write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding='utf8')
+        (output / 'result.json').write_text(payload, encoding='utf8')
+        return
     template = (ROOT / 'review' / 'pages.html').read_text('utf8')
     script = (ROOT / 'review' / 'pages.js').read_text('utf8')
     html = template.replace('/* editor */', script).replace('/* images */', json.dumps(sources))
@@ -117,11 +216,14 @@ def build(images, folder, output, history=None, second_read=None):
 
 
 if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf-8')
     parser = argparse.ArgumentParser(description='把已判读的整页 TSV 与原图打包成离线复校页')
     parser.add_argument('images', type=Path, nargs='+')
     parser.add_argument('--data', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--history', type=Path)
+    parser.add_argument('--cli', action='store_true', help='终端列出释读，只保存 JSON 和原图裁片')
+    parser.add_argument('--compare', type=Path, help='同框初读 result.json，列出复读改判')
     parser.add_argument('--second-read', type=Path, help='使用已冻结的 V2 释读预填')
     args = parser.parse_args()
-    build(args.images, args.data, args.output, args.history, args.second_read)
+    build(args.images, args.data, args.output, args.history, args.second_read, cli=args.cli, compare=args.compare)

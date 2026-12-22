@@ -19,6 +19,18 @@ else:
     from retrieve import ARCHIVE, ROOT, features, glyph, ink, table
 
 
+# Tianwenge v1.0 S11: consecutive image/label disagreements around #5286.
+# Keep the archive and existing feature caches intact pending editorial review.
+QUARANTINE = frozenset(f'twg-{i}' for i in range(5274, 5292))
+
+
+def reviewed_pool(records, matrix):
+    keep = [i for i, r in enumerate(records) if r['id'] not in QUARANTINE]
+    if len(keep) == len(records):
+        return records, matrix
+    return [records[i] for i in keep], matrix[keep]
+
+
 def digest(path):
     with path.open('rb') as stream:
         return hashlib.file_digest(stream, 'sha256').hexdigest()
@@ -36,7 +48,7 @@ def vectors(image):
     return matrix / np.maximum(np.linalg.norm(matrix, axis=1, keepdims=True), 1e-8)
 
 
-def inputs(archive, library):
+def references(library):
     path = library / 'library.json'
     manifest = json.loads(path.read_text('utf8'))
     if manifest['version'] != 'guqin.library/0.1':
@@ -44,6 +56,12 @@ def inputs(archive, library):
     refs = [r for r in manifest['entries'] if r['state'] == 'reference']
     if len({r['id'] for r in refs}) != len(refs) or any(not r['label'] for r in refs):
         raise ValueError('参考谱例编号重复或缺少标签')
+    return refs
+
+
+def inputs(archive, library):
+    path = library / 'library.json'
+    refs = references(library)
     rules = ''.join(inspect.getsource(f) for f in (ink, features, vectors, entries))
     signature = dict(version='guqin.index/1', archive=digest(archive), library=digest(path),
                      images={r['id']: digest(library / r['image']) for r in refs},
@@ -92,7 +110,7 @@ def load(path, archive, library):
         matrix = cache['matrix']
         if matrix.shape != (len(records), 2, 512) or not np.isfinite(matrix).all():
             raise ValueError('索引特征损坏，请重建索引')
-        return records, matrix
+        return reviewed_pool(records, matrix)
 
 
 def nearest(index, query, kind, exclude):
@@ -117,7 +135,7 @@ def search(index, image, kind, exclude):
     return nearest(index, vectors(image), kind, exclude)
 
 
-def query_pages(index, pages, root):
+def query_pages(index, pages, root, *, sources=None):
     if pages['version'] != 'guqin.pages/1' or pages['coordinates'] != 'original-pixel-xyxy-exclusive':
         raise ValueError('需要原图像素坐标的 guqin.pages/1')
     results = {}
@@ -125,7 +143,8 @@ def query_pages(index, pages, root):
         path = root / page['source']
         if digest(path) != page['sha256']:
             raise ValueError(f'原图摘要不匹配: {path}')
-        heads = {}
+        source = (sources or {}).get(page['sha256'], page['source'])
+        glyphs = {}
         with Image.open(path) as image:
             for r in page['regions']:
                 if r['kind'] not in ('谱字', '小字'):
@@ -134,18 +153,24 @@ def query_pages(index, pages, root):
                 if r['id'] in results or not (0 <= x < u <= image.width and 0 <= y < v <= image.height):
                     raise ValueError(f"重复编号或框越界: {r['id']}")
                 query = vectors(image.crop(r['box']))
-                results[r['id']] = nearest(index, query, r['kind'], page['source'])
+                results[r['id']] = nearest(index, query, r['kind'], source)
                 if r['kind'] == '谱字':
-                    heads[r['id']] = query[1]
+                    glyphs[r['id']] = query
         # Same-page comparisons use only pixels and IDs, never the page's proposed labels.
-        if heads:
-            ids = list(heads)
-            matrix = np.stack(list(heads.values()))
-            for key, scores in zip(ids, matrix @ matrix.T):
+        if glyphs:
+            ids = list(glyphs)
+            matrix = np.stack(list(glyphs.values()))
+            whole, heads = matrix[:, 0], matrix[:, 1]
+            for pos, (key, scores) in enumerate(zip(ids, heads @ heads.T)):
                 results[key]['peers'] = [
                     dict(id=ids[i], score=round(float(scores[i]), 6))
                     for i in np.argsort(-scores, kind='stable')[:6] if ids[i] != key
                 ][:5]
+                if len(ids) > 1:
+                    similarities = whole @ whole[pos]
+                    similarities[pos] = -np.inf
+                    best = int(np.argmax(similarities))
+                    results[key]['wholePeer'] = dict(id=ids[best], score=round(float(similarities[best]), 6))
     return results
 
 

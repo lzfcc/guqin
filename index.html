@@ -9,6 +9,7 @@ body{margin:0;color:#243733;background:#f5f3ec;font:15px/1.55 system-ui,"Microso
 header,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
 header{background:#153f3a;color:white;padding:12px 20px}
 header strong{font:600 21px serif;letter-spacing:3px;margin-right:8px}
+header a{color:#fff2cb;text-underline-offset:4px;padding:5px 8px}
 #save{margin-left:auto;font-size:13px}
 button,select,input,textarea{border:1px solid #bccbc3;background:white;border-radius:6px;font:inherit;color:inherit;padding:5px 9px;min-width:0}
 button,select{cursor:pointer;color:#17453f}
@@ -53,6 +54,7 @@ details .row{margin-top:8px}
 </style>
 <header><strong>琴谱 · 整页复校</strong><span id="edition"></span><select id="page" aria-label="选择原图"></select>
 <button id="export">导出全部 JSON</button><button id="load">载入复校</button><input id="file" type="file" accept=".json" hidden>
+<a href="./twg-review.html" target="_blank" rel="noopener">天闻阁疑字复核 ↗</a>
 <span id="save" role="status"></span></header>
 <div id="error" role="alert"></div>
 <main>

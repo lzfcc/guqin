@@ -1,0 +1,123 @@
+{
+  "version": "guqin.components/1",
+  "coordinates": "ink-percent-xyxy-exclusive",
+  "status": "整字已校，构件区域待复核",
+  "sources": {
+    "615456290d795e66a22f358e5940f8203cba1a16ee57b6daf7c7ecc6fc1e7fb1": "test01.webp",
+    "8b601b53e23ba80f358151b61cb6d28a7271c7ef66e3572ed59abdc08748b967": "test02.webp",
+    "d94be6f10740d25056299d51a10b62d9a0851fd124400e66a25ab133b2cf4d34": "test03.jpg",
+    "565e92137d58334b014f3965e7b11e9c13910ea0e228730777ba4e4d3192c080": "test04.jpg",
+    "7a679dd543ed6de90cd2b1149b4adb93df0624c92a895c32b1cd1281e9ba7cdc": "test06.webp",
+    "eb6d505b8e6120ef73329989d86073a48f021ba0c54a863c2dcaf69395957abb": "test08.webp"
+  },
+  "roles": {
+    "finger": ["大", "名", "中", "食", "跪"],
+    "hui": {
+      "number": "(?:十[一二三]?|[一二三四五六七八九])",
+      "fraction": "(?:半|[一二三四五六七八九]分?)",
+      "outside": "徽?外"
+    },
+    "modifier": ["绰", "綽", "注"],
+    "mode": ["散"],
+    "action": ["擘", "托", "抹", "挑", "勾", "剔", "打", "摘", "撮", "反撮", "大撮", "掐起", "掩", "罨", "虚掩", "虚罨"],
+    "string": ["一", "二", "三", "四", "五", "六", "七"]
+  },
+  "rightHand": {
+    "擘": {"finger": "大", "direction": "入"},
+    "托": {"finger": "大", "direction": "出"},
+    "抹": {"finger": "食", "direction": "入"},
+    "挑": {"finger": "食", "direction": "出"},
+    "勾": {"finger": "中", "direction": "入"},
+    "剔": {"finger": "中", "direction": "出"},
+    "打": {"finger": "名", "direction": "入"},
+    "摘": {"finger": "名", "direction": "出"}
+  },
+  "rightHandConvention": "现代常见指法；古谱托擘出入有异说，按本谱凡例优先。见 docs/guqin.md",
+  "variants": {"散": ["艹形"], "擘": ["尸形"], "托": ["乇形"], "抹": ["木形"], "打": ["丁形"], "勾": ["勹形"], "挑": ["竖弯托形"], "掐起": ["巴形整体"], "绰": ["綽"], "撮": ["早形"], "反撮": ["反头撮形"], "大撮": ["大头撮形"], "掩": ["扌奄形"], "罨": ["网头形"]},
+  "compound": {
+    "抹挑": {"sequence": ["抹", "挑"], "strings": 1},
+    "勾剔": {"sequence": ["勾", "剔"], "strings": 1},
+    "打圆": {"variants": ["打圓"], "strings": 2},
+    "历": {"variants": ["歷"], "strings": [2,3]}
+  },
+  "families": {"撮": ["撮", "反撮", "大撮"], "掩罨": ["掩", "罨", "虚掩", "虚罨"]},
+  "confusions": [["勾", "挑"], ["勾", "打"], ["挑", "掐起"], ["散", "大"], ["反撮", "大撮"], ["掩", "罨"], ["绰", "注"]],
+  "actions": {
+    "bare": ["勾"], "barePick": ["挑"], "bareStrike": ["打"], "bareAbove": ["擘","抹"],
+    "open": "rightHand", "pressed": "rightHand",
+    "lift": ["掐起"], "pluckPair": ["撮"], "pressedPair": ["撮"],
+    "slide": "rightHand", "bareSlide": "rightHand", "leadingPair": ["反撮","大撮"],
+    "covered": ["罨","掩","虚罨","虚掩"], "mark": ["罨","掩","虚罨","虚掩"]
+  },
+  "layouts": {
+    "bare": {
+      "slots": {"action": [0,0,100,100], "string": [5,27,76,84]},
+      "examples": {"test03-2": "勾二", "test03-3": "勾三", "twg-999": "勾四", "twg-3913": "勾五", "twg-10200": "勾四"}
+    },
+    "barePick": {
+      "slots": {"action": [0,0,100,100], "string": [12,0,98,72]},
+      "examples": {"twg-6571": "挑六", "test03b-5": "挑五"}
+    },
+    "bareStrike": {
+      "slots": {"action": [0,0,100,100], "string": [0,24,72,85]},
+      "examples": {"test02-105": "打一"}
+    },
+    "bareAbove": {
+      "slots": {"action": [0,0,100,65], "string": [12,40,100,100]},
+      "examples": {"test02-69": "擘七", "test08-113": "抹四"}
+    },
+    "open": {
+      "slots": {"mode": [0,0,100,33], "action": [0,30,100,100], "string": [10,32,85,80]},
+      "examples": {"twg-10492": "散挑四", "test03-1": "散勾一", "test08-75": "散擘六"}
+    },
+    "pressed": {
+      "slots": {"finger": [0,0,49,43], "hui": [49,0,100,40], "action": [0,38,100,100], "string": [12,43,88,78]},
+      "examples": {
+        "test02-2": "食七打四", "test02-8": "名九打一", "test02-12": "名九打一",
+        "test02b-6": "名九打一", "test02b-8": "名十打四", "test02b-10": "名十打三",
+        "test03b-7": "大七托六", "twg-269": "大五六抹七", "test06-113": "大七六剔七", "test08-57": "大六四剔六",
+        "test01-9": "大五挑六", "test02-3": "大七挑六", "test02-7": "大七挑四",
+        "test02b-9": "大九挑六", "test02b-11": "大九挑五", "test02b-14": "名十勾一",
+        "test03b-4": "食七勾四", "test03b-6": "中七勾一", "test04-6": "名十勾四", "test04-21": "名十勾五",
+        "twg-3603": "大七挑五", "twg-6444": "大四挑六", "twg-8735": "名九勾四",
+        "twg-9066": "名七七勾四", "twg-10080": "大七挑七", "twg-13199": "大九挑六"
+      }
+    },
+    "slide": {
+      "slots": {"finger": [0,0,49,40], "hui": [49,0,100,34], "modifier": [22,29,83,53], "action": [0,39,100,100], "string": [12,52,80,84]},
+      "examples": {"test02-16": "名十綽打二", "test03-4": "名十绰挑六", "test01-2": "大四注挑七", "test03-91": "大七绰勾六", "test06-26": "大七绰勾四", "test06-66": "名十二绰勾二", "test06-96": "大九绰勾三", "test08-88": "大九绰勾四"}
+    },
+    "bareSlide": {
+      "slots": {"modifier": [0,0,70,42], "action": [0,26,100,100], "string": [0,42,74,84]},
+      "examples": {"test03-99": "绰勾四", "twg-3539": "注勾二"}
+    },
+    "leadingPair": {
+      "slots": {"action": [0,0,100,57], "finger": [0,55,24,76], "hui": [24,55,49,76], "left": [0,76,49,100], "rightMode": [53,55,100,76], "right": [53,76,100,100]},
+      "examples": {"test03-16": "反撮大六二七散三", "test01-20": "大撮大四六散一", "test01-45": "大撮大三二七散三"}
+    },
+    "covered": {
+      "slots": {"finger": [0,0,48,39], "hui": [48,0,100,36], "action": [0,33,100,77], "string": [15,68,91,100]},
+      "examples": {"test03-5": "大九罨六", "test06-43": "大九罨三", "test08-48": "名九虚罨七"}
+    },
+    "mark": {
+      "kind": "小字",
+      "slots": {"action": [0,0,100,100]},
+      "examples": {"test08-133": "虚罨", "test08-136": "虚掩", "test08-137": "罨", "test08-140": "掩"}
+    },
+    "lift": {
+      "slots": {"finger": [0,0,49,43], "hui": [49,0,100,40], "action": [0,36,100,100]},
+      "examples": {
+        "test01-4": "跪五掐起", "test01-11": "跪五六掐起", "test03b-1": "名七掐起",
+        "test03b-14": "名七六掐起", "twg-1207": "名八掐起", "twg-5376": "名十一掐起"
+      }
+    },
+    "pluckPair": {
+      "slots": {"action": [0,0,100,47], "left": [0,45,44,98], "rightMode": [53,40,100,63], "right": [53,60,100,100]},
+      "examples": {"twg-5492": "撮三散六", "test03b-2": "撮六散一"}
+    },
+    "pressedPair": {
+      "slots": {"finger": [0,0,46,34], "hui": [46,0,100,31], "action": [0,29,100,62], "left": [0,60,49,100], "rightMode": [53,57,100,78], "right": [53,78,100,100]},
+      "examples": {"test03-14": "大六二撮七散三", "test03b-11": "大七撮六散一", "test03b-15": "名七撮六散一"}
+    }
+  }
+}

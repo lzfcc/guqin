@@ -2,4 +2,5 @@
 /output/
 # Local exports stay private until approved and copied into data/reviews.
 /guqin-pages-review.json
+/twg-review.json
 __pycache__/

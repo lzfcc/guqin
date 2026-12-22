@@ -25,6 +25,34 @@
 
 [详细复校说明](review/README.md#整页离线复校)
 
+## 天闻阁疑字复核（独立任务）
+
+**[打开天闻阁疑字复核](https://lzfcc.github.io/guqin/twg-review.html)**（约 22 MB），也可从首页顶部进入，或离线打开根目录的 `twg-review.html`。**只需复核优先组**。中间是要判断的字，左右按原谱序显示前后字。先看原标，必要时展开异曲例字。“最近例”是其他曲目中图形最像的样本，“较多同读”是前五个近邻中出现最多的标签，都不是校正答案。相符可直接确认，改读填入正确释读；疑似串位或无法判读时不必猜。结束时点“导出全部进度”，私下发回 `twg-review.json`。不会自动上传，也不替换七页复校。
+
+开发者在[完整索引](experiments/README.md)建好后执行：
+
+```powershell
+uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html
+```
+
+检索全部 13,607 个目标，跳过此前已复核的 20 个；官方保留集和隔离段只作目标，不作异曲参考。异曲整字梯度最相似五图均无原标支持，或属于已知可疑段，则入选。先排隔离段，再排连续四字以上首邻与相邻原标同向吻合的疑点，再按异读票数、与同标近邻的相似度差和相似度排序，前 150 字为优先组；组内按原谱序排列。属于筛查线索，不是错误概率。导出保留 `holdout`，不要将官方留出字的复核结果加入参考库。
+
+## 在 CLI 里试读新谱（M5）
+
+在仓库根目录打开支持看图和本地工具的 Copilot CLI，附上正向 PNG、JPEG 或 WebP，输入「识别古琴谱」。也可明确说「用 jianzipu-recognize 识别古琴谱 `新谱.png`」。用 `copilot skill list` 确认发现[仓库技能](.github/skills/jianzipu-recognize/SKILL.md)。
+
+当前模型读图、估框并写 TSV；`uv` 运行 Python 3.12、Pillow 和 NumPy，按[技能示例](.github/skills/jianzipu-recognize/SKILL.md#cli-交付)先用 `pages.py --cli` 导出 `result.json` 和 `crops`，再用 `guide.py` 拼出逐框对照图，供模型实际看图复读。终端按列列出结果，无需浏览器。没有 ZIP 也能使用下方 95 例小库；没有看过图例的输出只是初读。这些脚本不是独立识谱模型。见 [Luna 与 Astra 对照](experiments/README.md#luna-cli)。
+
+技能附带[谱词相间](.github/skills/jianzipu-recognize/test04-layout.jpg)、[密排夹注](.github/skills/jianzipu-recognize/test02-layout.jpg)和[构件对照图](.github/skills/jianzipu-recognize/components.png)。`pages.py --cli` 还输出 `checks.json`，按框号列出需回看的结构。复读时追加 `--compare <初读结果路径>` 可检查同图同框的改判和撤疑；改框后需重新初读。这些提示不会改写候选，也不是正确性证明。
+
+`context.json` 记录前字及跨栏提示；`guide.py` 同时生成整字图 `guide-*.png`、谱字局部对照 `parts-*.png` 和 `evidence.json`。图中 Q 下方是待核候选，不是原图的人工标签。当前[构形字典](data/components.json)覆盖勾／挑、散／按、绰注、撮类、掐起和掩罨的部分写法。构件框是墨迹比例假设，并非琴人逐笔确认。默认小库另用[已校补充裁片](data/component-examples)，按文件主干关联七页回传的框号；自定义库只用自身数据。完整 ZIP 只扩展整字检索。见[实现与验收](docs/superpowers/plans/2026-12-20-guqin.md#从图像到可解释候选)。
+
+右手八法和复合指法的判读依据见[构形说明](docs/guqin.md#构形判读依据指法位置与省略)。有完整 ZIP 和索引时可复跑[角色分析与跨曲对照](experiments/README.md#天闻阁按角色挖掘与跨曲验证)，生成按指法、徽位和附笔分组的图例。语法支持不等于每种指法都有足量的参考图。
+
+**单拨识别器**使用 CPU 笔画梯度和最近邻，不调用模型。将 `guqin-24437901-jianzipu13k_v1.0.zip` 放在仓库根目录后，运行一次 `uv run --python 3.12 .\scripts\roles.py build`；之后给 `guide.py` 追加 `--roles .\output\roles.npz`。它与整字 `--index` 可同时使用，生成 `roles-*.png` 和逐字段证据，不覆盖初读。无 ZIP 仍可用小库。详见[命令、指标与适用范围](experiments/README.md#单拨角色分类与组合)。
+
+启用角色索引时，另生成 `focus.json` 和按需生成的 `focus-*.png`。先看初读与局部识别有分歧的字段，再回看整字。旧索引加载时会排除[待核的天闻阁错位段](experiments/README.md#天闻阁错位排查与分歧复核)，不改写下载包。
+
 ## 数据与开发
 
 [工程师图解：通用模型为什么能读古琴减字谱？](https://lzfcc.github.io/guqin/docs/guqin-visual-walkthrough.html) · [离线 HTML](docs/guqin-visual-walkthrough.html)。从传统 OpenCV 流程、多模态模型与知识迁移讲起，跟着一页古谱看分栏、切字、检索、复核和效果验证。
