@@ -2,285 +2,253 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>天闻阁琴谱 · 疑字复核</title>
+<title>天闻阁琴谱 · 两步复核</title>
 <style>
-:root{--ink:#203c36;--jade:#106653;--muted:#596e66;--line:#dbdfd5;--red:#9f3926;--paper:#faf9f4}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Microsoft YaHei",sans-serif}
-header,main,footer{max-width:1100px;margin:auto;padding:19px 24px}
-header,.row,.tools,nav,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,.row{justify-content:space-between}
-header,nav{border-bottom:1px solid var(--line)}
-h1,h2,strong,.seal{font-family:KaiTi,STKaiti,SimSun,serif;margin:0}
-h1{font-size:28px}h2{font-size:20px}
-.seal{background:var(--red);color:white;border:3px double white;font-size:24px;padding:0 5px}
-small,footer,.muted,figcaption{font-size:13px;color:var(--muted)}
-button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #cbd3c9;padding:8px 12px;border-radius:6px}
-button,select,summary{cursor:pointer}button:hover,button:focus-visible,input:focus,textarea:focus{outline:2px solid #15735d40;border-color:var(--jade)}
-button:disabled{opacity:.4;cursor:default}
-.primary,button[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:white}
-nav{justify-content:space-between;padding-bottom:14px}
-progress{width:130px;accent-color:var(--jade)}
-.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;margin:16px 0}
-section,aside{min-width:0}
-aside{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
-.scan{display:grid;grid-template-columns:1fr 2.7fr 1fr;align-items:center;gap:10px;margin:14px 0}
-figure{margin:0;text-align:center;min-width:0}
-figure img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:5px;margin-bottom:6px}
-figcaption{overflow-wrap:anywhere}
-#target img{outline:1px solid #ab503e;outline-offset:3px}
-#target figcaption{color:var(--red);font-weight:bold}
-#target{cursor:zoom-in}
-dialog{padding:12px;border:1px solid var(--line);border-radius:12px;text-align:center}
-dialog::backdrop{background:#142922bf}
-#large{display:block;width:min(72vw,68vh,600px);margin-bottom:10px}
-strong{display:block;font-size:34px;color:var(--red);line-height:1.4;margin:6px 0 18px}
-#status{color:var(--jade);background:#edf5ef;border-radius:4px;padding:3px 10px}
-.states{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-label{display:block;margin-top:10px;font-size:14px}
-input[type=text],textarea{width:100%;display:block;margin-top:4px;font-size:16px}
-textarea{resize:vertical}
-#confirm{width:100%;margin:14px 0 8px}
-details{border-top:1px solid var(--line);margin-top:14px;padding:10px 0}
-summary,a{color:var(--jade)}
-#examples{display:flex;justify-content:space-evenly;gap:12px;margin-top:10px}
-#examples figure{max-width:138px;flex:1}
-#examples img{max-height:126px}
-#number{width:100px}
-#message{min-height:24px;color:var(--red);margin:6px 0}
-#save{display:block;overflow-wrap:anywhere}
-.jump{border-top:1px solid var(--line);padding-top:12px}
-footer{border-top:1px solid var(--line)}
-@media(max-width:760px){header,main,footer{padding:12px 14px}h1{font-size:24px}.layout{display:block;margin:8px 0}.scan{margin:8px auto;max-width:400px}aside{padding:12px}strong{font-size:28px;margin:2px 0 8px}.tabs{gap:5px}button,select{padding:7px 9px}details{margin:6px 0}.states{margin:6px 0}progress{width:80px}}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1120px;padding:20px;color:#203c36;background:#faf9f4;font:15px/1.6 "Microsoft YaHei",sans-serif}
+h1,h2{font-family:KaiTi,STKaiti,SimSun,serif;margin:0}
+h1{font-size:27px}h2{font-size:21px}
+header,nav,.row,.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,nav,.row{justify-content:space-between}
+header,nav,footer{padding:14px 0;border-bottom:1px solid #d4ded7}
+button,input,select,textarea{color:inherit;border:1px solid #cbd3c9;border-radius:6px;background:white;font:inherit;padding:8px 12px}
+button,select,summary{cursor:pointer}
+button:hover,button:focus-visible,input:focus,textarea:focus,select:focus{outline:2px solid #15735d50}
+button:disabled{opacity:.45;cursor:default}
+.primary,[aria-pressed=true]{background:#106653;color:white;border-color:#106653}
+small,footer,#save{color:#546963;font-size:13px}
+#message{color:#923220;margin:10px 0}
+#grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:12px 0}
+#grid.single{grid-template-columns:1fr 2fr 1fr;max-width:710px;margin:auto}
+.tile{padding:5px;font-size:14px;display:flex;flex-direction:column;align-items:center;overflow-wrap:anywhere}
+.tile img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
+.tile.context{background:#eeefe9;color:#627068}
+.tile b{color:#106653}
+.tile.edited{border:2px solid #106653}
+fieldset{border:1px solid #d5ddd6;background:#fff;border-radius:10px;padding:16px;margin:14px 0;min-width:0}
+input[type=text],textarea{width:100%;margin:5px 0 10px}
+textarea{resize:vertical;display:block}
+label{display:block}
+#number{width:98px}
+dialog{max-width:min(95vw,500px);border:1px solid #cad7cb;border-radius:10px;color:inherit}
+dialog::backdrop{background:#12342ba8}
+#large{display:block;width:min(72vw,38vh,320px);margin:auto}
+a{color:#106653}
+@media(max-width:650px){body{padding:10px}h1{font-size:24px}button,input,select{padding:7px}#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tile{font-size:13px}.single .tile{align-self:center}fieldset{padding:10px}}
 </style>
 <header>
-  <div class="tools"><span class="seal">琴</span><h1>天闻阁琴谱 · 疑字复核</h1></div>
-  <div class="tools"><input hidden id="file" type="file" accept=".json"><button id="load">载入进度</button><button class="primary" id="export">导出全部进度</button></div>
+  <h1>天闻阁琴谱 · 两步复核</h1>
+  <div class="bar"><input id="file" type="file" accept=".json" hidden><button id="load">载入进度</button><button class="primary" id="export">导出两组进度</button></div>
 </header>
+<nav><div class="bar"><button id="runs"></button><button id="words"></button></div><span id="save" role="status"></span></nav>
 <main>
-  <nav>
-    <div class="tabs"><button id="high"></button><button id="more"></button>
-      <select id="filter" aria-label="按复核状态筛选"><option>全部状态</option><option>未校</option><option>相符</option><option>修订</option><option>疑似错位</option><option>存疑</option></select>
-    </div>
-    <div class="tools"><progress id="bar" aria-label="本组复核进度"></progress><span id="count"></span></div>
-  </nav>
   <p id="message" role="status"></p>
-  <div class="layout" id="workspace">
-    <section>
-      <div class="row"><h2 id="title"></h2><small id="position"></small></div>
-      <div class="scan"><figure id="before"></figure><figure id="target" role="button" tabindex="0" aria-label="放大当前字"></figure><figure id="after"></figure></div>
-      <div class="row"><button id="prev">← 上一项</button><button id="pending">下个未校</button><button id="next">下一项 →</button></div>
-      <details id="compare"><summary>查看筛选原因与异曲例字</summary>
-        <div id="why" class="muted"></div><div id="examples"></div>
-        <small>相似不等于正确。例字也是原库标注，仅供比较。</small>
-      </details>
-    </section>
-    <aside>
-      <div class="row"><span>原始标注</span><span id="status"></span></div>
-      <strong id="original"></strong>
-      <div class="states" id="states"></div>
-      <label>正确释读<input id="reading" type="text" autocomplete="off" placeholder="只在改读时填写，保留原标"></label>
-      <label>校记（可选）<textarea id="notes" rows="2" placeholder="如：像是下一字的标注，或图像残缺"></textarea></label>
-      <button class="primary" id="confirm">确认相符并继续</button>
-      <div class="row"><button id="undo">撤回上次确认</button><button id="reset">标回未校</button></div>
-      <small id="save" role="status"></small>
-    </aside>
-  </div>
-  <div class="row jump">
-    <form class="tools" id="jump"><label for="number" style="margin:0">原库编号</label><input id="number" type="number" min="1" required placeholder="5286"><button>跳转</button></form>
-    <small>左右键翻项 · Enter 确认 · 点中央谱字放大</small>
-  </div>
-  <details><summary>复核说明与筛选范围</summary>
-    <p id="scope"></p>
-    <p>只判断中间这一字。左右是原谱序的前后字，不一定在复核队列内。发现标注串位可选“疑似错位”，不必逐项猜出改法。页码为估算值，以编号为准。优先组完成即可交回。</p>
-    <p>进度只存在本机当前浏览器，不会上传。请随时导出 JSON 备份，完成后私下发回。换设备时用同一个网页载入备份。</p>
+  <div class="row"><h2 id="title"></h2><select id="picker" aria-label="切换复核项"></select></div>
+  <p id="hint"></p>
+  <div id="grid"></div>
+  <fieldset>
+    <div class="row"><label>判断 <select id="decision"></select></label><button id="reset">标回未校</button></div>
+    <div id="range" class="bar"><label>错位起点 <select id="start"></select></label><label>终点 <select id="end"></select></label></div>
+    <label id="readingLabel">正确释读<input id="reading" type="text" placeholder="修订时填写；不确定可选存疑"></label>
+    <label>校记（可选）<textarea id="notes" rows="2" placeholder="例如：前半段错一位，后半段另有缺字"></textarea></label>
+    <div class="row"><div class="bar"><button id="prev">上一项</button><button id="next">下一项</button></div><button class="primary" id="confirm">确认并继续</button></div>
+  </fieldset>
+  <form id="jump" class="bar"><label>原库编号 <input id="number" type="number" min="1" required placeholder="1050"></label><button>定位</button><small id="history"></small></form>
+  <details><summary>怎样复核和交回？</summary>
+    <p>先判断整段是否有串位，再判断第二组中间那一个字。两组随时可切换。编号按原库顺序从左到右排列；灰色字仅供对照。整段确认不代表逐字确认，也不会自动平移标注。</p>
+    <p>改动自动保存在当前浏览器。只有点“确认并继续”才计完成。导出 JSON 私下发回；换设备时载入同一批进度。旧版校记单独保留，不自动认定为整段判断。网页不上传数据。</p>
   </details>
 </main>
-<footer>图源：Liu, yingkai · <a href="https://doi.org/10.5281/zenodo.24437901" target="_blank" rel="noopener">Jianzipu-13k v1.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · 原标保留，图片经缩放及 WebP 转码。离线复核，无需联网。</footer>
-<dialog id="zoom"><img id="large" alt="放大谱字"><button id="close">关闭</button></dialog>
+<dialog id="zoom"><h2 id="caption"></h2><img id="large" alt="放大谱字"><p id="old"></p>
+  <label id="editLabel">此字改读（可留空）<input type="text" id="edit"></label>
+  <div class="row"><button id="close">关闭</button><button class="primary" id="apply">保存此字</button></div>
+</dialog>
+<footer>图源：Liu, yingkai · <a href="https://doi.org/10.5281/zenodo.24437901">Jianzipu-13k v1.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 保留原标，裁片转为 WebP。入选只是复核线索，不是错标结论。</footer>
 <script>
 const data = /* dataset */;
-const $ = id => document.getElementById(id);
-const version = 'guqin.twg.review/1', key = `${version}:${data.fingerprint}`;
-const states = ['相符','修订','疑似错位','存疑'];
-const {items,images} = data;
-const byId = new Map(items.map(item=>[item.id,item]));
-const high = items.filter(r=>r.tier==='优先').length;
-let tier='优先', current, previous, list=[], drafts={}, chosen='未校';
-const draft = id => drafts[id] ?? {status:'未校',reading:'',notes:''};
-const message = text => $('message').textContent=text;
-const src = id => 'data:image/webp;base64,'+images[id].image;
-$('scope').textContent=`扫描 ${data.total} 字，跳过已复核 ${data.reviewed} 字。异曲最相似的五个字均不支持原标，或位于已知可疑段，才入选。优先 ${high} 字，其他 ${items.length-high} 字可选。入选不代表有错，未入选也不代表正确。`;
-function save(){
-  try {
-    localStorage.setItem(key,JSON.stringify({id:current?.id,drafts}));
-    $('save').textContent='已保存在本机 · 导出后可换设备继续';
-  } catch {
-    $('save').textContent='浏览器无法保存，请立即导出进度备份。';
-  }
-}
-function validate(records){
-  if(!Array.isArray(records)) throw Error('无效的记录列表');
+const $=id=>document.getElementById(id);
+const version='guqin.twg.review/2',key=version+':'+data.fingerprint;
+const oldKey='guqin.twg.review/1:'+data.legacy;
+const {groups,images}=data;
+const singles=data.singles.map(id=>({id,piece:images[id].piece,glyphs:[id-1,id,id+1].map(n=>({id:n,context:n!==id}))}));
+const all=[...groups,...singles], lookup=new Map(all.map(r=>[String(r.id),r]));
+const states=r=>r.start?['未校','有错位','未见错位','存疑']:['未校','相符','修订','疑似错位','存疑'];
+const blank=r=>({status:'未校',start:r.start??null,end:r.end??null,reading:'',notes:'',edits:{},done:false});
+let drafts={},legacy={},current=groups[0],editing=null;
+const entry=r=>drafts[r.id]??blank(r);
+const list=()=>current.start?groups:singles;
+const message=t=>$('message').textContent=t;
+const src=id=>'data:image/webp;base64,'+images[id].image;
+function validateLegacy(records){
   const result={};
-  for(const r of records){
-    if(!r || !byId.has(r.id) || result[r.id] || !['未校',...states].includes(r.status)
-      || typeof r.reading!=='string' || typeof r.notes!=='string'
-      || (r.status==='修订' && !r.reading.trim()) || (r.status==='相符' && r.reading.trim()))
-      throw Error('编号、状态或改读无效，未载入');
-    result[r.id]={status:r.status,reading:r.reading,notes:r.notes};
+  for(const [id,v] of Object.entries(records)){
+    if(!Object.hasOwn(data.old,id)||!v||!states({}).includes(v.status)||typeof v.reading!=='string'||typeof v.notes!=='string')
+      throw Error('旧版记录不符');
+    if(v.status!=='未校'||v.reading||v.notes)result[id]={status:v.status,reading:v.reading,notes:v.notes};
   }
   return result;
 }
-function picture(el,id,caption){
-  el.replaceChildren();
-  if(!id) return;
-  const img=document.createElement('img'), text=document.createElement('figcaption');
-  img.src=src(id);img.alt=`谱字 ${id}`;text.textContent=caption;
-  el.append(img,text);
-}
-function compare(){
-  if(!$('compare').open || !current) return;
-  const r=current;
-  const reason=r.suspect?'此处在已知可疑段，请核对前后字。':r.shift?'相邻多字更像前一或后一项标注。':'异曲前五个近邻均未标作此读法。';
-  $('why').textContent=reason+` 其中 ${r.votes} 个标作「${images[r.reference].label}」。`+
-    (r.same?'':' 异曲参考库没有同标例。');
-  $('examples').replaceChildren();
-  for(const id of new Set([r.same,r.closest,r.reference])){
-    if(!id) continue;
-    const el=document.createElement('figure');
-    const kind=id===r.same?'同标':id===r.closest?'最近例':'较多同读';
-    picture(el,id,`${kind} #${id} · ${images[id].label}`);
-    $('examples').append(el);
+function restoreSingles(){
+  for(const r of singles){
+    const v=legacy[r.id];
+    if(v&&!drafts[r.id])drafts[r.id]={...blank(r),...v,done:v.status!=='未校'};
   }
 }
-$('compare').ontoggle=compare;
-function choose(state){
-  chosen=state;
-  for(const b of $('states').children)b.setAttribute('aria-pressed',b.textContent===state);
-  $('confirm').textContent=`确认${state==='未校'?'相符':state}并继续`;
-}
-function show(id,notice=''){
-  const group=items.filter(r=>r.tier===tier);
-  const done=group.filter(r=>draft(r.id).status!=='未校').length;
-  for(const [button,name,n] of [['high','优先',high],['more','可选',items.length-high]]){
-    $(button).textContent=`${name} ${n}`;$(button).setAttribute('aria-pressed',tier===name);
+function validate(d){
+  for(const [id,v] of Object.entries(d)){
+    const r=lookup.get(id);
+    if(!r||!v||!states(r).includes(v.status)||typeof v.notes!=='string'||typeof v.reading!=='string'||
+       typeof v.done!=='boolean'||!v.edits||typeof v.edits!=='object'||Array.isArray(v.edits)||
+       (v.done&&(v.status==='未校'||(v.status==='修订'&&!v.reading.trim())||(v.status==='相符'&&v.reading.trim())))||
+       (r.start&&(!Number.isInteger(v.start)||!Number.isInteger(v.end)||v.start<r.start||v.start>r.end||
+       v.end<r.start||v.end>r.end||(v.done&&v.status==='有错位'&&v.start>v.end))))throw Error('复核记录不符');
+    for(const [n,t] of Object.entries(v.edits)){
+      if(!r.start||typeof t!=='string'||!r.glyphs.some(g=>!g.context&&!g.reading&&String(g.id)===n))throw Error('改读编号不符');
+    }
   }
-  $('count').textContent=`本组已校 ${done} / ${group.length}`;
-  $('bar').max=group.length || 1;$('bar').value=done;
-  list=group.filter(r=>!$('filter').selectedIndex || draft(r.id).status===$('filter').value);
-  current=list.find(r=>r.id===id) || list.find(r=>draft(r.id).status==='未校') || list[0];
-  $('workspace').style.display=current?'':'none';
-  message(notice || (!current?'本组没有符合筛选条件的字，请切换状态。':
-    done===group.length?'本组已完成，请导出全部进度。':tier==='优先'?'只需复核优先组。左右为原谱前后字，判断中间这一字即可。':'可选组不要求全部完成。'));
-  if(!current)return;
-  const r=current, info=images[r.id], entry=draft(r.id), i=list.indexOf(r);
-  $('compare').open=false;
-  $('title').textContent=`S${info.piece} · #${r.id} · 约第 ${info.page} 页`;
-  $('position').textContent=`${i+1} / ${list.length}`;
-  $('original').textContent=info.label;$('status').textContent=entry.status;
-  $('reading').value=entry.reading;$('notes').value=entry.notes;
-  choose(entry.status==='未校' && entry.reading.trim()?'修订':entry.status);
-  picture($('target'),r.id,'当前谱字');
-  for(const [side,n,title] of [['before',r.id-1,'前字'],['after',r.id+1,'后字']]){
-    picture($(side),r.adjacent.includes(n)?n:null,`${title} #${n} · ${images[n]?.label}`);
+  return d;
+}
+function save(){
+  try{
+    localStorage.setItem(key,JSON.stringify({current:current.id,drafts,legacy}));
+    $('save').textContent='进度已存本机 · 可随时导出';
+  }catch{$('save').textContent='无法保存，请立即导出备份';}
+}
+function options(el,values){
+  el.replaceChildren(...values.map(v=>new Option(String(v),String(v))));
+}
+function progress(){
+  for(const [b,rows,title] of [['runs',groups,'① 错位段'],['words',singles,'② 单字']]){
+    $(b).textContent=`${title} ${rows.filter(r=>entry(r).done).length}/${rows.length}`;
+    $(b).setAttribute('aria-pressed',list()===rows);
   }
-  $('prev').disabled=i===0;$('next').disabled=i===list.length-1;
-  $('undo').disabled=!previous;$('pending').disabled=done===group.length;
+  $('picker').replaceChildren(...list().map(r=>new Option(`${entry(r).done?'✓ ':''}S${r.piece} · #${r.id}`,r.id)));
+  $('picker').value=current.id;
+  $('history').textContent=`保留旧版已填记录 ${Object.keys(legacy).length} 条`;
 }
-function edit(){
-  drafts[current.id]={status:'未校',reading:$('reading').value,notes:$('notes').value};
-  $('status').textContent='未确认';save();
+function draw(){
+  $('grid').classList.toggle('single',!current.start);
+  $('grid').replaceChildren();
+  for(const g of current.glyphs){
+    const id=g.id,btn=document.createElement('button'),img=document.createElement('img');
+    btn.className='tile'+(g.context?' context':'');btn.dataset.id=id;
+    img.src=src(id);img.alt=`谱字 ${id}`;
+    btn.append(`#${id}${g.context?' 对照':''}`,img,`原：${images[id].label}`);
+    const reading=g.reading||entry(current).edits[id];
+    if(reading||legacy[id]){
+      const b=document.createElement('b');
+      b.textContent=reading?`${g.reading?'已提供':'改'}：${reading}`:`旧评：${legacy[id].status}`;
+      btn.append(b);btn.classList.add('edited');
+    }
+    btn.onclick=()=>{
+      editing=g;$('caption').textContent=`#${id} · 原标 ${images[id].label}`;$('large').src=src(id);
+      const old=legacy[id];
+      $('old').textContent=[g.reading?'已提供：'+g.reading:'',old?`旧评：${old.status} ${old.reading} ${old.notes}`:''].join(' ');
+      $('editLabel').hidden=$('apply').hidden=!current.start||g.context||!!g.reading;
+      $('edit').value=entry(current).edits[id]||'';$('zoom').showModal();
+    };
+    $('grid').append(btn);
+  }
 }
-for(const state of states){
-  const b=document.createElement('button');b.textContent=state;
-  b.onclick=()=>{
-    if(state==='相符' && $('reading').value.trim()){message('已有改读，请先清空或选修订。');return;}
-    choose(state);if(state==='修订')$('reading').focus();
-  };
-  $('states').append(b);
+function show(r,notice=''){
+  current=r;const v=entry(r),i=list().indexOf(r);
+  progress();draw();
+  message(notice||'只需看 5 段和 12 个单字。不确定可以存疑。');
+  $('title').textContent=`${r.start?'错位段':'单字'} ${i+1} / ${list().length} · S${r.piece} · #${r.id}`;
+  $('hint').textContent=r.start?'按编号从左往右看。灰色是前后边界，绿色为已有记录。只需做一次整段判断，点图可放大或单独改读。':'只判断中间一个字。灰色前后字仅供对照。';
+  options($('decision'),states(r));$('decision').value=v.status;
+  if(r.start){
+    const ids=r.glyphs.filter(g=>!g.context).map(g=>g.id);
+    for(const k of ['start','end']){options($(k),ids);$(k).value=v[k];}
+  }
+  $('range').style.display=v.status==='有错位'?'flex':'none';
+  $('readingLabel').hidden=!!r.start;$('reading').value=v.reading;$('notes').value=v.notes;
+  $('prev').disabled=i===0;$('next').disabled=i===list().length-1;
 }
-$('reading').oninput=()=>{choose($('reading').value.trim()?'修订':'未校');edit();};
-$('notes').oninput=edit;
-function move(delta){
-  const next=list[list.indexOf(current)+delta];
-  if(next){show(next.id);save();}
+function change(){
+  const v=entry(current);
+  v.status=$('decision').value;v.notes=$('notes').value;v.reading=$('reading').value;
+  if(current.start){v.start=Number($('start').value);v.end=Number($('end').value);}
+  v.done=false;drafts[current.id]=v;
+  $('range').style.display=v.status==='有错位'?'flex':'none';
+  progress();save();
 }
-$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
-$('pending').onclick=()=>{
-  const group=items.filter(r=>r.tier===tier);
-  const i=group.indexOf(current);
-  const next=[...group.slice(i+1),...group.slice(0,i+1)].find(r=>draft(r.id).status==='未校');
-  if(next){$('filter').selectedIndex=0;show(next.id);save();}
+for(const k of ['start','end','decision'])$(k).onchange=change;
+$('notes').oninput=change;
+$('reading').oninput=()=>{$('decision').value=$('reading').value.trim()?'修订':'未校';change();};
+$('apply').onclick=()=>{
+  const v=entry(current),text=$('edit').value.trim();
+  if(text)v.edits[editing.id]=text;else delete v.edits[editing.id];
+  drafts[current.id]=v;change();draw();$('zoom').close();
 };
-$('confirm').onclick=()=>{
-  if(!current)return;
-  const id=current.id, reading=$('reading').value.trim(), status=chosen==='未校'?'相符':chosen;
-  if(status==='修订' && !reading){message('修订需要填写正确释读。');$('reading').focus();return;}
-  if(status==='相符' && reading){message('已有改读，请选择修订或清空改读。');return;}
-  previous={id,entry:draft(id),choice:chosen};
-  drafts[id]={status,reading,notes:$('notes').value};
-  const i=list.indexOf(current);
-  const next=[...list.slice(i+1),...list.slice(0,i)].find(r=>draft(r.id).status==='未校');
-  if(!next)$('filter').selectedIndex=0;
-  show(next?.id ?? id);save();
-};
-$('undo').onclick=()=>{
-  const {id,entry,choice}=previous;drafts[id]=entry;previous=null;
-  tier=byId.get(id).tier;$('filter').selectedIndex=0;show(id,'已撤回上次确认。');choose(choice);save();
-};
-$('reset').onclick=()=>{
-  drafts[current.id]={...draft(current.id),status:'未校'};
-  $('filter').selectedIndex=0;show(current.id);save();
-};
-function switchTo(name,id){
-  tier=name;$('filter').selectedIndex=0;show(id);save();
-}
-$('high').onclick=()=>switchTo('优先');$('more').onclick=()=>switchTo('可选');
-$('filter').onchange=()=>show();
-$('jump').onsubmit=e=>{
-  e.preventDefault();const r=byId.get(Number($('number').value));
-  if(!r){message('该编号不在本次疑字队列中。');return;}
-  switchTo(r.tier,r.id);$('number').blur();
-};
-$('target').onclick=()=>{$('large').src=src(current.id);$('zoom').showModal();};
 $('close').onclick=()=>$('zoom').close();
-document.addEventListener('keydown',e=>{
-  if(!current || $('zoom').open || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey)return;
-  if(e.target===$('target') && e.key==='Enter'){e.preventDefault();$('target').click();return;}
-  if(e.target.matches('input,textarea,select,summary'))return;
-  if(e.key==='ArrowLeft')move(-1);
-  if(e.key==='ArrowRight')move(1);
-  if(e.key==='Enter' && !e.target.matches('button'))$('confirm').click();
-});
+function go(r){show(r);save();window.scrollTo(0,0);}
+function pending(rows){return rows.find(r=>!entry(r).done);}
+$('runs').onclick=()=>go(pending(groups)||groups[0]);
+$('words').onclick=()=>go(pending(singles)||singles[0]);
+$('picker').onchange=()=>go(lookup.get($('picker').value));
+$('prev').onclick=()=>go(list()[list().indexOf(current)-1]);
+$('next').onclick=()=>go(list()[list().indexOf(current)+1]);
+$('reset').onclick=()=>{$('decision').value='未校';change();message('已标回未校，保留文字草稿。');};
+$('confirm').onclick=()=>{
+  const v=entry(current);
+  if(v.status==='未校')return message('请先选择判断。');
+  if(v.status==='修订'&&!v.reading.trim())return message('请填写正确释读。');
+  if(v.status==='相符'&&v.reading.trim())return message('已有改读，请先清空或选修订。');
+  if(v.status==='有错位'&&v.start>v.end)return message('起点不能晚于终点。');
+  v.done=true;drafts[current.id]=v;
+  const next=pending(list())||pending(all);
+  if(next)go(next);else{progress();save();message('两组已完成，请导出 JSON 私下发回。');}
+};
+$('jump').onsubmit=e=>{
+  e.preventDefault();const n=Number($('number').value);
+  const r=all.find(t=>t.glyphs.some(g=>g.id===n));
+  if(!r){const v=legacy[n];message(v?`旧评 #${n}：${v.status} ${v.reading} ${v.notes}`:'该编号不在本次精简范围。');return;}
+  go(r);document.querySelector(`[data-id="${n}"]`).focus();
+};
 $('export').onclick=()=>{
-  const records=items.map(r=>({id:r.id,filename:`twg-${r.id}.jpg`,piece:Number(images[r.id].piece),
-    page:images[r.id].page,label:images[r.id].label,tier:r.tier,holdout:r.holdout,...draft(r.id)}));
-  const obj={version,fingerprint:data.fingerprint,source:data.source,archive:data.archive,id:current?.id,records};
-  const link=document.createElement('a');
-  link.download='twg-review.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  const records=all.map(r=>({id:r.id,piece:r.piece,...entry(r),glyphs:r.glyphs.filter(g=>!g.context).map(g=>({
+    id:g.id,label:images[g.id].label,holdout:images[g.id].holdout,provided:g.reading||null}))}));
+  const obj={version,fingerprint:data.fingerprint,archive:data.archive,source:data.source,current:current.id,records,legacy};
+  const a=document.createElement('a');a.download='twg-review.json';
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async()=>{
-  const file=$('file').files[0];if(!file)return;
+  const f=$('file').files[0];if(!f)return;
   try{
-    const obj=JSON.parse(await file.text());
-    if(obj.version!==version || obj.fingerprint!==data.fingerprint || obj.records?.length!==items.length ||
-       obj.records.some(r=>!r || r.label!==images[r.id]?.label || r.filename!==`twg-${r.id}.jpg`))
-      throw Error('不是本批次的复核进度');
-    const input=validate(obj.records);
-    if(!confirm('载入将替换本批次全部进度。请先导出备份，确定继续吗？'))return;
-    drafts=input;previous=null;switchTo(byId.get(obj.id)?.tier ?? '优先',obj.id);
+    const obj=JSON.parse(await f.text());
+    if(!Array.isArray(obj.records))throw Error('无效记录');
+    if(obj.version==='guqin.twg.review/1'&&obj.fingerprint===data.legacy){
+      const old=Object.fromEntries(obj.records.map(r=>[r.id,r]));
+      if(Object.keys(old).length!==Object.keys(data.old).length||obj.records.some(r=>r.label!==data.old[r.id]))throw Error('旧版编号或原标不符');
+      const imported=validateLegacy(old);
+      if(!confirm('载入旧评，重号旧评将替换，不影响本轮复核。继续吗？'))return;
+      legacy={...legacy,...imported};
+    }else{
+      if(obj.version!==version||obj.fingerprint!==data.fingerprint||obj.records.length!==all.length)throw Error('批次不符');
+      const values=Object.fromEntries(obj.records.map(({id,piece,glyphs,...v})=>[id,v]));
+      if(Object.keys(values).length!==all.length)throw Error('重复编号');
+      const input=validate(values),old=validateLegacy(obj.legacy);
+      if(!confirm('载入将替换当前两组进度，请先导出备份。继续吗？'))return;
+      drafts=input;legacy={...legacy,...old};current=lookup.get(String(obj.current))||groups[0];
+    }
+    restoreSingles();show(current,'载入成功。');save();
   }catch(err){message(`载入失败：${err.message}`);}
   finally{$('file').value='';}
 };
 try{
-  const cached=JSON.parse(localStorage.getItem(key) || 'null');
+  const cached=JSON.parse(localStorage.getItem(key)||'null');
   if(cached){
-    drafts=validate(Object.entries(cached.drafts).map(([id,entry])=>({...entry,id:Number(id)})));
-    tier=byId.get(cached.id)?.tier ?? tier;
+    drafts=validate(cached.drafts);legacy=validateLegacy(cached.legacy);
+    current=lookup.get(String(cached.current))||groups[0];
+  }else{
+    const old=JSON.parse(localStorage.getItem(oldKey)||'null');
+    if(old)legacy=validateLegacy(old.drafts);
   }
-  show(cached?.id);
-}catch(err){show(undefined,`本地进度未能恢复，请载入备份：${err.message}`);}
+  restoreSingles();show(current);
+}catch(err){show(groups[0],`未能恢复本机进度，请载入备份：${err.message}`);}
 </script>
 </html>

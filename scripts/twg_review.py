@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy==2.4.2", "pillow==12.1.1"]
 # ///
-"""Build a self-contained, two-tier review of suspect Tianwenge image/label pairs."""
+"""Build the compact review of visually checked Tianwenge alignment windows."""
 import argparse
 import base64
 import hashlib
@@ -19,6 +19,26 @@ if __package__:
     from . import visual_index as vi
 else:
     import visual_index as vi
+
+
+# Reviewed windows, not an instruction to shift every label by a fixed offset.
+WINDOWS = ((1044, 1057), (2352, 2368), (4739, 4759), (5274, 5291), (11849, 11868))
+READINGS = {1049: '大九托七', 1050: '散勾一', 1051: '中九勾二'}
+# Visually shortlisted after grouping repeated original/nearest-label disagreements.
+SINGLES = (1654, 2764, 2789, 3037, 3465, 4137, 4931, 542, 10562, 10727, 11430, 12309)
+
+
+def segments(rows, held):
+    result = []
+    for start, end in WINDOWS:
+        piece = rows[start-1]['piece']
+        if any(rows[i-1]['piece'] != piece for i in range(start-1, end+2)):
+            raise ValueError(f'复核范围跨曲：{start}–{end}')
+        result.append(dict(id=f'{start}-{end}', piece=piece, start=start, end=end,
+                           glyphs=[dict(id=i, label=rows[i-1]['label'], holdout=i in held,
+                                        reading=READINGS.get(i), context=i < start or i > end)
+                                   for i in range(start-1, end+2)]))
+    return result
 
 
 def shifted(rows, predictions):
@@ -112,6 +132,7 @@ def build(output, archive, cache, library):
                 vectors[i-1] = matrix[lookup[f'twg-{i}'], 0]
         candidates = screen(rows, vectors, held, reviewed, suspect)
         high = priority(candidates)
+        # Reproduce the original batch identity for existing browser drafts and JSON.
         images, items = {}, []
         for key in sorted(candidates, key=lambda i: (i not in high, i)):
             item = candidates[key]
@@ -119,29 +140,33 @@ def build(output, archive, cache, library):
                         and rows[i-1]['piece'] == rows[key-1]['piece']]
             items.append(dict(id=key, tier='优先' if key in high else '可选',
                               holdout=key in held, adjacent=adjacent, **item))
-            for i in (key, *adjacent, item['same'], item['reference'], item['closest']):
-                if not i or i in images:
-                    continue
-                row = rows[i-1]
-                image = vi.glyph(dataset, row)
-                if i not in candidates:
-                    image.thumbnail((120, 120))
-                stream = io.BytesIO()
-                quality = 94 if i in high else 86 if i in candidates else 72
-                image.save(stream, 'WEBP', quality=quality)
-                images[i] = dict(label=row['label'], piece=row['piece'], page=row['page'],
-                                 image=base64.b64encode(stream.getvalue()).decode('ascii'))
+        groups = segments(rows, held)
+        singles = sorted(SINGLES)
+        needed = {g['id'] for group in groups for g in group['glyphs']}
+        if needed.intersection(singles) or not set(singles) <= candidates.keys():
+            raise ValueError('单字复核与错位段重叠或不在原候选中')
+        for i in singles:
+            needed.update((i-1, i, i+1))
+        for i in sorted(needed):
+            row = rows[i-1]
+            stream = io.BytesIO()
+            vi.glyph(dataset, row).save(stream, 'WEBP', quality=94)
+            images[i] = dict(label=row['label'], piece=row['piece'], holdout=i in held,
+                             image=base64.b64encode(stream.getvalue()).decode('ascii'))
     meta = dict(source=prior['source'], archive=vi.digest(archive), total=len(rows),
                 reviewed=len(reviewed), items=items)
-    fingerprint = hashlib.sha256(json.dumps(meta, sort_keys=True).encode()).hexdigest()
-    payload = json.dumps(dict(**meta, images=images, fingerprint=fingerprint),
+    legacy = hashlib.sha256(json.dumps(meta, sort_keys=True).encode()).hexdigest()
+    fingerprint = hashlib.sha256(json.dumps([meta['archive'], groups, singles], sort_keys=True).encode()).hexdigest()
+    old = {i['id']: rows[i['id']-1]['label'] for i in items}
+    payload = json.dumps(dict(source=meta['source'], archive=meta['archive'], legacy=legacy,
+                              old=old, groups=groups, singles=singles, images=images, fingerprint=fingerprint),
                          ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     template = (vi.ROOT / 'review' / 'twg.html').read_text('utf8')
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open('x', encoding='utf8') as stream:
         stream.write(template.replace('/* dataset */', payload))
-    print(f'扫描 {len(rows)}，已校 {len(reviewed)}，优先 {len(high)}，可选 {len(items)-len(high)}，'
-          f'其中隔离段 {len(suspect & candidates.keys())}；{output.stat().st_size/1e6:.1f} MB')
+    print(f'扫描 {len(rows)}，复核 {len(groups)} 段及 {len(singles)} 字，含边界 {len(images)} 图；'
+          f'{output.stat().st_size/1e6:.1f} MB，旧批次 {legacy}')
 
 
 if __name__ == '__main__':

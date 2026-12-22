@@ -6,6 +6,20 @@ from scripts import twg_review as review
 
 
 class ReviewTests(unittest.TestCase):
+    def test_segment_context_and_confirmed_readings_do_not_replace_source(self):
+        rows = [dict(piece='10', label='原标') for _ in range(13607)]
+        groups = review.segments(rows, {1051})
+        ids = [g['id'] for s in groups for g in s['glyphs'] if not g['context']]
+        self.assertEqual(len(set(ids)), len(ids))
+        self.assertEqual(len(groups), 5)
+        for group in groups:
+            self.assertTrue(group['glyphs'][0]['context'] and group['glyphs'][-1]['context'])
+        known = [g for g in groups[0]['glyphs'] if g['reading']]
+        self.assertEqual([(g['id'],g['reading']) for g in known],
+                         [(1049,'大九托七'),(1050,'散勾一'),(1051,'中九勾二')])
+        self.assertEqual(known[1]['label'], '原标')
+        self.assertTrue(known[2]['holdout'])
+
     def test_excludes_own_piece_and_prior_review_but_checks_holdout_as_target(self):
         rows = [dict(index=str(i), piece='10' if i <= 3 else '11', label='挑六' if i <= 3 else '勾四')
                 for i in range(1, 10)]
