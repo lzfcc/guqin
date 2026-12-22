@@ -1,3 +1,5 @@
 *.[zZ][iI][pP]
 /output/
+# Local exports stay private until approved and copied into data/reviews.
+/guqin-pages-review.json
 __pycache__/

@@ -23,10 +23,12 @@ uv run --python 3.12 .\scripts\visual_index.py pages .\output\pages\result.json 
 
 ```powershell
 uv run --python 3.12 .\scripts\second_read.py freeze .\output\pages\result.json .\output\m35\evidence.json .\output\m35\decisions.json .\output\m35\v2.json .\output\m35\early .\output\m35\songs .\output\m35\red
-uv run --python 3.12 .\scripts\second_read.py compare .\output\m35\v2.json .\guqin-pages-review.json .\output\m35\comparison.json
+uv run --python 3.12 .\scripts\second_read.py compare .\output\m35\v2.json .\data\reviews\guqin-pages-review.json .\output\m35\comparison.json
 ```
 
-冻结命令输出 SHA-256，不覆盖现有文件；实验输入、索引及回传文件保留在本机。比较时按 `prefill` 核对预填指纹（旧导出缺省 V1）。`changedCandidates` 单列 15 个改判框中已校且结构未变的结果，含已见案例：`v2Only` 确认 V2，`v1Only` 改回 V1，`neither` 另写答案。`counts` 另计已见案例，其余同框同类别已校结果按上述分类及 `both`（两版一致）统计。标点、异体和等价写法须人工复查；琴人看到 V2 预填，不能把字符串一致率当作盲测准确率。结构变更、增删、存疑和未校另计。
+冻结命令输出 SHA-256，不覆盖现有文件。跨机器归档时，在保有原始实验的电脑上核对下方冻结哈希，确认可公开后，将 `output/m35` 中的 `v2.json`、`decisions.json`、`evidence.json` 及各组的 `blind.json`、`review.json`、`layout.txt` 按原目录结构复制到 `data/experiments/m35`，检查后提交并推送。其他电脑可将比较命令的第一个路径换成归档的 `v2.json`。不要用 `pages-v2.json` 代替冻结文件。索引和裁片仍留在本机。
+
+比较时按 `prefill` 核对预填指纹（旧导出缺省 V1）。`changedCandidates` 单列 15 个改判框中已校且结构未变的结果，含已见案例：`v2Only` 确认 V2，`v1Only` 改回 V1，`neither` 另写答案。`counts` 另计已见案例，其余同框同类别已校结果按上述分类及 `both`（两版一致）统计。标点、异体和等价写法须人工复查；琴人看到 V2 预填，不能把字符串一致率当作盲测准确率。结构变更、增删、存疑和未校另计。
 
 **2026-12-22 冻结记录。** V1 为 `b1af465` 的七页 736 框。三组独立初读后复核：664 保留、56 存疑、16 建议改判。主审采用 15 条；`test03-34` 的指位建议与琴人旧评相左，暂保留原读。V2 SHA-256：`a72c651618b62865c9ccdefa5226111a6b113034887919dd52f837985661fc97`。请在复校回传前勿将分歧表发给校对人。
 

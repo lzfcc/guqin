@@ -1,0 +1,2 @@
+# Preserve the original bytes of archived JSON for cross-machine fingerprints.
+data/**/*.json -text

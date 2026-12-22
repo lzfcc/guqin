@@ -33,6 +33,15 @@
 
 仅重新生成样本时需要 PowerShell 7 和原始数据包：`pwsh -File scripts/sample.ps1 -Archive <压缩包路径>`。完整数据集不随仓库分发。
 
+## 跨机器同步整页校对
+
+`git pull --ff-only` 后直接使用以下归档，不需要复制 `output`：
+
+- [七页人工复校](data/reviews/guqin-pages-review.json)：本轮已获准公开的 V2 回传，含 734 条校后记录及校记。根目录同名下载文件仅供本机使用，新回传须确认授权后另存到 `data/reviews`。
+- [V1 初稿](data/baselines/pages-v1.json) 和 [V2 预填](data/baselines/pages-v2.json)：分别从 `b1af465` 和 `16a8846` 的发布页提取，均为 `guqin.pages/1`，各 736 框。七页原图内嵌在 [发布页](index.html)。
+
+`output` 仍是本机工作目录，拉取不会覆盖其中的旧实验。V2 预填不含盲读和裁决，不能替代冻结文件。持有原始实验的电脑需按[复核与比较说明](experiments/README.md#m35-复核与比较)另行归档并推送，单独 `pull` 不会上传本机文件。
+
 ## 换机器后恢复谱例库
 
 仓库包含本轮获准公开的[六列评审](guqin-columns-review.json)、[单字校对](jianzipu-review.json)、六张列图和 20 个内嵌单字样本。拉取后在仓库根目录使用 Node.js 24 和 uv 运行：
