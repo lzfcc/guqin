@@ -118,7 +118,8 @@ function show(n) {
   $('viewport').scrollTo(0,0);
   $('error').textContent = '';
   $('scan').alt = `神奇秘谱 · PDF 第 ${n} 页`;
-  $('scan').src = `./output/sqmp/p${String(n).padStart(3,'0')}.jpg`;
+  const name = `p${String(n).padStart(3,'0')}`;
+  $('scan').src = location.protocol === 'file:' ? `./output/sqmp/${name}.jpg` : `./web/sqmp/${name}.webp`;
   rows = book.pages[n]?.regions ?? [];
   $('tools').hidden = $('hint').hidden = $('toggle').disabled = !rows.length;
   $('layer').replaceChildren();
@@ -204,7 +205,13 @@ for (let n=1; n<=book.pageCount; n++) {
   $('page').add(new Option(`第 ${n} / ${book.pageCount} 页${book.pages[n] ? ' · 有框' : ''}`,n));
 }
 $('scan').onload = () => { if (selected) crop(selected); };
-$('scan').onerror = () => { $('error').textContent = '无法打开原谱，请按 README 在本机生成扫描页。'; };
+$('scan').onerror = () => {
+  if (location.protocol === 'file:' && $('scan').src.endsWith('.jpg')) {
+    $('scan').src = `./web/sqmp/p${String(page).padStart(3,'0')}.webp`;
+    return;
+  }
+  $('error').textContent = `第 ${page} 页谱图加载失败，请检查网络或本地网页资源。`;
+};
 $('page').onchange = e => show(Number(e.target.value));
 $('prev').onclick = () => show(page-1);
 $('next').onclick = () => show(page+1);

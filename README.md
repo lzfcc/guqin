@@ -1,6 +1,6 @@
 # 神奇秘谱 · 识别校对
 
-## 本机校对
+## [在线校对](https://lzfcc.github.io/guqin/)与本机校对
 
 打开[首页](index.html)，默认 PDF 第 1 页。第 1–8 页按题签、序文和目录分段，第 9 页衔接解题和减字谱，第 10–19 页已有分框和试读，其余页仅浏览原图。可点选框、放大原图、按置信等级排序或只看低置信项。等级不是正确率。
 
@@ -12,11 +12,13 @@
 
 `confidenceScore` 是 0–1 连续参考分，不是模型概率。低、中、高各占三分之一。档内按同谱同类整字图形最接近的三个其他框评分：释读一致加相似度，不同则减，疑问号另计一票负分，加一票中性后取均值并映射到档内。相近字也可能一起读错，罕见字或长段文字可能缺少可比样本。网页仍只显示等级。用 `uv run --python 3.12 .\scripts\book_scores.py .\data\baselines\sqmp-v6.json .\output\rescored.json --root .\output\sqmp` 可重新评分；未修订的框沿用原分，近邻变化可能改变复算结果。
 
-HTTP 访问直接读取基线 JSON。双击首页时，浏览器限制读取本地 JSON，首次使用或切换基线后运行 `node .\scripts\book_offline.mjs` 生成离线缓存。已有扫描图无需重新渲染。原 PDF 和渲染图不随页面发布。换机需将同版 159 页 PDF 放在根目录，在 Windows PowerShell 5.1 中运行：
+在线直接读取基线 JSON，按页加载[全书 159 页灰度 WebP](web/sqmp/)（《神奇秘谱》，明洪煕元年，内閣文庫藏，长宽缩至 70%）。双击首页前运行 `node .\scripts\book_offline.mjs` 生成离线缓存，切换基线后重新运行。离线优先使用本机高清 JPEG，缺少时使用随仓库提供的 WebP。校对无需下载原 PDF。
+
+原 PDF 和高清 JPEG 不上传。识别仍使用高清图和原始像素坐标。如需重建网页图，在仓库根目录放入同版 PDF，用 Windows PowerShell 5.1 运行（已有高清图时跳过第一行）：
 
 ```powershell
 .\scripts\render_book.ps1 -Pdf '.\神奇秘谱 明洪煕01年 内閣文庫藏.pdf' -OutputDir .\output\sqmp
-node .\scripts\book_offline.mjs
+uv run --python 3.12 .\scripts\book_webp.py
 ```
 
 ## 历史复核任务
