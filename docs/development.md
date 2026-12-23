@@ -7,12 +7,18 @@
 | [src/guqin](../src/guqin/) | 数据读取、特征、语法、视觉与角色索引、图例、复读、校对数据转换 |
 | [scripts](../scripts/) | 保留原有命令和 uv 依赖声明，另含数据打包与维护工具 |
 | [data](../data/) | `reviews` 已授权回传，`baselines` 冻结预填，`samples` 建库输入，`knowledge` 构形知识，`jianzipu13k` 精简包及修正表 |
-| [web](../web/) | 网页模板与复校说明；站点首页、疑字页和旧入口保留原址 |
+| [web](../web/) | 神奇秘谱首页交互、历史网页模板与复校说明 |
 | [仓库技能](../.github/skills/jianzipu-recognize/SKILL.md) | 视觉会话工作流及判读图鉴 |
 | [experiments](../experiments/README.md) | 实验脚本、固定试卷、历史结果；不作为日常建库输入 |
 | [tests](../tests/) | Python 和 Node.js 回归测试 |
 
 日常依赖方向：Skill → CLI → 识谱引擎 → 数据。网页打包还需要 `web`。实验可以调用引擎，反过来不允许。六列证据的正式副本为 [refs.json](../data/samples/columns/refs.json)，旧实验重跑产物不自动替换它。
+
+批量识谱默认每个子助手负责相邻两页；谱字密集或夹注复杂时可单页处理。每组使用独立运行目录，按页交付识读和疑点。主会话核对页序、框号和跨页承前，统一生成基线，不让多个子助手同时写整书文件。
+
+发现新的谱本异写后，按原图回查同谱已识别页，不能只搜旧标签或只看发现页。对照同形字和反例，区分单独动作与复合写法，交付时列明实际覆盖范围及未决项。
+
+校对页只维护 `data/baselines` 中的版本化 JSON。HTTP 直接读取；[离线生成命令](../scripts/book_offline.mjs)按首页版本生成 `output/sqmp/` 下的 JS，仅用于双击打开，不入 Git。
 
 ## 换机自检
 

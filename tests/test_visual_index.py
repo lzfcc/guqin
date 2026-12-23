@@ -11,6 +11,47 @@ from src.guqin import guide, visual_index as vi
 
 
 class VisualIndexTests(unittest.TestCase):
+    def test_layout_detects_two_rhythms_without_using_page_numbers(self):
+        from PIL import ImageDraw
+        from scripts.layout import examples, suggest
+
+        def sample(pitch):
+            im = Image.new('L', (200, 896), 255)
+            draw = ImageDraw.Draw(im)
+            for y in range(40, 830, pitch):
+                for x in range(0, 200, 20):
+                    draw.rectangle((x, y, x + 14, y + pitch * 2 // 3), outline=0, width=3)
+            return im
+
+        mixed = Image.new('L', (400, 896), 255)
+        pages = {}
+        for number, (pitch, kind) in enumerate([(40, '正文'), (52, '谱字')], 1):
+            im = sample(pitch)
+            im.save(self.folder / f'p{number:03}.jpg')
+            mixed.paste(im, (200 if kind == '正文' else 0, 0))
+            pages[str(number)] = dict(imageSize=list(im.size),
+                                      regions=[dict(kind=kind, box=[0, 40, 200, 830])])
+        bands = suggest(mixed, examples(pages, self.folder, set()))
+        self.assertTrue(any(b['route'] == 'text' and b['left'] <= 300 < b['right'] for b in bands))
+        self.assertTrue(any(b['route'] == 'notation' and b['left'] <= 100 < b['right'] for b in bands))
+
+    def test_auto_text_page_needs_no_notation_library(self):
+        from src.guqin.pages import build
+        image = self.folder / 'preface.png'
+        Image.new('L', (20, 100), 255).save(image)
+        (self.folder / 'preface.tsv').write_text(
+            '1\t题署\t0\t0\t20\t100\t神奇秘譜序\n', encoding='utf8')
+        initial = self.folder / 'initial'
+        out = self.folder / 'out'
+        with patch('builtins.print'), patch.object(guide, 'prepare') as prepare:
+            build([image], self.folder, initial, cli=True)
+            with patch('sys.argv', ['guide', str(initial / 'result.json'), str(out),
+                                    '--root', str(self.folder), '--auto']), patch.object(guide.sys, 'stdout'):
+                guide.main()
+            prepare.assert_not_called()
+        self.assertEqual(json.loads((out / 'evidence.json').read_bytes())['results'], {})
+        self.assertFalse(list(out.glob('*.png')))
+
     def test_component_evidence_uses_independent_roles_and_original_coordinates(self):
         from src.guqin import components as cp
         from PIL import ImageDraw

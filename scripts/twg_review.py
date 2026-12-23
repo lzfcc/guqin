@@ -23,7 +23,8 @@ from src.guqin.dataset import corrections
 
 # Reviewed windows, not an instruction to shift every label by a fixed offset.
 WINDOWS = ((1044, 1057), (2352, 2368), (4739, 4759), (5274, 5291), (11849, 11868))
-READINGS = {key: corrected for key, (_, corrected) in corrections().items()}
+# Freeze the prefilled answers of this published batch, not its subsequent reviews.
+READINGS = {key: corrected for key, (_, corrected) in corrections().items() if key in (1049, 1050, 1051)}
 # Visually shortlisted after grouping repeated original/nearest-label disagreements.
 SINGLES = (1654, 2764, 2789, 3037, 3465, 4137, 4931, 542, 10562, 10727, 11430, 12309)
 

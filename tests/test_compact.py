@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from collections import Counter
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -10,15 +11,23 @@ from src.guqin import dataset as retrieve, guide, roles, visual_index as vi
 
 
 class CompactTests(unittest.TestCase):
-    def test_bundled_archive_keeps_original_and_corrected_labels_separate(self):
+    def test_bundled_archive_embeds_reviewed_labels_in_all_tables(self):
         with ZipFile(retrieve.ARCHIVE) as archive:
             raw = retrieve.table(archive, 'metadata')
             effective = retrieve.metadata(archive)
             self.assertEqual(len(effective), 13607)
-            self.assertEqual(raw[1049]['label'], '大七托七')
-            self.assertEqual(effective[1049]['label'], '散勾一')
-            held = {r['index'] for r in retrieve.table(archive, 'splits/holdout_S10')}
-            self.assertIn('1051', held)
+            self.assertEqual(raw, effective)
+            labels = {r['index']: r['label'] for r in raw}
+            self.assertEqual(labels['1050'], '散勾一')
+            self.assertEqual(labels['1654'], '名外挑四')
+            self.assertEqual(labels['5286'], '大三半挑七')
+            held = retrieve.table(archive, 'splits/holdout_S10')
+            self.assertEqual(len(held), 310)
+            self.assertIn('1051', {r['index'] for r in held})
+            for row in held:
+                self.assertEqual(row['label'], labels[row['index']])
+            vocabulary = retrieve.table(archive, 'label_vocabulary')
+            self.assertEqual({r['label']: int(r['frequency']) for r in vocabulary}, Counter(labels.values()))
 
     def test_auto_setup_uses_versioned_indexes(self):
         from unittest.mock import patch

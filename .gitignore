@@ -5,4 +5,6 @@
 # Local exports stay private until approved and copied into data/reviews.
 /guqin-pages-review.json
 /twg-review.json
+/sqmp-review.json
+/神奇秘谱 明洪煕01年 内閣文庫藏.pdf
 __pycache__/

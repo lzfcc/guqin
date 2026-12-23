@@ -1,0 +1,49 @@
+{
+  "$schema": "./score.schema.json",
+  "version": "guqin.score/1",
+  "pieceId": "qiufengci",
+  "witnessId": "qiufengci-test05",
+  "extent": "excerpt",
+  "metadata": {
+    "title": {"value": "秋風詞", "source": "p1:test05-1"},
+    "edition": {"value": "民國初梅庵琴譜", "source": "p1:test05-2"},
+    "mode": {"value": "林鍾調宮音", "source": "p1:test05-2"},
+    "school": {"value": "山東諸城派", "source": "p1:test05-2"}
+  },
+  "pages": {
+    "p1": {
+      "review": "../reviews/guqin-pages-review.json",
+      "source": "test05.jpg",
+      "sha256": "1a0966912af98a2124032d44fa94f70eb20abbe55c74bed3768e94edf766358b"
+    }
+  },
+  "events": [
+    {
+      "id": "e5", "page": "p1", "region": "test05-5", "kind": "谱字", "status": "已校", "reading": "大九·绰挑六",
+      "candidates": [{"value": "大九·挑六？", "source": "gpt-6-luna:input-5:终稿"}],
+      "interpretations": [{
+        "basis": "原谱", "source": "p1:test05-5", "status": "待校",
+        "actions": [{"technique": "挑", "basis": "明写", "tones": [{"finger": "大", "hui": 9, "modifier": "绰", "string": 6}]}]
+      }]
+    },
+    {
+      "id": "e6", "page": "p1", "region": "test05-6", "kind": "谱字", "status": "已校", "reading": "散勾四",
+      "interpretations": [{
+        "basis": "原谱", "source": "p1:test05-6", "status": "待校",
+        "actions": [{"technique": "勾", "basis": "明写", "tones": [{"mode": "散", "string": 4}]}]
+      }]
+    },
+    {"id": "e7", "page": "p1", "region": "test05-7", "kind": "谱字", "status": "已校", "reading": "大九·绰挑六"},
+    {"id": "e8", "page": "p1", "region": "test05-8", "kind": "谱字", "status": "存疑", "reading": "大七徽六分·抹七", "notes": "大七六·潑七"},
+    {"id": "e9", "page": "p1", "region": "test05-9", "kind": "小字", "status": "已校", "reading": "散六"},
+    {"id": "e10", "page": "p1", "region": "test05-10", "kind": "小字", "status": "已校", "reading": "如一"},
+    {
+      "id": "e11", "page": "p1", "region": "test05-11", "kind": "谱字", "status": "已校", "reading": "大九·撮·七·散五",
+      "interpretations": [{
+        "basis": "原谱", "source": "p1:test05-11", "status": "待校",
+        "actions": [{"technique": "撮", "basis": "明写", "tones": [{"finger": "大", "hui": 9, "string": 7}, {"mode": "散", "string": 5}]}]
+      }]
+    },
+    {"id": "e12", "page": "p1", "region": "test05-12", "kind": "小字", "status": "已校", "reading": "小猱"}
+  ]
+}

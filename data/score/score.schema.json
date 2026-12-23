@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "古琴谱：一曲一版本",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "pieceId", "witnessId", "extent", "metadata", "pages", "events"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "version": {"const": "guqin.score/1"},
+    "pieceId": {"$ref": "#/$defs/id"},
+    "witnessId": {"$ref": "#/$defs/id"},
+    "extent": {"enum": ["excerpt", "complete"]},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "title": {"$ref": "#/$defs/claim"},
+        "edition": {"$ref": "#/$defs/claim"},
+        "school": {"$ref": "#/$defs/claim"},
+        "mode": {"$ref": "#/$defs/claim"},
+        "tuning": {"$ref": "#/$defs/claim"}
+      }
+    },
+    "pages": {
+      "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/id"},
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false,
+        "required": ["review", "source", "sha256"],
+        "properties": {
+          "review": {"$ref": "#/$defs/id"},
+          "source": {"$ref": "#/$defs/id"},
+          "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+        }
+      }
+    },
+    "events": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/event"}},
+    "spans": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["kind", "start", "end", "basis", "source"],
+        "properties": {
+          "kind": {"enum": ["section", "phrase"]},
+          "label": {"$ref": "#/$defs/id"},
+          "start": {"$ref": "#/$defs/id"},
+          "end": {"$ref": "#/$defs/id"},
+          "basis": {"enum": ["原谱", "打谱", "分析"]},
+          "source": {"$ref": "#/$defs/id"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "\\S"},
+    "claim": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "source"],
+      "properties": {"value": {"$ref": "#/$defs/id"}, "source": {"$ref": "#/$defs/id"}}
+    },
+    "event": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "page", "region", "kind", "status"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "page": {"$ref": "#/$defs/id"},
+        "region": {"$ref": "#/$defs/id"},
+        "kind": {"enum": ["谱字", "小字", "歌词", "题署", "圈记"]},
+        "status": {"enum": ["待校", "存疑", "已校"]},
+        "reading": {"$ref": "#/$defs/id"},
+        "notes": {"$ref": "#/$defs/id"},
+        "targetIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "candidates": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
+        "interpretations": {
+          "type": "array",
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["basis", "source", "status", "actions"],
+            "properties": {
+              "basis": {"enum": ["原谱", "打谱", "分析"]},
+              "source": {"$ref": "#/$defs/id"},
+              "status": {"enum": ["待校", "存疑", "已校"]},
+              "actions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/action"}}
+            }
+          }
+        }
+      },
+      "if": {"properties": {"status": {"const": "已校"}}},
+      "then": {"required": ["reading"], "properties": {"reading": {"not": {"pattern": "[？?]|待辨"}}}},
+      "else": {"not": {"required": ["interpretations"]}}
+    },
+    "action": {
+      "type": "object", "additionalProperties": false,
+      "required": ["technique", "basis"],
+      "properties": {
+        "technique": {"$ref": "#/$defs/id"},
+        "basis": {"enum": ["明写", "承前", "推断"]},
+        "from": {"$ref": "#/$defs/id"},
+        "tones": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "minProperties": 1,
+            "properties": {
+              "string": {"type": "integer", "minimum": 1, "maximum": 7},
+              "mode": {"enum": ["散", "按", "泛"]},
+              "finger": {"$ref": "#/$defs/id"},
+              "hui": {"type": "integer", "minimum": 1, "maximum": 13},
+              "fen": {"type": "integer", "minimum": 0, "maximum": 9},
+              "modifier": {"$ref": "#/$defs/id"}
+            },
+            "dependentRequired": {"fen": ["hui"]},
+            "if": {"required": ["mode"], "properties": {"mode": {"const": "散"}}},
+            "then": {"properties": {"hui": false, "finger": false}}
+          }
+        }
+      },
+      "if": {"properties": {"basis": {"const": "承前"}}},
+      "then": {"required": ["from"]},
+      "else": {"properties": {"from": false}}
+    }
+  }
+}

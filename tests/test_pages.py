@@ -6,10 +6,46 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from src.guqin.pages import attach_history, build
+from src.guqin.pages import attach_history, build, cli_checks
 
 
 class PageTests(unittest.TestCase):
+    def test_review_links_ambiguous_forms_to_notes_and_counterexamples(self):
+        def check(*pairs):
+            rows = [dict(id=f'p-{i}', kind=kind, candidate=text)
+                    for i, (kind, text) in enumerate(pairs, 1)]
+            return cli_checks({'pages': [{'regions': rows}]}, None)
+
+        issues = check(('谱字', '跪·四'), ('小字', '前後指泛足一三？'),
+                       ('谱字', '反撮四六？'), ('谱字', '跪五·掐起'), ('正文', '足一四'))
+        self.assertEqual(set(issues), {'p-1', 'p-2', 'p-3'})
+        self.assertIn('p-2', str(issues['p-1']))
+        self.assertIn('p-3', str(issues['p-1']))
+        self.assertFalse(check(('谱字', '反撮四六'), ('谱字', '跪六·勾三')))
+
+    def test_repeated_uncertain_readings_trigger_one_group_per_page(self):
+        rows = [dict(id=f'p-{i}', kind='谱字', candidate=text)
+                for i, text in enumerate(['散·挑六？', '散挑六?', '散挑六', '勾四？'])]
+        issues = cli_checks({'pages': [{'regions': rows}]}, None)
+        self.assertEqual(set(issues), {'p-0'})
+        self.assertIn('p-1', str(issues['p-0']))
+        self.assertIn('p-2', str(issues['p-0']))
+
+    def test_mixed_column_routes_prose_separately_and_breaks_continuation(self):
+        with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'):
+            root = Path(tmp)
+            image = root / 'mixed.png'
+            Image.new('L', (30, 140), 255).save(image)
+            (root / 'mixed.tsv').write_text(
+                '1\t谱字\t0\t0\t30\t30\t勾三\n1\t正文\t0\t30\t30\t100\t散而復合\n'
+                '1\t谱字\t0\t100\t30\t140\t四（承前）\n', encoding='utf8')
+            build([image], root, root / 'out', cli=True)
+            routes = json.loads((root / 'out/routes.json').read_bytes())
+            self.assertEqual(routes['mixed.png']['text'], ['mixed-2'])
+            self.assertEqual(routes['mixed.png']['notation'], ['mixed-1', 'mixed-3'])
+            links = json.loads((root / 'out/context.json').read_bytes())
+            self.assertIsNone(links['mixed-3']['previous'])
+
     def test_context_keeps_cross_column_links_without_rewriting_candidates(self):
         with tempfile.TemporaryDirectory() as tmp, patch('builtins.print'):
             root = Path(tmp)

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from . import components, focus, roles, visual_index as vi
 from .library import build as build_library
+from .pages import region_routes
 
 
 def prepare(library, archive):
@@ -118,10 +119,22 @@ def focus_sheets(output, page_no, image, boxes, questions, dataset, metadata, fo
         sheet.save(output / name)
 
 
-def build(pages_path, root, output, library, index=None, archive=vi.ARCHIVE, exclude=(), *, role_index=None):
+def build(pages_path, root, output, library, index=None, archive=vi.ARCHIVE, exclude=(), *, role_index=None, auto=False):
     if output.exists():
         raise FileExistsError(f'不会覆盖已有图例: {output}')
     pages = json.loads(pages_path.read_bytes())
+    routes = {p['source']: region_routes(p) for p in pages['pages']}
+    if not any(route['notation'] for route in routes.values()):
+        if not pages['pages'] or any(not p['regions'] for p in pages['pages']):
+            raise ValueError('没有待复核的区域')
+        vi.validate_sources(pages, root)
+        output.mkdir(parents=True)
+        evidence = dict(baseline=vi.digest(pages_path), routes=routes, results={})
+        (output / 'evidence.json').write_text(json.dumps(evidence, ensure_ascii=False), encoding='utf8')
+        print('仅有汉字或圈记，跳过谱例检索，按原图复核文字。')
+        return
+    if auto:
+        index, role_index = prepare(library, archive)
     role_data = roles.load(role_index, archive) if role_index else None
     contrasts = focus.contrasts(role_data) if role_data else {}
     questions = []
@@ -260,11 +273,7 @@ def main():
     parser.add_argument('--archive', type=Path, default=vi.ARCHIVE)
     parser.add_argument('--exclude-source', action='append', default=[])
     args = parser.parse_args()
-    if args.auto:
-        if args.index or args.roles:
-            parser.error('--auto 与 --index、--roles 不能同时使用')
-        if args.output.exists():
-            parser.error(f'不会覆盖已有图例：{args.output}')
-        args.index, args.roles = prepare(args.library, args.archive)
+    if args.auto and (args.index or args.roles):
+        parser.error('--auto 与 --index、--roles 不能同时使用')
     build(args.pages, args.root, args.output, args.library, args.index, args.archive, args.exclude_source,
-          role_index=args.roles)
+          role_index=args.roles, auto=args.auto)

@@ -15,7 +15,20 @@ from .second_read import v2_fingerprint
 
 
 ROOT = Path(__file__).resolve().parents[2]
-KINDS = ('谱字', '小字', '题署', '歌词', '圈记')
+LEGACY_KINDS = ('谱字', '小字', '题署', '歌词', '圈记')
+KINDS = (*LEGACY_KINDS, '正文')
+REFERENCE_KINDS = ('谱字', '小字')
+
+
+def region_routes(page):
+    routes = {'text': [], 'notation': [], 'marks': []}
+    for row in page['regions']:
+        kind = row['kind']
+        if kind not in KINDS:
+            raise ValueError(f'未知区域类别：{kind}')
+        route = 'notation' if kind in REFERENCE_KINDS else 'marks' if kind == '圈记' else 'text'
+        routes[route].append(row['id'])
+    return routes
 
 
 def read_regions(path, size):
@@ -76,6 +89,34 @@ def reading_checks(text):
     return issues
 
 
+def cross_checks(page, checks):
+    repeated = {}
+    ambiguous, pairs = [], []
+    for row in page['regions']:
+        if row['kind'] not in REFERENCE_KINDS:
+            continue
+        text = re.sub(r'[\s·?？]', '', row['candidate'])
+        if re.search(r'(?:足|跪)[一二三四五六七]{1,2}$', text):
+            ambiguous.append(row['id'])
+        elif re.search(r'撮[一二三四五六七]{2}$', text):
+            pairs.append(row['id'])
+        elif text and text != '待辨' and row['kind'] == '谱字':
+            repeated.setdefault(text, []).append(row)
+
+    if ambiguous:
+        group = ambiguous + pairs
+        for key in group:
+            others = '、'.join(i for i in group if i != key)
+            issue = '足形：对照左手跪指与双弦撮法，复查独立横画、夹注、正反交替和上下文'
+            checks.setdefault(key, []).append(issue + (f'；同页对照 {others}' if others else ''))
+
+    for rows in repeated.values():
+        if sum(bool(re.search('[?？]', r['candidate'])) for r in rows) >= 2:
+            ids = '、'.join(r['id'] for r in rows[1:])
+            checks.setdefault(rows[0]['id'], []).append(
+                f'同读多次存疑：对照 {ids} 的原图和夹注，核查是否同形异义或系统性误读')
+
+
 def cli_checks(data, compare):
     previous = {}
     if compare:
@@ -102,6 +143,7 @@ def cli_checks(data, compare):
                     issues.append('撤销存疑需指出新证据；未解决的构件仍应标疑')
             if issues:
                 checks[row['id']] = issues
+        cross_checks(page, checks)
     return checks
 
 
@@ -109,7 +151,7 @@ def context_links(page):
     links = {}
     previous = None
     for row in page['regions']:
-        if row['kind'] == '题署':
+        if row['kind'] in ('题署', '正文'):
             previous = None
             continue
         crossing = bool(previous and previous['column'] != row['column'])
@@ -156,8 +198,10 @@ def build(images, folder, output, history=None, second_read=None, *, cli=False, 
             else:
                 sources.append(f'data:{im.get_format_mimetype()};base64,{base64.b64encode(raw).decode()}')
             pages.append(page)
+    # Preserve the fingerprint of previously frozen batches without prose.
+    kinds = KINDS if any(r['kind'] == '正文' for p in pages for r in p['regions']) else LEGACY_KINDS
     data = dict(version='guqin.pages/1', coordinates='original-pixel-xyxy-exclusive',
-                pages=pages, kinds=KINDS)
+                pages=pages, kinds=kinds)
     payload = json.dumps(data, ensure_ascii=False)
     fingerprint = hashlib.sha256(payload.encode()).hexdigest()
     if second_read:
@@ -195,6 +239,8 @@ def build(images, folder, output, history=None, second_read=None, *, cli=False, 
                     print(f"{region['id']}\t第{region['column']}列\t{region['kind']}\t{region['candidate']}")
         for key, issues in checks.items():
             print(f"复核 {key}：{'；'.join(issues)}")
+        routes = {page['source']: region_routes(page) for page in pages}
+        (output / 'routes.json').write_text(json.dumps(routes, ensure_ascii=False, indent=2), encoding='utf8')
         (output / 'checks.json').write_text(json.dumps(checks, ensure_ascii=False, indent=2), encoding='utf8')
         (output / 'context.json').write_text(json.dumps(context, ensure_ascii=False, indent=2), encoding='utf8')
         (output / 'result.json').write_text(payload, encoding='utf8')

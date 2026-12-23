@@ -11,6 +11,7 @@ from PIL import Image
 
 from .dataset import ARCHIVE, CORRECTIONS, ORIGINAL, ROOT, glyph, metadata, table
 from .features import features, ink
+from .pages import REFERENCE_KINDS
 
 
 # Tianwenge v1.0 S11: consecutive image/label disagreements around #5286.
@@ -129,19 +130,25 @@ def search(index, image, kind, exclude):
     return nearest(index, vectors(image), kind, exclude)
 
 
-def query_pages(index, pages, root, *, sources=None):
+def validate_sources(pages, root):
     if pages['version'] != 'guqin.pages/1' or pages['coordinates'] != 'original-pixel-xyxy-exclusive':
         raise ValueError('需要原图像素坐标的 guqin.pages/1')
-    results = {}
     for page in pages['pages']:
         path = root / page['source']
         if digest(path) != page['sha256']:
             raise ValueError(f'原图摘要不匹配: {path}')
+
+
+def query_pages(index, pages, root, *, sources=None):
+    validate_sources(pages, root)
+    results = {}
+    for page in pages['pages']:
+        path = root / page['source']
         source = (sources or {}).get(page['sha256'], page['source'])
         glyphs = {}
         with Image.open(path) as image:
             for r in page['regions']:
-                if r['kind'] not in ('谱字', '小字'):
+                if r['kind'] not in REFERENCE_KINDS:
                     continue
                 x, y, u, v = r['box']
                 if r['id'] in results or not (0 <= x < u <= image.width and 0 <= y < v <= image.height):

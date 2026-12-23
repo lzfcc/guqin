@@ -10,9 +10,11 @@ Human–AI Transcription of Guqin Tablature (CSCWD 2027 submission).
 
 Changes by the guqin project: converted the original 300 x 300 JPEGs
 to 1-bit masks (grayscale < 150 is ink), compressed each with DEFLATE.
-The source CSVs, stream IDs, official split and original JPEG manifest
-are unchanged. The original JPEGs are not included in this pack.
-Local corrections are separate; they are not the original author's labels.
+The project revised labels in metadata and the holdout CSV and rebuilt
+the vocabulary. These changes are not the original author's labels.
+Stream IDs, official split membership and original JPEG manifest are
+unchanged. The included README describes the original release.
+The original JPEGs are not included in this pack.
 No endorsement by the original author is implied.
 
 Original archive: https://zenodo.org/records/24437901/files/jianzipu13k_v1.0.zip

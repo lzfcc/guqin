@@ -11,7 +11,8 @@ ORIGINAL = ROOT / 'guqin-24437901-jianzipu13k_v1.0.zip'
 DATA = ROOT / 'data' / 'jianzipu13k'
 ARCHIVE = DATA / 'glyphs.zip'
 CORRECTIONS = DATA / 'corrections.json'
-MASK_FORMAT = b'guqin.mask/1;300x300;black<150'
+LEGACY_MASK_FORMAT = b'guqin.mask/1;300x300;black<150'
+MASK_FORMAT = b'guqin.mask/2;300x300;black<150'
 
 
 def table(archive, name):
@@ -33,17 +34,18 @@ def corrections():
     return changes
 
 
-def apply_corrections(rows, changes):
+def apply_corrections(rows, changes, *, embedded=False):
     result = []
     remaining = changes.copy()
     for row in rows:
         key = int(row['index'])
         if key in changes:
             original, corrected = changes[key]
-            if key not in remaining or row['label'] != original:
+            if key not in remaining or row['label'] != (corrected if embedded else original):
                 raise ValueError(f'修正编号重复或与原标冲突：{key}')
             remaining.pop(key)
-            row = dict(row, label=corrected, label_chars=str(len(corrected)))
+            if not embedded:
+                row = dict(row, label=corrected, label_chars=str(len(corrected)))
         result.append(row)
     if remaining:
         raise ValueError(f'修正编号不存在：{sorted(remaining)}')
@@ -52,7 +54,9 @@ def apply_corrections(rows, changes):
 
 def metadata(archive):
     rows = table(archive, 'metadata')
-    if archive.comment == MASK_FORMAT or 'jianzipu13k/MANIFEST.csv' in archive.namelist():
+    if archive.comment == MASK_FORMAT:
+        return apply_corrections(rows, corrections(), embedded=True)
+    if archive.comment == LEGACY_MASK_FORMAT or 'jianzipu13k/MANIFEST.csv' in archive.namelist():
         return apply_corrections(rows, corrections())
     return rows
 
@@ -64,7 +68,7 @@ def mask_bytes(image):
 
 
 def glyph(archive, row):
-    if archive.comment == MASK_FORMAT:
+    if archive.comment in (MASK_FORMAT, LEGACY_MASK_FORMAT):
         name = Path(row['filename']).stem
         raw = archive.read(f'jianzipu13k/masks/{name}.bin')
         if len(raw) != 38 * 300:
