@@ -8,7 +8,7 @@
 
 顶部「识谱注解」收录考证与出处。选中有关谱字或夹注后，也可点「查看相关注解」。点注解中的框号跳回原谱比对，查看注解不会产生校对差异。
 
-[本轮识别基线 V11](data/baselines/sqmp-v11.json)保存 2,134 框的原读、坐标和依据。复查了《广陵散》的轮、轮历和连涓，沿用 [V10](data/baselines/sqmp-v10.json) 及更早版本的原框号、坐标和浏览器差异。`guqin.book.diff/1` 回传含 PDF 摘要、基线标识和 `changes`，每条只记录页码、框号、原读、改读。按回传标识选择基线，未改动不代表已人工复核。新版识读须另存 JSON 并更新[首页](index.html)的 `data-baseline`，不要编辑生成的 JS。
+[本轮识别基线 V12](data/baselines/sqmp-v12.json)保存 2,134 框的原读、坐标和依据。修订《广陵散》19-33 为注历六，沿用 [V11](data/baselines/sqmp-v11.json) 及更早版本的原框号、坐标和浏览器差异。`guqin.book.diff/1` 回传含 PDF 摘要、基线标识和 `changes`，每条只记录页码、框号、原读、改读。按回传标识选择基线，未改动不代表已人工复核。新版识读须另存 JSON 并更新[首页](index.html)的 `data-baseline`，不要编辑生成的 JS。
 
 `confidenceScore` 是 0–1 连续参考分，不是模型概率。低、中、高各占三分之一。档内按同谱同类整字图形最接近的三个其他框评分：释读一致加相似度，不同则减，疑问号另计一票负分，加一票中性后取均值并映射到档内。相近字也可能一起读错，罕见字或长段文字可能缺少可比样本。网页仍只显示等级。用 `uv run --python 3.12 .\scripts\book_scores.py .\data\baselines\sqmp-v6.json .\output\rescored.json --root .\output\sqmp` 可重新评分；未修订的框沿用原分，近邻变化可能改变复算结果。
 

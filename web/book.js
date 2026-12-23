@@ -7,6 +7,7 @@ let writable = true;
 try {
   // All editions so far retain the IDs and coordinates of existing frames.
   const saved = JSON.parse(localStorage.getItem(key) ??
+    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v11`) ??
     localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v10`) ??
     localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v9`) ??
     localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v8`) ??
