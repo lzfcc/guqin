@@ -1,27 +1,29 @@
 const $ = id => document.getElementById(id);
-const key = `guqin.book.diff/1:${book.sha256}:${baseline}`;
+const diffPrefix = `guqin.book.diff/1:${book.sha256}:`;
+const key = diffPrefix + baseline;
 const rank = {'低': 0, '中': 1, '高': 2};
 const edits = {};
 let page, rows, selected, zoom = 1;
 let writable = true;
+function legacyReading(frame, text) {
+  if (frame.kind === '小字' && frame.continuous) return text.replaceAll('·','');
+  return frame.kind === '谱字' && frame.continuous
+    ? text.replace(/（承[^）]*）|承前|[「·？?\s]/gu, '') || (text ? '待辨' : '')
+    : text;
+}
+
 try {
-  // All editions so far retain the IDs and coordinates of existing frames.
-  const saved = JSON.parse(localStorage.getItem(key) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v11`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v10`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v9`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v8`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v7`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v6`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v5`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v4`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v3`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v2`) ??
-    localStorage.getItem(`guqin.book.diff/1:${book.sha256}:sqmp-v1`));
+  const current = localStorage.getItem(key);
+  let raw = current;
+  for (let v = Number(baseline.slice(6)) - 1; raw === null && v >= 1; v--) {
+    raw = localStorage.getItem(`${diffPrefix}sqmp-v${v}`);
+  }
+  const saved = JSON.parse(raw);
   const legacy = !saved ? JSON.parse(localStorage.getItem(`guqin.book/1:${book.sha256}`)) : null;
   for (const {regions} of Object.values(book.pages)) {
     for (const r of regions) {
-      const reading = saved?.[r.id] ?? legacy?.[r.id]?.reading;
+      const text = saved?.[r.id] ?? legacy?.[r.id]?.reading;
+      const reading = current === null && typeof text === 'string' ? legacyReading(r,text) : text;
       if (typeof reading === 'string' && reading !== r.candidate) edits[r.id] = reading;
     }
   }
@@ -30,8 +32,20 @@ try {
   $('save').textContent = `无法读取进度，请导出保存：${e.message}`;
 }
 
+function matchesFilter(r) {
+  const field = $('filter').value;
+  if (field === 'previous') return r.added || (r.previous && !r.formatOnly);
+  return (!$('only').checked || r.confidence === '低') && (!field || r[field]?.length);
+}
+
+function reveal(r) {
+  if (matchesFilter(r)) return;
+  if (r.confidence !== '低') $('only').checked = false;
+  if (!matchesFilter(r)) $('filter').value = '';
+}
+
 function visibleRows() {
-  const result = rows.filter(r => !$('only').checked || r.confidence === '低');
+  const result = rows.filter(matchesFilter);
   if ($('order').value === 'confidence') result.sort((a,b) => rank[a.confidence] - rank[b.confidence]);
   return result;
 }
@@ -41,13 +55,13 @@ function summary() {
   const low = rows.filter(r => r.confidence === '低').length;
   $('summary').textContent = rows.length
     ? `本页 ${rows.length} 框 · 低置信 ${low} · 已修改 ${changed}`
-    : `第 ${page} 页 · 待识别`;
+    : `第 ${page} 页 · ${book.pages[page]?.note ?? '待识别'}`;
   $('export').textContent = `导出差异 JSON（${Object.keys(edits).length}）`;
 }
 
 function label(button, r) {
   button.querySelector('span').textContent = edits[r.id] ?? r.candidate;
-  button.querySelector('b').textContent = `${Object.hasOwn(edits,r.id) ? '已改 · ' : ''}${r.confidence}`;
+  button.querySelector('b').textContent = `${Object.hasOwn(edits,r.id) ? '已改 · ' : ''}${r.alternatives?.length ? '备 · ' : ''}${r.confidence}`;
 }
 
 function renderList() {
@@ -64,7 +78,7 @@ function renderList() {
     button.onclick = () => choose(r, true);
     $('list').append(button);
   }
-  if (rows.length && !$('list').childElementCount) $('list').textContent = '本页没有低置信项';
+  if (rows.length && !$('list').childElementCount) $('list').textContent = '本页没有符合筛选条件的框';
 }
 
 function crop(r) {
@@ -98,6 +112,28 @@ function choose(r, locate = false) {
   $('reset').disabled = !Object.hasOwn(edits,r.id);
   const reading = edits[r.id] ?? r.candidate;
   if ($('reading').value !== reading) $('reading').value = reading;
+  const alternatives = $('alternatives');
+  alternatives.replaceChildren();
+  alternatives.hidden = !r.alternatives?.length;
+  if (!alternatives.hidden) {
+    alternatives.append('备读');
+    for (const text of r.alternatives) {
+      const button = document.createElement('button');
+      button.textContent = text;
+      button.setAttribute('aria-label', `采用备读：${text}`);
+      button.onclick = () => {
+        $('reading').value = text;
+        save();
+      };
+      alternatives.append(button);
+    }
+  }
+  $('comparison').textContent = [
+    r.added && '新增框',
+    r.confirmedReading && '沿用手校',
+    r.previous && !r.formatOnly && `初稿：${legacyReading(r,r.previous)}`,
+    r.reference && `琴衡：${r.reference}`
+  ].filter(Boolean).join('　');
   $('basis').textContent = `原读：${r.candidate}　${r.basis}`;
   crop(r);
   if (!locate) {
@@ -133,8 +169,8 @@ function show(n) {
     Object.assign(box.style, {left:`${100*x/w}%`, top:`${100*y/h}%`,
       width:`${100*(x2-x)/w}%`, height:`${100*(y2-y)/h}%`});
     box.onclick = () => {
-      if ($('only').checked && r.confidence !== '低') {
-        $('only').checked = false;
+      if (!matchesFilter(r)) {
+        reveal(r);
         renderList();
       }
       choose(r);
@@ -184,7 +220,7 @@ for (const group of $('notes').querySelectorAll('[data-frames]')) {
     notesByFrame.set(id, group.closest('details'));
     link.onclick = () => {
       $('notes').close();
-      if ($('only').checked && target.confidence !== '低') $('only').checked = false;
+      reveal(target);
       if ($('layer').classList.contains('off')) $('toggle').click();
       show(n);
       choose(target, true);
@@ -202,7 +238,9 @@ $('related').onclick = () => {
 };
 
 for (let n=1; n<=book.pageCount; n++) {
-  $('page').add(new Option(`第 ${n} / ${book.pageCount} 页${book.pages[n] ? ' · 有框' : ''}`,n));
+  const entry = book.pages[n];
+  const suffix = entry?.regions.length ? (entry.reviewed ? '已二读' : '初稿') : entry?.note;
+  $('page').add(new Option(`第 ${n} / ${book.pageCount} 页${suffix ? ` · ${suffix}` : ''}`,n));
 }
 $('scan').onload = () => { if (selected) crop(selected); };
 $('scan').onerror = () => {
@@ -221,7 +259,7 @@ $('fit').onclick = () => zoomTo(1);
 $('toggle').onclick = () => {
   $('toggle').textContent = $('layer').classList.toggle('off') ? '显示框' : '隐藏框';
 };
-$('only').onchange = $('order').onchange = () => {
+$('only').onchange = $('order').onchange = $('filter').onchange = () => {
   renderList();
   choose(visibleRows()[0], true);
 };
@@ -229,6 +267,56 @@ $('reading').oninput = save;
 $('reset').onclick = () => {
   $('reading').value = selected.candidate;
   save();
+};
+$('restore').disabled = !writable;
+$('restore').onclick = () => $('backup').click();
+$('backup').onchange = async () => {
+  const file = $('backup').files[0];
+  if (!file) return;
+  $('backup').value = '';
+  try {
+    const data = JSON.parse(await file.text());
+    if (data?.version !== 'guqin.book.diff/1' || data.sha256 !== book.sha256 ||
+        typeof data.baseline !== 'string' || !/^sqmp-v[1-9]\d*$/.test(data.baseline) ||
+        Number(data.baseline.slice(6)) > Number(baseline.slice(6)) || !Array.isArray(data.changes)) {
+      throw new Error('谱本、版本或差异格式不符');
+    }
+    const merged = {...edits};
+    const seen = new Set();
+    let count = 0;
+    for (const {page: n, id, original, reading: text} of data.changes) {
+      const frame = Number.isInteger(n) && book.pages[n]?.regions.find(r => r.id === id);
+      const version = Number(data.baseline.slice(6));
+      let prior = frame?.candidate;
+      for (let v = Number(baseline.slice(6)) - 1; v >= Math.max(14, version); v--) {
+        prior = frame?.[`previousV${v}`] ?? (book.pages[n]?.previousBaseline === `sqmp-v${v}` ? frame?.previous : null) ?? prior;
+      }
+      if (version < 14) prior = frame?.previous ?? frame?.candidate;
+      if (!frame || seen.has(id) || typeof text !== 'string' || typeof original !== 'string' ||
+          (frame?.addedIn && Number(data.baseline.slice(6)) < frame.addedIn) ||
+          (Number(data.baseline.slice(6)) < 13 && n > 19) ||
+          (data.baseline === baseline && original !== frame.candidate) ||
+          (data.baseline !== baseline && Number(data.baseline.slice(6)) >= 12 && original !== prior)) {
+        throw new Error(`框号或原读不符：${id}`);
+      }
+      const reading = data.baseline === baseline ? text : legacyReading(frame,text);
+      seen.add(id);
+      if (Object.hasOwn(edits,id) && edits[id] !== reading) {
+        throw new Error(`${id} 与本机校订冲突，未导入任何改动`);
+      }
+      if (reading !== frame.candidate && !Object.hasOwn(edits,id)) {
+        merged[id] = reading;
+        count++;
+      }
+    }
+    localStorage.setItem(key, JSON.stringify(merged));
+    Object.assign(edits, merged);
+    renderList();
+    choose(selected, true);
+    $('save').textContent = `已恢复 ${count} 条校订`;
+  } catch (e) {
+    $('save').textContent = `恢复失败：${e.message}`;
+  }
 };
 $('export').onclick = () => {
   const changes = [];

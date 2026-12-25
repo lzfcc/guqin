@@ -36,6 +36,10 @@ aside{gap:10px;overflow:auto}
 #crop{display:block;max-width:100%;max-height:120px;margin:8px auto;background:#f5f3ec}
 textarea{width:100%;resize:vertical}
 #basis{margin:5px 0;color:#596964;overflow-wrap:anywhere}
+#alternatives{gap:5px;margin:5px 0}
+#alternatives button{padding:4px 8px;background:#edf6ef;border-color:#a2c4ad;overflow-wrap:anywhere}
+#alternatives button:hover{background:#dcece0}
+#comparison{color:#895018;overflow-wrap:anywhere}
 #list{overflow:auto;min-height:125px;flex:1}
 #list button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid #e0e4df;border-radius:0;padding:8px}
 #list span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;flex:1}
@@ -55,9 +59,11 @@ b{font-size:13px;color:#406956}
 @media(max-width:800px){body{height:auto}main{display:block}article{height:50dvh;position:sticky;top:0;z-index:2}nav,header{padding:6px;gap:4px}nav button,nav select{padding:4px}#viewport{padding:4px}#crop{max-height:80px}#list{flex:none;max-height:50dvh}header small{display:none}}
 </style>
 <header>
-  <h1>神奇秘谱 · 识别校对</h1><small>明洪煕元年 · 内閣文庫藏</small>
+  <h1>神奇秘谱 · 识别校对</h1><small>明洪煕元年 · 内閣文庫藏 · 分批二读</small>
   <button id="openNotes" aria-haspopup="dialog">识谱注解</button>
-  <span id="save" role="status"></span><button id="export" class="primary">导出差异 JSON</button>
+  <span id="save" role="status"></span>
+  <input id="backup" type="file" accept=".json,application/json" hidden>
+  <button id="restore">恢复差异 JSON</button><button id="export" class="primary">导出差异 JSON</button>
 </header>
 <div id="error" role="alert"></div>
 <main>
@@ -74,6 +80,8 @@ b{font-size:13px;color:#406956}
     <section id="detail" hidden>
       <div id="meta"></div><canvas id="crop"></canvas>
       <label>编辑释读<textarea id="reading" rows="2"></textarea></label>
+      <div id="alternatives" class="row" hidden></div>
+      <div id="comparison"></div>
       <div id="basis"></div>
       <div class="row">
         <button id="reset">恢复原读</button>
@@ -82,21 +90,84 @@ b{font-size:13px;color:#406956}
     </section>
     <div class="row" id="tools">
       <select id="order" aria-label="排序"><option value="confidence">低置信优先</option><option value="page">原谱顺序</option></select>
+      <select id="filter" aria-label="筛选本页"><option value="">全部框</option><option value="alternatives">有备读</option><option value="previous">二读改判</option><option value="reference">校本分歧</option></select>
       <label><input id="only" type="checkbox">只看低置信</label>
     </div>
     <div id="list"></div>
-    <small id="hint">读对了不用操作。点框或列表编辑，自动保存。橙框为低置信，绿框为已修改。导出只包含各页改动。</small>
+    <small id="hint">点备读即采用并自动保存，可恢复原读。橙框为低置信，绿框为已修改。导出只包含你的改动。</small>
   </aside>
 </main>
 <dialog id="notes" aria-labelledby="notesTitle">
   <form method="dialog" class="row"><h2 id="notesTitle">识谱注解</h2><button autofocus>关闭</button></form>
   <details>
+    <summary>《小胡笳》· 七八、六七与八下</summary>
+    <p>看右列：#126 先七后八，#137 先六后七。两字木下另有弦七。#127、#130 的八下另见横、垂竖和右点，读名八下；对照第 60 页 #230 只有八。</p>
+    <div class="row" data-frames="p053-45 p053-126 p053-137 p053-127 p053-130 p060-230"></div>
+    <p>#44 右上暂读八上，居中的立形照录，含义未定。对照 #53 的大八罨四。</p>
+    <div class="row" data-frames="p053-44 p053-46 p053-53"></div>
+    <p>#14 和 #22 撮头上居中的乇形暂读托，不作徽七。#19 的七在撮右支，属于弦号。</p>
+    <div class="row" data-frames="p053-13 p053-14 p053-22 p053-19"></div>
+  </details>
+  <details>
+    <summary>《小胡笳》· 涓六七与散涓六七</summary>
+    <p>厶下有六的横和两脚，再下是七的横折。第 50 页 #159、#173 顶部另有艹形散记。对照同曲不带散记的写法。</p>
+    <div class="row" data-frames="p050-159 p050-173 p050-145 p051-107 p051-110 p052-130"></div>
+    <p>六的点可贴厶，分脚可碰七弯。对照第 52 页 #9 木形抹七，及 #224、#225 分两格写的涓五、六七。</p>
+    <div class="row" data-frames="p051-134 p051-159 p052-17 p053-29 p052-9 p052-224 p052-225"></div>
+  </details>
+  <details>
+    <summary>《頤眞》· 蠲五与跨页续弦</summary>
+    <p>第 53 页末 #201 暂读大九绰蠲五。下一页开头的「六」承上，下面另有勹包七，与小字「可句」不同。原 #1 保留给六，勾七补为 #260。两框未参加本轮匿名盲读。</p>
+    <div class="row" data-frames="p053-201 p054-1 p054-260 p054-121 p054-13"></div>
+    <p>蠲的兴省形在腰横下有分开的撇捺，区别于至五的横下厶。<a href="https://qin.kqh.me/post/9/" target="_blank" rel="noopener noreferrer">柯棋瀚《神奇秘譜的指法蠲》第 15 节</a>列有蠲五六勾七，不能据此补写徽位。</p>
+    <div class="row" data-frames="p027-16 p036-32 p044-202 p054-48 p054-54 p055-24"></div>
+  </details>
+  <details>
+    <summary>《小胡笳》· 撮头的爪形</summary>
+    <p>下列四框的早形上都有额外的爪形，后接「兩作」。掐撮是备读，未据此补写三声。#82 竖左一横、右三横，弦数另核。</p>
+    <div class="row" data-frames="p050-28 p050-82 p050-163 p050-179"></div>
+    <p>对照无爪的撮四七。<a href="https://www.huain.com/article/guqin/2023/0326/1783.html" target="_blank" rel="noopener noreferrer">林恒旭、徐君跃《小胡笳》打谱札记</a>讨论掐撮三声，但不能直接确定这四框的奏法。</p>
+    <div class="row" data-frames="p050-5 p050-87 p050-146"></div>
+  </details>
+  <details>
+    <summary>《阳春》· 丁与勹</summary>
+    <p>两者都有右钩。#181、#205 的长横下接右竖，左边没有独立起撇，读打。对照 #100、#263，勹左侧另有斜撇。#205 的丁头不计入弦数，弦号暂读二。</p>
+    <div class="row" data-frames="p037-181 p037-205 p037-100 p037-263"></div>
+  </details>
+  <details>
+    <summary>《华胥引》· 犭形与掐起</summary>
+    <p>第 26 页 #141 右侧犭形暂释猱，左侧按掐起试读。#150 左排有相近写法。两处都保留疑点，不将所有犭形自动替换为猱。</p>
+    <div class="row" data-frames="p026-141 p026-150"></div>
+  </details>
+  <details>
+    <summary>《廣寒遊》· 绰勾、绰剔与十徽</summary>
+    <p>第 59 页 #49、#69 的卓头短竖右横直接接勹，读绰勾。#130 只有指旁的十。第 60 页 #96 遮住卓头后，仍有与 #80 相同的剔头和勹，读大四绰剔三；59-213 同形，暂读大七绰剔三。</p>
+    <div class="row" data-frames="p059-49 p059-69 p059-130 p060-259 p060-96 p060-80 p059-213"></div>
+  </details>
+  <details>
+    <summary>《廣寒遊》· 罨与四</summary>
+    <p>第 60 页 #141 上框内两斜相接，读罨；下层小框与勹合读剔三。#125 大四罨五的徽四与罨、#132 大四五罨四的罨与弦四可在同字内比较。#98 独立四的两笔分开。</p>
+    <div class="row" data-frames="p060-141 p060-125 p060-132 p060-98"></div>
+  </details>
+  <details>
+    <summary>《高山》《流水》· 中十下的绰</summary>
+    <p>第 35 页 #125 与第 29 页两例同形。中十下、丁头上另有短竖旁横和日形，读绰。对比 #15 的女、寸交笔，不把中间的方框直接读成按。</p>
+    <div class="row" data-frames="p035-125 p029-132 p029-146 p035-15"></div>
+  </details>
+  <details>
     <summary>《广陵散》· 轮、轮历与连涓</summary>
-    <p><b>侖下有厂</b>　《太音大全集》把轮与轮历分列。第 19 页 #128 上为大七，下有侖、厂、七，试读大七·轮历七。对照第 16 页 #108，侖下若只有七，不补历。</p>
+    <p><b>侖下有厂</b>　《太音大全集》把轮与轮历分列。第 19 页 #128 上为大七，下有侖、厂、七，试读大七轮历七。对照第 16 页 #108，侖下若只有七，不补历。</p>
+    <p><b>轮与弦号</b>　第 30 页 #235、#204 的七形在冂内，可能是侖本身的笔画，七弦未定。对比第 16 页 #108 另写在侖下的七。</p>
+    <div class="row" data-frames="p030-235 p030-204 p030-181 p016-108"></div>
+    <p><b>长锁</b>　長的省形下有三道曲笔。#236 下接七，#191 上有就、下接六。弦号在下一框，不重复补入。第 26 页 #151 上有散记。</p>
+    <div class="row" data-frames="p030-236 p030-191 p030-205 p026-151 p010-161 p009-82"></div>
     <div class="row" data-frames="p019-128 p018-108 p016-108 p016-134"></div>
     <p><b>轮历七，至四</b>　第 15 页有两组相同写法。侖中的格子不另读四，下一框的厶上另有一横，结合前面的历，读至四而非涓四。</p>
     <div class="row" data-frames="p015-116 p015-117 p015-168 p015-169"></div>
     <p><b>車与厶</b>　不能见車就读轮。第 17 页 #139、#142 的車下另有厶，前后句与连涓六七、剔五、抹四、连涓四五、剔三吻合。</p>
+    <p>《小胡笳》50-153、169 的厶在車右，合读连涓五六；下一字九上另有八的撇点，日上、日下各见勹，读大八九勾剔七。对比 50-157 的单九。<a href="https://qin.kqh.me/post/9/" target="_blank" rel="noopener noreferrer">柯棋瀚《神奇秘譜的指法蠲》第14节</a>只佐证动作和弦序，徽位据原图。</p>
+    <div class="row" data-frames="p025-18 p025-21 p050-157"></div>
+    <div class="row" data-frames="p050-153 p050-154 p050-169 p050-170 p018-114 p019-38"></div>
     <div class="row" data-frames="p017-139 p017-142"></div>
     <a href="https://www.silkqin.com/02qnpu/05tydq/tgty/tydq97a.jpg" target="_blank" rel="noopener noreferrer">《太音大全集》影印：第 41、42 条及左侧「車：連」 ↗</a><br>
     <a href="https://qin.kqh.me/post/9/" target="_blank" rel="noopener noreferrer">《神奇秘譜的指法蠲》正声连涓谱例 ↗</a>
@@ -156,7 +227,7 @@ b{font-size:13px;color:#406956}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v12">
+<script data-baseline="sqmp-v35">
 const baseline = document.currentScript.dataset.baseline;
 function startReview() {
   const script = document.createElement('script');

@@ -4,6 +4,17 @@
 
 `pages.html` 和 `pages.js` 是 [pages.py](../src/guqin/pages.py) 的打包输入，`twg.html` 是 [twg_review.py](../scripts/twg_review.py) 的模板，不能当成已发布的校对页直接打开。旧链接 [review/](../review/index.html) 仍跳转到首页。
 
+## 天闻阁疑字复核
+
+复核网页保留原始灰度和标注。重新生成时使用原始 JPEG 包及基于该包构建的整字索引，不要混用精简版缓存：
+
+```powershell
+uv run --python 3.12 .\scripts\visual_index.py --archive .\guqin-24437901-jianzipu13k_v1.0.zip --index .\output\original.npz build
+uv run --python 3.12 .\scripts\twg_review.py .\output\twg-review.html --index .\output\original.npz
+```
+
+初筛按异曲整字近邻定位分歧，原 150 项及其他可选项不再作为待办。按连续五字中至少三张图更接近同方向邻位标签的线索查看原图，人工选定五段边界；段外单字按原标与近邻的分歧类型去重后看图选取。具体名单见[生成脚本](../scripts/twg_review.py)。段落只表示疑点范围，各字不一定都错。导出保留 `holdout`，不要将官方留出字的复核结果加入参考库。
+
 ## 整页离线复校
 
 打开打包好的 `review.html`，无需安装、联网或另选原图。左上切页，点框对照原谱和裁片。释读已预填，正确直接确认，有误就地修改后确认，不确定可标存疑。预填不算已校。“查看原判与旧评”可对照原始候选，“本页试读表”显示全页候选。顺序提前或延后会与相邻框交换校对和导出顺序，不改变坐标；要调整框的位置请用“重画”。
