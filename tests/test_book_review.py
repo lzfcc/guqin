@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from scripts.book_review import adjudication_queue, hints_for, main, queue_for, review, select
+from scripts.book_review import adjudication_queue, hints_for, insert_missing_frames, main, map_skipped_draft, prepare, queue_for, retire_frames, review, select
 
 
 def frame(key, text, grade='中'):
@@ -16,6 +16,293 @@ def frame(key, text, grade='中'):
 
 
 class BookReviewTests(unittest.TestCase):
+    def test_gun_and_juan_order_checked_before_range(self):
+        rows = [frame(str(i), t, '高') for i,t in enumerate(('涓六七','至一','涓六七','勾六'))]
+        votes = {r['id']:dict(first=r['candidate'], reading=r['candidate'], blind=r['candidate'],
+                              grade='中', reason='初读') for r in rows}
+        book = {'pages':{'156':dict(regions=rows)}}
+        queue = adjudication_queue(book,[156],1,votes)
+        self.assertIn('滚涓复核', queue['0']['checks'])
+        self.assertNotIn('滚涓复核', queue['2']['checks'])
+        decision = dict(seen=True, grade='中', reading='滚七', reason='底七另折', contrast='2', context=['1'])
+        with self.assertRaisesRegex(ValueError, '分脚'):
+            review(book, {'0':queue['0']}, {'0':decision})
+        decision['reason'] = '两斜在厶上作公，七另弯'
+        review(book, {'0':queue['0']}, {'0':decision})
+    def test_mislabeled_notation_needs_blind_reading_and_notation_checks(self):
+        row = frame('a', '上十') | dict(kind='小字')
+        book = {'pages': {'151': dict(regions=[row])}}
+        votes = {'a':dict(first='散勾四', reading='散勾四', grade='中', reason='双竖', notationInstead=True)}
+        with self.assertRaisesRegex(ValueError, '盲读'):
+            adjudication_queue(book,[151],1,votes)
+        votes['a']['blind'] = '散勾四'
+        queue = adjudication_queue(book,[151],1,votes)
+        self.assertIn('勾打', queue['a']['checks'])
+        review(book, queue, {'a':dict(seen=True, reading='散勾四', grade='中', reason='散下斜撇包四', hook='勹')})
+        self.assertEqual(row['kind'], '谱字')
+
+    def test_section_circle_can_release_first_note_but_not_its_center(self):
+        rows = [dict(id='title', kind='题署', column=1, box=[0,0,10,5]),
+                dict(id='dot', kind='圈记', column=1, box=[0,5,10,25], candidate='包', confidence='中')]
+        rows += [frame(k, '四') | dict(column=1, box=[0,y,10,y+10])
+                 for k,y in [('a',25), ('b',35), ('c',45)]]
+        book = {'pages': {'147': dict(regions=rows, imageSize=[10,55])}}
+        votes = {k:dict(first='四', reading='四', blind='四', grade='中', reason='口内两竖',
+                        recutGroup='a', recutBox=[0,t,10,b]) for k,t,b in [('a',16,28),('b',28,41),('c',41,55)]}
+        votes['a']['sectionCircleBox'] = [0,5,10,16]
+        queue = adjudication_queue(book,[147],1,votes)
+        self.assertEqual(queue['dot']['circleBox'], [0,5,10,16])
+        votes['a']['sectionCircleBox'][3] = votes['a']['recutBox'][1] = 15
+        with self.assertRaisesRegex(ValueError, '保留圈心'):
+            adjudication_queue(book,[147],1,votes)
+
+    def test_title_reclaims_only_text_below_stationary_circle(self):
+        rows = [frame(k, '四') | dict(column=1, box=[0,y,10,y+20])
+                for k,y in [('a',0),('b',20),('c',40)]]
+        rows.extend([dict(id='dot', kind='圈记', column=1, box=[6,43,9,46], candidate='○'),
+                     dict(id='title', kind='题署', column=1, box=[0,60,10,100], candidate='入本調', confidence='中')])
+        book = {'pages': {'146': dict(regions=rows, imageSize=[10,100])}}
+        votes = {k:dict(first='四', reading='四', blind='四', grade='中', reason='口内两竖',
+                        recutGroup='a', recutBox=[0,t,10,b]) for k,t,b in [('a',0,14),('b',14,27),('c',27,42)]}
+        votes['c']['followingTitleBox'] = [0,45,10,100]
+        with self.assertRaisesRegex(ValueError, '圈后'):
+            adjudication_queue(book,[146],1,votes)
+        votes['c']['followingTitleBox'][1] = 47
+        queue = adjudication_queue(book,[146],1,votes)
+        review(book, {'title':queue['title']}, {'title':dict(seen=True, reading='入本調', grade='中', reason='入在圈下')})
+        self.assertEqual(rows[-1]['box'], [0,47,10,100])
+
+    def test_retire_preserves_original_and_checks_the_second_half(self):
+        rows = [frame(k, '四') | dict(column=1, box=[0,y,8,y+10]) for k,y in [('a',0),('b',10)]]
+        book = {'pages': {'133': dict(regions=rows)}}
+        votes = {'a':dict(mergeNext='b', recutBox=[0,0,8,14], layoutReason='勾尾误拆')}
+        with self.assertRaisesRegex(ValueError, '两中心'):
+            retire_frames(book, [133], votes)
+        votes['a']['recutBox'][3] = 20
+        rows[1]['reviewed'] = True
+        with self.assertRaisesRegex(ValueError, '手校'):
+            retire_frames(book, [133], votes)
+        rows[1].pop('reviewed')
+        retire_frames(book, [133], votes)
+        self.assertEqual(len(rows), 1)
+        info = book['pages']['133']['retiredFrames']['b']
+        self.assertEqual((info['mergedInto'],info['original']['box']), ('a',[0,10,8,20]))
+
+    def test_missing_frame_preserves_old_ids_and_requires_blind_vote(self):
+        rows = [frame(f'p129-{i}', '四') | dict(column=1, box=[0, y, 8, y+20])
+                for i, y in [(1, 0), (2, 20)]]
+        book = {'pages': {'129': dict(regions=rows, imageSize=[8, 40])}}
+        votes = {f'p129-{i}': dict(first='四', reading='四', grade='中', reason='框内两笔',
+                                    blind='四', recutGroup='p129-3', recutBox=[0, y, 8, z])
+                 for i, y, z in [(3, 0, 12), (1, 12, 25), (2, 25, 40)]}
+        votes['p129-3']['insertBefore'] = 'p129-1'
+        insert_missing_frames(book, [129], votes)
+        self.assertEqual([r['id'] for r in rows], ['p129-3', 'p129-1', 'p129-2'])
+        self.assertTrue(rows[0]['added'])
+        self.assertIn('p129-3', adjudication_queue(book, [129], 1, votes))
+        with self.assertRaisesRegex(ValueError, '新号'):
+            insert_missing_frames(book, [129], votes)
+        del votes['p129-3']['blind']
+        with self.assertRaisesRegex(ValueError, '盲读'):
+            adjudication_queue(book, [129], 1, votes)
+
+    def test_early_pages_allow_only_targeted_review_on_reviewed_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            row = frame('p009-1', '散挑四') | {'box': [0, 0, 16, 16]}
+            book = {'pages': {'9': {'regions': [row], 'reviewed': True, 'imageSize': [16, 16]}}}
+            (root/'base.json').write_text(json.dumps(book))
+            Image.new('RGB', (16, 16), 'white').save(root/'p009.jpg')
+            (root/'readings.json').write_text(json.dumps({'p009-1': dict(
+                first='散挑四', reading='散挑四', blind='散挑四', grade='中', reason='艹下四')}))
+            cmd = ['book_review.py', str(root/'base.json'), str(root/'run'), '--root', tmp,
+                   '--pages', '9', '--readings', str(root/'readings.json')]
+            with patch.object(sys, 'argv', cmd), self.assertRaises(ValueError):
+                main()
+            with patch.object(sys, 'argv', cmd + ['--frames', 'p009-1']):
+                main()
+            self.assertIn('定向补校', json.loads((root/'run'/'queue.json').read_bytes())['queue']['p009-1']['checks'])
+
+    def test_rejected_hook_hypothesis_does_not_force_low(self):
+        row = frame('x', '勾五')
+        book = {'pages': {'20': {'regions':[row]}}}
+        q = queue_for(book, [20], 1)
+        d = dict(seen=True, reading='散五', grade='中', reason='艹下五独立，右边为栏线', hook='非单拨')
+        with self.assertRaisesRegex(ValueError, '勾打'):
+            review(book, q, {'x':d | {'reading':'打五'}})
+        review(book, q, {'x':d})
+
+    def test_confidence_uses_evidence_not_old_grade_or_agreement_alone(self):
+        from scripts.book_scores import assessment
+        row = frame('x', '散挑四', '低') | dict(basis='艹下四框，外有仰底')
+        votes = dict(first='散挑四', reading='散挑四', blind='散挑四')
+        self.assertEqual(assessment(row, votes, .95, .94)[0], '高')
+        self.assertNotEqual(assessment(row, votes, 0, 0)[0], '高')
+        self.assertEqual(assessment(row | dict(candidate='待辨'), votes, .99, .99)[0], '低')
+        self.assertNotEqual(assessment(row | dict(alternatives=['散挑五']), votes, .99, .99)[0], '高')
+        note = frame('m', '压爪起') | dict(kind='小字', basis='下分三笔')
+        self.assertNotEqual(assessment(note, dict(reading='压爪起'), .99, .99)[0], '高')
+        nine = row | dict(candidate='大九挑七')
+        same = dict(first='大九挑七', reading='大九挑七', blind='大九挑七')
+        self.assertNotEqual(assessment(nine, same, .95, .94)[0], '高')
+        same['decision'] = dict(seen=True, reading='大九挑七', reason=nine['basis'], aboveNine='无', head='分列')
+        self.assertEqual(assessment(nine, same, .95, .94)[0], '高')
+
+    def test_claw_shape_is_not_a_compound_reading_even_at_low_confidence(self):
+        for text in ('爪拂历五', '爪撮四散七', '爪撮擘三'):
+            with self.subTest(text=text):
+                row = frame('a', text)
+                book = {'pages': {'120': {'regions': [row]}}}
+                queue = queue_for(book, [120], 1)
+                d = dict(seen=True, reading=text, grade='低', reason='爪头下分笔')
+                with self.assertRaisesRegex(ValueError, '爪形'):
+                    review(book, queue, {'a': d})
+        row = frame('a', '掐撮三声', '低')
+        book = {'pages': {'120': {'regions': [row]}}}
+        review(book, queue_for(book, [120], 1),
+               {'a': dict(seen=True, reading='掐撮三声', grade='中', reason='三横与尸分列')})
+
+    def test_locked_peers_include_unanimous_unsampled_and_use_recuts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = {'pages': {}}
+            reads = {}
+            for n in (20, 21):
+                im = Image.new('RGB', (96, 48), 'white')
+                im.paste('black', (25, 3, 30, 42))
+                im.paste('black', (65, 20, 93, 25))
+                im.save(root/f'p{n:03}.jpg', quality=100)
+                rows = []
+                for i, text in enumerate(('散挑四', '散挑五')):
+                    k = f'p{n:03}-{i}'
+                    rows.append(frame(k, text, '高') | {'box':[i*48, 0, (i+1)*48, 48]})
+                    reads[k] = dict(first=text, reading=text, blind=text, grade='中', reason='仰底')
+                book['pages'][str(n)] = dict(regions=rows, imageSize=[96,48])
+            reads['p020-0']['recutBox'] = [8, 0, 48, 48]
+            reads['p021-1']['grade'] = '低'
+            queue = prepare(book, root, root/'run', [20,21], 42, reads)
+            self.assertNotIn('p021-0', queue)
+            peers = json.loads((root/'run'/'peers.json').read_bytes())
+            self.assertEqual(set(peers), set(reads))
+            self.assertEqual(peers['p021-0']['whole'], 'p020-0')
+            self.assertEqual(peers['p020-0']['box'], [8, 0, 48, 48])
+            self.assertTrue((root/'run'/peers['p020-0']['sheet']).is_file())
+
+    def test_unresolved_hui_and_stacked_strokes_need_a_separate_contrast(self):
+        for text in ('跪勾五', '跪对起', '大七抹剔三', '合剔五', '抹勾剔五'):
+            with self.subTest(text=text):
+                rows = [frame('a', text, '高'), frame('b', '跪七挑六', '高')]
+                book = {'pages': {'120': {'regions': rows}}}
+                queue = queue_for(book, [120], 1)
+                self.assertEqual(list(queue), ['a'])
+                decision = dict(seen=True, reading=text, grade='低', reason='右侧笔画残损', hook='勹', head='分列')
+                for contrast in (None, 'a'):
+                    with self.assertRaisesRegex(ValueError, 'contrast'):
+                        review(book, queue, {'a': decision | {'contrast': contrast}})
+                review(book, queue, {'a': decision | {'contrast': 'b'}})
+
+    def test_targeted_correction_requires_reviewed_page_and_all_target_votes(self):
+        page = {'regions':[frame('a','名七对'), frame('b','散勾四')]}
+        book = {'pages':{'94':page}}
+        reads = {'a':dict(first='名七锁打', reading='名七对', blind='名七猱？',
+                          grade='低', reason='三曲右寸')}
+        with self.assertRaisesRegex(ValueError, '已二读'):
+            adjudication_queue(book, [94], 1, reads, frames=['a'])
+        page['reviewed'] = True
+        q = adjudication_queue(book, [94], 1, reads, frames=['a'])
+        self.assertEqual(list(q), ['a'])
+        self.assertIn('拶对', q['a']['checks'])
+        for ids in (['a','a'], ['a','b'], ['a','missing']):
+            with self.assertRaises(ValueError):
+                adjudication_queue(book, [94], 1, reads, frames=ids)
+        with self.assertRaisesRegex(ValueError, '覆盖'):
+            adjudication_queue(book, [94], 1, reads)
+
+    def test_title_only_page_requires_visual_ruling_but_no_notation_vote(self):
+        title = frame('p110-1', '神奇秘譜下') | {'kind':'题署'}
+        book = {'pages': {'110': {'regions':[title]}}}
+        with self.assertRaisesRegex(ValueError, '覆盖'):
+            adjudication_queue(book, [110], 1, {})
+        reads = {'p110-1':dict(first='神奇秘譜下', reading='神奇秘譜下',
+                               reason='题签独列', grade='中')}
+        queue = adjudication_queue(book, [110], 1, reads)
+        self.assertIn('题署', queue['p110-1']['checks'])
+        with self.assertRaisesRegex(ValueError, '缺审'):
+            review(book, queue, {})
+
+    def test_recut_is_local_and_requires_a_new_ruling(self):
+        rows = [frame('a', '挑四', '高') | {'box':[0, 0, 8, 8]},
+                frame('b', '挑六', '高') | {'box':[0, 8, 8, 16]}]
+        book = {'pages': {'20': {'regions':rows, 'imageSize':[16,16]}}}
+        reads = {r['id']:dict(first=r['candidate'], reading=r['candidate'], blind=r['candidate'],
+                              grade='中', reason='右弯') for r in rows}
+        reads['b']['recutBox'] = [2, 8, 12, 16]
+        queue = adjudication_queue(book, [20], 1, reads)
+        self.assertEqual(list(queue), ['b'])
+        self.assertIn('重切', queue['b']['checks'])
+        self.assertEqual(rows[1]['box'], [0, 8, 8, 16])
+        with self.assertRaisesRegex(ValueError, '缺审'):
+            review(book, queue, {})
+        review(book, queue, {'b':dict(seen=True, reading='挑六', grade='中', reason='补出右托底')})
+        self.assertEqual([r['box'] for r in rows], [[0, 0, 8, 8], [2, 8, 12, 16]])
+        for box in ([0, 8, 17, 16], [0, 8, 0, 9], [0, 0, 8, 8], [1.5, 8, 10, 16]):
+            reads['b']['recutBox'] = box
+            with self.assertRaisesRegex(ValueError, '重切'):
+                adjudication_queue(book, [20], 1, reads)
+        rows[1]['confirmedReading'] = True
+        reads['b']['recutBox'] = [1, 8, 12, 16]
+        with self.assertRaisesRegex(ValueError, '重切'):
+            adjudication_queue(book, [20], 1, reads)
+
+    def test_grouped_recut_needs_contiguous_rows_and_two_anchors(self):
+        rows = [frame(k, '挑四', '高') | dict(column=1, box=[0, y, 8, y+10])
+                for k, y in zip('abc', (0, 10, 20))]
+        book = {'pages': {'20': dict(regions=rows, imageSize=[16, 30])}}
+        reads = {k: dict(first='挑四', reading='挑四', blind='挑四', grade='中',
+                         reason='仰底', recutGroup='a', recutBox=[0, y, 8, z])
+                 for k, y, z in [('a', 0, 6), ('b', 6, 14), ('c', 14, 30)]}
+        queue = adjudication_queue(book, [20], 1, reads)
+        self.assertEqual(list(queue), list('abc'))
+        for change in [dict(recutBox=[0, 5, 8, 14]), dict(recutGroup='b'),
+                       dict(recutBox=[9, 6, 16, 14])]:
+            with self.assertRaisesRegex(ValueError, '重切'):
+                adjudication_queue(book, [20], 1, reads | {'b': reads['b'] | change})
+        with self.assertRaisesRegex(ValueError, '首尾'):
+            adjudication_queue(book, [20], 1, reads | {'a': reads['a'] | dict(recutBox=[0, 0, 8, 5])})
+        rows.insert(1, frame('gap', '四', '高') | dict(column=1, kind='正文'))
+        with self.assertRaisesRegex(ValueError, '跳字'):
+            adjudication_queue(book, [20], 1, reads)
+        rows.pop(1)
+        circle = dict(id='mark', kind='圈记', column=1, box=[4, 16, 7, 19], candidate='○', confidence='中')
+        rows.insert(1, circle)
+        corrected = reads | {'b': reads['b'] | dict(recutBox=[0, 9, 8, 14], precedingCircleBox=[4, 6, 7, 9])}
+        task = adjudication_queue(book, [20], 1, corrected)['mark']
+        review(book, {'mark': task}, {'mark': dict(seen=True, reading='○', grade='中', reason='两格之间右侧空心圈')})
+        self.assertEqual(circle['box'], [4, 6, 7, 9])
+        corrected['b']['precedingCircleBox'] = [4, 6, 7, 10]
+        with self.assertRaisesRegex(ValueError, '圈记'):
+            adjudication_queue(book, [20], 1, corrected)
+        rows.pop(1)
+        rows[1]['column'] = 2
+        with self.assertRaisesRegex(ValueError, '重切'):
+            adjudication_queue(book, [20], 1, reads)
+        rows[1]['column'] = 1
+        rows[0]['reviewed'] = True
+        with self.assertRaisesRegex(ValueError, '重切'):
+            adjudication_queue(book, [20], 1, reads)
+
+    def test_skipped_draft_restores_both_versions_without_importing_readings(self):
+        rows = [frame('a', '挑四'), frame('b', '挑六') | {'previousV35': '挑五'}]
+        book = {'sha256': 'same', 'pages': {'20': {'regions': rows}}}
+        draft = {'sha256': 'same', 'pages': {'20': {'regions': [frame('a', '挑七'), frame('b', '挑五')]}}}
+        map_skipped_draft(book, draft, 36)
+        self.assertEqual([r['candidate'] for r in rows], ['挑四', '挑六'])
+        self.assertEqual([r['previousV36'] for r in rows], ['挑七', '挑五'])
+        self.assertEqual([r['previousV35'] for r in rows], ['挑四', '挑五'])
+        draft['pages']['20']['regions'].reverse()
+        with self.assertRaisesRegex(ValueError, '框不一致'):
+            map_skipped_draft(book, draft, 36)
+
     def test_publish_rejects_missing_ruling_and_changed_lock_before_writing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -23,7 +310,10 @@ class BookReviewTests(unittest.TestCase):
             row = frame('p020-1', '散挑四', '高') | {'box':[0, 0, 16, 16]}
             book = {'pages': {'20': {'regions':[row], 'imageSize':[16,16]}}}
             baseline.write_text(json.dumps(book))
-            Image.new('RGB', (16,16), 'white').save(root/'p020.jpg')
+            glyph = Image.new('RGB', (16,16), 'white')
+            glyph.paste('black', (2, 2, 5, 14))
+            glyph.paste('black', (5, 10, 14, 14))
+            glyph.save(root/'p020.jpg')
             readings, decisions = root/'reads.json', root/'decisions.json'
             data = json.dumps({'p020-1':dict(first='散挑六', reading='散挑六', blind='散挑六',
                                              reason='六脚', grade='中')})
@@ -43,11 +333,52 @@ class BookReviewTests(unittest.TestCase):
                 self.assertFalse((root/'run'/'reviewed.json').exists())
                 readings.write_text(data)
                 decisions.write_text(json.dumps({'p020-1':dict(seen=True, reading='散挑六', grade='中',
-                                                                reason='托内点横分脚，不见四框')}))
+                                                                reason='托内点横分脚，不见四框', alternatives=['散挑四'])}))
                 main()
-            new = json.loads(target.read_bytes())['pages']['20']['regions'][0]
+            published = json.loads(target.read_bytes())['pages']['20']
+            self.assertTrue(published['reviewed'])
+            new = published['regions'][0]
             self.assertEqual((new['previousV35'], new['candidate']), ('散挑四', '散挑六'))
+            self.assertEqual(new['alternatives'], ['散挑四'])
+            self.assertIn('confidenceScore', new)
+            self.assertTrue((root/'run'/'scores.tsv').is_file())
             self.assertEqual(json.loads(baseline.read_bytes()), book)
+
+    def test_publish_scores_only_targets_with_reviewed_pages_as_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            book = {'pages': {}}
+            for n in (19, 20, 21):
+                row = frame(f'p{n:03}-1', '散挑四') | dict(box=[0, 0, 16, 16], basis='艹下四')
+                book['pages'][str(n)] = dict(regions=[row], imageSize=[16,16], reviewed=n != 21)
+            other = frame('p020-2', '散挑五') | dict(box=[0,0,16,16], basis='艹下五')
+            book['pages']['20']['regions'].append(other)
+            (root/'sqmp-v57.json').write_text(json.dumps(book))
+            (root/'reads.json').write_text(json.dumps({'p020-1':dict(
+                first='散挑四', reading='散挑四', blind='散挑四', reason='托四', grade='中')}))
+            (root/'decisions.json').write_text(json.dumps({'p020-1':dict(
+                reading='散挑四', reason='双竖下四外有仰底', grade='中', seen=True)}))
+            glyph = Image.new('RGB', (16,16), 'white')
+            glyph.paste('black', (2, 2, 5, 14))
+            glyph.paste('black', (5, 10, 14, 14))
+            glyph.save(root/'p020.jpg')
+            cmd = ['book_review.py', str(root/'sqmp-v57.json'), str(root/'run'), '--pages', '20',
+                   '--frames', 'p020-1', '--root', tmp, '--readings', str(root/'reads.json')]
+            with patch.object(sys, 'argv', cmd):
+                main()
+            target = root/'sqmp-v58.json'
+            with patch.object(sys, 'argv', cmd + ['--publish', '--decisions', str(root/'decisions.json')]):
+                with self.assertRaises(FileNotFoundError):
+                    main()
+                self.assertFalse(target.exists())
+                glyph.save(root/'p019.jpg')
+                main()
+            pages = json.loads(target.read_bytes())['pages']
+            self.assertIn('p019-1', (root/'run'/'scores.tsv').read_text(encoding='utf8'))
+            self.assertIn('confidenceScore', pages['20']['regions'][0])
+            self.assertEqual(pages['20']['regions'][1], other)
+            for n in ('19', '21'):
+                self.assertEqual(pages[n], book['pages'][n])
 
     def test_overruling_agreement_requires_a_different_frame(self):
         book = {'pages': {'20': {'regions': [frame('a','大七勾五'), frame('b','散挑四','高')]}}}
@@ -125,7 +456,7 @@ class BookReviewTests(unittest.TestCase):
         book = {'pages': {'20': {'regions': rows + [frame('p020-10','吟') | {'kind':'小字'}]},
                           '25': {'regions': [frame('p025-15','吟') | {'kind':'小字'}]}}}
         hints = hints_for(book, [20])
-        self.assertEqual(hints['frames'], {'p020-1': ['今吟']})
+        self.assertEqual(hints['frames'], {'p020-1': ['今吟'], 'p020-10': ['今吟']})
         self.assertEqual(hints['rules']['今吟']['examples'], ['p025-15'])
         self.assertEqual(hints_for(book, [20,25])['rules']['今吟']['examples'], [])
 
@@ -138,7 +469,7 @@ class BookReviewTests(unittest.TestCase):
         self.queue = queue_for(self.book, [20], 42)
         self.decisions = {
             'p020-1': dict(seen=True, reading='大九历六', grade='中', reason='左大与右九分列，厂口不闭', head='分列',
-                           li='p010-1', bo='p010-2'),
+                           li='p010-1', bo='p010-2', aboveNine='无'),
             'p020-2': dict(seen=True, reading='至一', grade='中', reason='两弦之间单横',
                            context=['p020-1', 'p020-3']),
             'p020-3': dict(seen=True, reading='草锁七', grade='低', reason='两支未清'),
@@ -156,6 +487,19 @@ class BookReviewTests(unittest.TestCase):
         del self.decisions['p020-3']
         with self.assertRaisesRegex(ValueError, '缺审'):
             review(self.book, self.queue, self.decisions)
+
+    def test_eight_above_nine_requires_independent_strokes(self):
+        rows = [frame(str(i), t, '高') for i, t in enumerate(
+            ('大九挑七', '中八九挑七', '大七八挑七'))]
+        book = {'pages': {'120': {'regions': rows}}}
+        q = queue_for(book, [120], 42)
+        self.assertEqual([k for k,v in q.items() if '九上' in v['checks']], ['0', '1'])
+        d = dict(seen=True, reading='大九挑七', grade='中', reason='大与九分列', head='分列')
+        for extra in ({}, {'aboveNine':'两斜'}, {'aboveNine':'未辨'},
+                      {'aboveNine':'无', 'reading':'大八九挑七'}):
+            with self.assertRaisesRegex(ValueError, '九上'):
+                review(book, {'0':q['0']}, {'0':d | extra})
+        review(book, {'0':q['0']}, {'0':d | dict(reading='大八九挑七', aboveNine='两斜')})
 
     def test_jiu_requires_head_evidence_even_when_both_readers_agree(self):
         rows = [frame(str(i), t, '高') for i, t in enumerate(
@@ -202,6 +546,37 @@ class BookReviewTests(unittest.TestCase):
         decisions['p020-4'].update(reading='中十绰打一', reason='卓省形在丁头上，非女寸')
         review(self.book, task, decisions)
 
+    def test_ji_li_requires_distinguishing_stacked_hook_and_following_strings(self):
+        rows = [frame(str(i), text, '高') for i, text in enumerate(
+            ('名十勾三历五', '四', '三', '勾二擘七', '急历七', '名十勾三', '历五'))]
+        queue = queue_for({'pages': {'128': {'regions': rows}}}, [128], 42)
+        self.assertEqual([k for k,v in queue.items() if '急历' in v['checks']], ['0','3','4'])
+
+    def test_count_hui_strokes_separately_from_outer_hook(self):
+        rows = [frame(str(i), t, '高') for i, t in enumerate(
+            ('名十三勾剔一', '名十二注勾三', '名十三勾剔三', '名十二对起'))]
+        book = {'pages': {'132': {'regions': rows}}}
+        queue = queue_for(book, [132], 42)
+        self.assertEqual([k for k,v in queue.items() if '十二十三' in v['checks']], ['0','1','2'])
+        d = dict(seen=True, reading='名十二勾剔一', grade='中', hook='非单拨', reason='日上另有外钩')
+        with self.assertRaisesRegex(ValueError, '十二十三'):
+            review(book, {'0': queue['0']}, {'0': d | {'contrast':'2'}})
+        d['reason'] = '十下二横，日上外勹顶横另计'
+        with self.assertRaisesRegex(ValueError, '十二十三'):
+            review(book, {'0': queue['0']}, {'0': d})
+        review(book, {'0': queue['0']}, {'0': d | {'contrast':'2'}})
+
+    def test_dense_hui_needs_contrast_even_when_chuo_was_missed(self):
+        rows = [frame(str(i), t, '高') for i, t in enumerate(
+            ('名十三挑四', '中十二上勾四', '食十三上打一', '名十二绰挑四', '名十三对起'))]
+        book = {'pages': {'128': {'regions': rows}}}
+        queue = queue_for(book, [128], 42)
+        self.assertEqual([k for k,v in queue.items() if '密横绰' in v['checks']], ['0','1','2'])
+        d = dict(seen=True, reading='名十二绰挑四', grade='中', reason='居中短竖右横为卓头')
+        with self.assertRaisesRegex(ValueError, '密横绰'):
+            review(book, {'0': queue['0']}, {'0': d})
+        review(book, {'0': queue['0']}, {'0': d | {'contrast':'3'}})
+
     def test_short_chuo_position_does_not_flag_normal_tenth_hui(self):
         rows = [frame(str(i), text, '高') for i, text in enumerate(
             ('食十上勾三', '大九上勾五', '大七卜历七', '食十十勾四', '名十勾二', '名十一打四', '食十绰勾三'))]
@@ -222,6 +597,12 @@ class BookReviewTests(unittest.TestCase):
         self.assertEqual([k for k, v in queue.items() if '六七与七八' in v['checks']], ['0', '1'])
         self.assertEqual([k for k, v in queue.items() if '托与七' in v['checks']], ['2', '3'])
         self.assertEqual([k for k, v in queue.items() if '徽下' in v['checks']], ['7', '8'])
+
+    def test_cuo_branch_missing_action_requires_review(self):
+        rows = [frame(str(i), text, '高') for i, text in enumerate(
+            ('撮名六散三', '撮名七散勾五', '撮名十三擘六散勾二', '撮名十挑七散勾五', '撮散挑四名十勾二'))]
+        queue = queue_for({'pages': {'104': {'regions': rows}}}, [104], 42)
+        self.assertEqual([k for k, v in queue.items() if '撮支漏动作' in v['checks']], ['0', '1'])
 
     def test_lift_check_distinguishes_separate_dui_and_qiaqi(self):
         rows = [frame(str(i), text, '高') for i, text in enumerate(

@@ -5,6 +5,7 @@ const rank = {'低': 0, '中': 1, '高': 2};
 const edits = {};
 let page, rows, selected, zoom = 1;
 let writable = true;
+const retiredEdits = [];
 function legacyReading(frame, text) {
   if (frame.kind === '小字' && frame.continuous) return text.replaceAll('·','');
   return frame.kind === '谱字' && frame.continuous
@@ -20,7 +21,13 @@ try {
   }
   const saved = JSON.parse(raw);
   const legacy = !saved ? JSON.parse(localStorage.getItem(`guqin.book/1:${book.sha256}`)) : null;
-  for (const {regions} of Object.values(book.pages)) {
+  for (const {regions, retiredFrames = {}} of Object.values(book.pages)) {
+    for (const [id, entry] of Object.entries(retiredFrames)) {
+      const text = saved?.[id] ?? legacy?.[id]?.reading;
+      if (typeof text === 'string' && text !== entry.original.candidate) {
+        retiredEdits.push(entry.mergedInto ? `${id} 已并入 ${entry.mergedInto}` : `${id} 为空框`);
+      }
+    }
     for (const r of regions) {
       const text = saved?.[r.id] ?? legacy?.[r.id]?.reading;
       const reading = current === null && typeof text === 'string' ? legacyReading(r,text) : text;
@@ -32,36 +39,49 @@ try {
   $('save').textContent = `无法读取进度，请导出保存：${e.message}`;
 }
 
+function hasPreviousReading(r) {
+  return r.previous && (!r.formatOnly || legacyReading(r, r.previous) !== r.candidate);
+}
+
 function matchesFilter(r) {
   const field = $('filter').value;
-  if (field === 'previous') return r.added || (r.previous && !r.formatOnly);
-  return (!$('only').checked || r.confidence === '低') && (!field || r[field]?.length);
+  const grade = $('only').value;
+  if (grade && (grade === '中' ? r.confidence === '高' : r.confidence !== grade)) return false;
+  if (field === 'previous') return r.added || hasPreviousReading(r);
+  return !field || r[field]?.length;
 }
 
 function reveal(r) {
   if (matchesFilter(r)) return;
-  if (r.confidence !== '低') $('only').checked = false;
+  $('only').value = '';
   if (!matchesFilter(r)) $('filter').value = '';
 }
 
 function visibleRows() {
   const result = rows.filter(matchesFilter);
-  if ($('order').value === 'confidence') result.sort((a,b) => rank[a.confidence] - rank[b.confidence]);
+  if ($('order').value === 'confidence') result.sort((a,b) =>
+    rank[a.confidence] - rank[b.confidence] ||
+    (a.confidenceScore ?? (rank[a.confidence] + .5) / 3) - (b.confidenceScore ?? (rank[b.confidence] + .5) / 3));
   return result;
 }
 
 function summary() {
   const changed = rows.filter(r => Object.hasOwn(edits,r.id)).length;
   const low = rows.filter(r => r.confidence === '低').length;
+  const high = rows.filter(r => r.confidence === '高').length;
   $('summary').textContent = rows.length
-    ? `本页 ${rows.length} 框 · 低置信 ${low} · 已修改 ${changed}`
+    ? `本页 ${rows.length} 框 · 低 ${low} / 中 ${rows.length-low-high} / 高 ${high} · 已修改 ${changed}`
     : `第 ${page} 页 · ${book.pages[page]?.note ?? '待识别'}`;
   $('export').textContent = `导出差异 JSON（${Object.keys(edits).length}）`;
 }
 
+function confidence(r) {
+  return r.confidence + (Number.isFinite(r.confidenceScore) ? ` ${r.confidenceScore.toFixed(3)}` : '');
+}
+
 function label(button, r) {
   button.querySelector('span').textContent = edits[r.id] ?? r.candidate;
-  button.querySelector('b').textContent = `${Object.hasOwn(edits,r.id) ? '已改 · ' : ''}${r.alternatives?.length ? '备 · ' : ''}${r.confidence}`;
+  button.querySelector('b').textContent = `${Object.hasOwn(edits,r.id) ? '已改 · ' : ''}${r.alternatives?.length ? '备 · ' : ''}${confidence(r)}`;
 }
 
 function renderList() {
@@ -108,7 +128,7 @@ function choose(r, locate = false) {
   }
   if (!r) return;
   $('related').hidden = !notesByFrame.has(r.id);
-  $('meta').textContent = `第 ${r.column} 栏 · ${r.kind} · ${r.confidence}置信`;
+  $('meta').textContent = `第 ${r.column} 栏 · ${r.kind} · 基线置信度 ${confidence(r)}`;
   $('reset').disabled = !Object.hasOwn(edits,r.id);
   const reading = edits[r.id] ?? r.candidate;
   if ($('reading').value !== reading) $('reading').value = reading;
@@ -131,7 +151,7 @@ function choose(r, locate = false) {
   $('comparison').textContent = [
     r.added && '新增框',
     r.confirmedReading && '沿用手校',
-    r.previous && !r.formatOnly && `初稿：${legacyReading(r,r.previous)}`,
+    hasPreviousReading(r) && `初稿：${legacyReading(r,r.previous)}`,
     r.reference && `琴衡：${r.reference}`
   ].filter(Boolean).join('　');
   $('basis').textContent = `原读：${r.candidate}　${r.basis}`;
@@ -152,7 +172,7 @@ function show(n) {
   $('prev').disabled = n === 1;
   $('next').disabled = n === book.pageCount;
   $('viewport').scrollTo(0,0);
-  $('error').textContent = '';
+  $('error').textContent = retiredEdits.length ? `旧校订仍在旧版，需人工核对：${retiredEdits.join('、')}` : '';
   $('scan').alt = `神奇秘谱 · PDF 第 ${n} 页`;
   const name = `p${String(n).padStart(3,'0')}`;
   $('scan').src = location.protocol === 'file:' ? `./output/sqmp/${name}.jpg` : `./web/sqmp/${name}.webp`;
@@ -285,6 +305,11 @@ $('backup').onchange = async () => {
     const seen = new Set();
     let count = 0;
     for (const {page: n, id, original, reading: text} of data.changes) {
+      const retired = book.pages[n]?.retiredFrames?.[id];
+      if (retired) {
+        const detail = retired.mergedInto ? `已并入 ${retired.mergedInto}` : '为空框，已停用';
+        throw new Error(`${id} ${detail}，请先核对旧校订，未导入任何改动`);
+      }
       const frame = Number.isInteger(n) && book.pages[n]?.regions.find(r => r.id === id);
       const version = Number(data.baseline.slice(6));
       let prior = frame?.candidate;

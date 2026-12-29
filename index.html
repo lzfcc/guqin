@@ -91,7 +91,7 @@ b{font-size:13px;color:#406956}
     <div class="row" id="tools">
       <select id="order" aria-label="排序"><option value="confidence">低置信优先</option><option value="page">原谱顺序</option></select>
       <select id="filter" aria-label="筛选本页"><option value="">全部框</option><option value="alternatives">有备读</option><option value="previous">二读改判</option><option value="reference">校本分歧</option></select>
-      <label><input id="only" type="checkbox">只看低置信</label>
+      <select id="only" aria-label="置信度"><option value="">全部置信度</option><option value="低">只看低置信</option><option value="中">低＋中置信</option><option value="高">只看高置信</option></select>
     </div>
     <div id="list"></div>
     <small id="hint">点备读即采用并自动保存，可恢复原读。橙框为低置信，绿框为已修改。导出只包含你的改动。</small>
@@ -227,7 +227,7 @@ b{font-size:13px;color:#406956}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v35">
+<script data-baseline="sqmp-v64">
 const baseline = document.currentScript.dataset.baseline;
 function startReview() {
   const script = document.createElement('script');
