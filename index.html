@@ -56,11 +56,26 @@ b{font-size:13px;color:#406956}
 #notes a{color:#206759;text-underline-offset:3px}
 #notes [data-frames] button{padding:3px 9px}
 #related{color:#895018;background:#fff3db;border-color:#dec599}
+#lookup{width:min(900px,95vw);max-height:88dvh;padding:0 18px 18px;border:0;border-radius:12px;background:#fffefa;color:inherit}
+#lookup::backdrop{background:#102d2a80}
+#lookup form{position:sticky;top:0;background:#fffefa;padding:12px 0;border-bottom:1px solid #d4d8cc;z-index:1}
+#lookup h2{font:600 20px serif;margin:0 auto 0 0}
+#query{font:inherit;padding:6px;width:min(100%,260px)}
+#catalog{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#catalog select{max-width:100%}
+#results h3{grid-column:1/-1;margin:8px 0 2px;padding:5px 10px;background:#e9efe8;color:#17453f;border-left:3px solid #21695b;font-size:16px}
+#results h3 small{display:inline;margin-left:10px;font-weight:400}
+#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px;margin:12px 0}
+#results a,#results button{color:#17453f;text-align:center;overflow-wrap:anywhere;padding:6px;border:1px solid #ccd8ce;border-radius:6px;background:white}
+#results a:hover,#results button:hover,#results .origin{background:#deeee6;border-color:#21695b}
+#results canvas{display:block;margin:auto;max-width:100%;height:104px;object-fit:contain}
+#results small{display:block;color:#596964}
 @media(max-width:800px){body{height:auto}main{display:block}article{height:50dvh;position:sticky;top:0;z-index:2}nav,header{padding:6px;gap:4px}nav button,nav select{padding:4px}#viewport{padding:4px}#crop{max-height:80px}#list{flex:none;max-height:50dvh}header small{display:none}}
 </style>
 <header>
   <h1>神奇秘谱 · 识别校对</h1><small>明洪煕元年 · 内閣文庫藏 · 分批二读</small>
   <button id="openNotes" aria-haspopup="dialog">识谱注解</button>
+  <button id="openIndex" aria-haspopup="dialog">全书索引</button>
   <span id="save" role="status"></span>
   <input id="backup" type="file" accept=".json,application/json" hidden>
   <button id="restore">恢复差异 JSON</button><button id="export" class="primary">导出差异 JSON</button>
@@ -85,6 +100,8 @@ b{font-size:13px;color:#406956}
       <div id="basis"></div>
       <div class="row">
         <button id="reset">恢复原读</button>
+        <button id="similar" aria-haspopup="dialog">形近字</button>
+        <button id="same" aria-haspopup="dialog">同读字</button>
         <button id="related" aria-haspopup="dialog" hidden>查看相关注解</button>
       </div>
     </section>
@@ -97,8 +114,48 @@ b{font-size:13px;color:#406956}
     <small id="hint">点备读即采用并自动保存，可恢复原读。橙框为低置信，绿框为已修改。导出只包含你的改动。</small>
   </aside>
 </main>
+<dialog id="lookup" aria-labelledby="lookupTitle">
+  <form method="dialog" class="row"><h2 id="lookupTitle"></h2><button autofocus>关闭</button></form>
+  <p id="counts" role="status"></p>
+  <div class="row">
+    <div id="catalog">
+      <select id="groupBy" aria-label="目录分组">
+        <option value="method">按弹法</option><option value="left">按左手指位</option>
+        <option value="right">按右手用指</option><option value="all">不分组</option>
+      </select>
+      <select id="category" aria-label="选择目录"></select>
+      <select id="sortIndex" aria-label="组内排序">
+        <option value="frequency">高频在前</option><option value="book">首次出现顺序</option>
+      </select>
+      <input id="query" type="search" placeholder="搜读法或片段，如 拂、名十二" aria-label="搜索全书读法">
+    </div>
+    <button id="backIndex">返回全书索引</button>
+    <button id="more">显示全部</button>
+  </div>
+  <div id="results"></div>
+</dialog>
 <dialog id="notes" aria-labelledby="notesTitle">
   <form method="dialog" class="row"><h2 id="notesTitle">识谱注解</h2><button autofocus>关闭</button></form>
+  <details>
+    <summary>蠲与齐撮 · 兴形、木形和日取</summary>
+    <p>蠲的两斜下有腰横，撇捺向两侧分开。第 45 页第 29 框底部栏线不是第三横；第 46 页第 78 框左脚连着第一横。第 108 框另有贯心竖，暂读散抹四。齐撮的日、取结构不同。</p>
+    <div class="row" data-frames="p010-16 p038-161 p044-74 p045-29 p046-78 p046-108 p046-144 p012-130"></div>
+  </details>
+  <details>
+    <summary>拂至与散拂至 · 看顶横右端</summary>
+    <p>弗本有两竖。第 154 页第 104 框，顶横右端直接下折；第 117 框，折笔上另有一横贯两竖，是散记。底部横厶均为至。</p>
+    <div class="row" data-frames="p154-104 p154-117 p062-267 p083-41 p083-249 p105-175"></div>
+  </details>
+  <details>
+    <summary>散历四与绰历四 · 竖脚不重复算</summary>
+    <p>第 153 页四例，散记两竖落在厂顶横上，左下长撇包四，没有独立的绰。对照第 93 页第 90 框，大七下、厂横上另有一短竖向右出横，才是绰。</p>
+    <div class="row" data-frames="p153-80 p153-90 p153-219 p153-228 p151-20 p093-90"></div>
+  </details>
+  <details>
+    <summary>弗与車 · 散拂至、掐拂历和连涓</summary>
+    <p>弗的两竖穿过错开的折笔，右下另出钩。上有散横，下有横厶，是散拂至；上为爫头，下接厂，查掐拂历。对照第 16、50 页的車，只有一根中竖贯田，厶在下或右。</p>
+    <div class="row" data-frames="p153-152 p120-183 p153-155 p153-246 p143-16 p016-60 p050-153"></div>
+  </details>
   <details>
     <summary>《小胡笳》· 七八、六七与八下</summary>
     <p>看右列：#126 先七后八，#137 先六后七。两字木下另有弦七。#127、#130 的八下另见横、垂竖和右点，读名八下；对照第 60 页 #230 只有八。</p>
@@ -227,7 +284,7 @@ b{font-size:13px;color:#406956}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v64">
+<script data-baseline="sqmp-v68">
 const baseline = document.currentScript.dataset.baseline;
 function startReview() {
   const script = document.createElement('script');

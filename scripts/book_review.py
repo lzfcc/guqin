@@ -476,6 +476,16 @@ def review(book, queue, decisions):
         if protected and (text != row['candidate'] or grade != row['confidence']):
             raise ValueError(f'{key} 不得覆盖已确认校文')
         flags = set(task['checks']) | (set(risks(text)) if notation else set())
+        if notation and not protected and any(PATTERNS['齐蠲'].search(t) for t in [text, *alternatives]):
+            ref = frames.get(d.get('contrast'))
+            if (not ref or ref is row or ref['kind'] != '谱字' or '蠲' not in why
+                    or not d.get('source', '').strip()):
+                raise ValueError(f'{key} 齐后直接接弦号须说明与蠲的区别，提供对照 contrast 和出处 source')
+        if notation and not protected and any(PATTERNS['散绰复核'].search(t) for t in [text, *alternatives]):
+            ref = frames.get(d.get('contrast'))
+            if (not ref or ref is row or ref['kind'] != '谱字' or not d.get('source', '').strip()
+                    or '竖' not in why or '横' not in why):
+                raise ValueError(f'{key} 散绰须另证独立竖横、同版对照 contrast 和奏法出处 source')
         if '十二十三' in flags:
             ref = frames.get(d.get('contrast'))
             if (not ref or ref is row or ref['kind'] != '谱字'
@@ -513,6 +523,14 @@ def review(book, queue, decisions):
             raise ValueError(f'{key} 需说明中间附笔与绰的区别，参59-49、59-69、35-125与35-15')
         if notation and not protected and any('爪' in t for t in [text, *alternatives]):
             raise ValueError(f'{key} 爪形只记在依据，核对掐拂历、掐撮或掐起，未定留待辨')
+        if notation and not protected and PATTERNS['拂顶散记'].search(text):
+            ref = frames.get(d.get('contrast'))
+            if (not ref or ref is row or ref['kind'] != '谱字'
+                    or not all(c in why for c in '散横折')):
+                raise ValueError(f'{key} 拂顶散记须对照另一谱字，说明散横与弗首折的分界')
+        if '连涓' in flags and re.search('[连連][涓历歷]|拂[至历歷]', text + ' ' + row['candidate']):
+            if not re.search('双竖|两竖|单竖|一竖|中竖|贯竖不清', why) or not re.search('車|车|弗', why):
+                raise ValueError(f'{key} 须说明車与弗的贯竖数及折笔区别')
         if notation and re.search(r'[长長][滚滾]|散焦|合同', text):
             raise ValueError(f'{key} 请核对长锁（9-82、26-151）或轮与弦号（30-235）；未能确定请记待辨')
         if grade == '中' and ('待辨' in text or (

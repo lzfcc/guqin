@@ -16,6 +16,53 @@ def frame(key, text, grade='中'):
 
 
 class BookReviewTests(unittest.TestCase):
+    def test_qi_before_string_needs_juan_contrast_not_qicuo(self):
+        rows = [frame(str(i), t, '中') for i,t in enumerate(('散齐三', '齐撮', '齊齪', '蠲三'))]
+        book = {'pages': {'44': dict(regions=rows)}}
+        q = queue_for(book, [44], 42)
+        self.assertEqual([k for k,v in q.items() if '齐蠲' in v['checks']], ['0'])
+        d = dict(seen=True, reading='散齐三', grade='低', reason='交叉形下三横')
+        with self.assertRaisesRegex(ValueError, '蠲'):
+            review(book, {'0':q['0']}, {'0':d})
+        d.update(reading='散蠲三', reason='艹下兴形腰横分脚，下三横')
+        review(book, {'0':q['0']}, {'0':d})
+
+    def test_fu_range_checks_top_bar_with_and_without_san(self):
+        for text in ('散拂至', '拂至'):
+            with self.subTest(text=text):
+                rows = [frame('a', text, '中'), frame('b', '拂至', '中')]
+                book = {'pages': {'83': dict(regions=rows)}}
+                q = queue_for(book, [83], 42)
+                task = {'a': q['a']}
+                d = dict(seen=True, reading=text, grade='中', contrast='b', context=['b'], reason='弗双竖下横厶')
+                with self.assertRaisesRegex(ValueError, '拂顶散记'):
+                    review(book, task, {'a':d})
+                d['reason'] = '弗双竖首折上' + ('另有散横' if text.startswith('散') else '无散横')
+                review(book, task, {'a':d})
+
+    def test_open_string_cannot_borrow_strokes_for_chuo(self):
+        rows = [frame(str(i), t, '高') for i,t in enumerate(('散绰挑五', '散挑五', '大七绰历四'))]
+        book = {'pages': {'153': dict(regions=rows)}}
+        q = queue_for(book, [153], 42)
+        self.assertIn('散绰复核', q['0']['checks'])
+        self.assertNotIn('散绰复核', q.get('2', {}).get('checks', []))
+        d = dict(seen=True, reading='散绰挑五', grade='低', reason='散下疑卓头')
+        with self.assertRaisesRegex(ValueError, '散绰'):
+            review(book, {'0':q['0']}, {'0':d})
+        d.update(reading='散挑五', reason='双竖下是五首横，底托另起')
+        with self.assertRaisesRegex(ValueError, '散绰'):
+            review(book, {'0':q['0']}, {'0':d | {'alternatives':['散綽挑五']}})
+        review(book, {'0':q['0']}, {'0':d})
+
+    def test_fu_and_lian_require_stroke_evidence(self):
+        row = frame('a', '急连历六', '高')
+        book = {'pages': {'153': dict(regions=[row])}}
+        votes = {'a': dict(first='急连历六', reading='急连历六', blind='急连历六', grade='中', reason='初读')}
+        queue = adjudication_queue(book, [153], 1, votes)
+        self.assertIn('连涓', queue['a']['checks'])
+        with self.assertRaisesRegex(ValueError, '贯竖'):
+            review(book, queue, {'a': dict(seen=True, reading='急连历六', grade='低', reason='顶斜分疑急，車下厂六')})
+
     def test_gun_and_juan_order_checked_before_range(self):
         rows = [frame(str(i), t, '高') for i,t in enumerate(('涓六七','至一','涓六七','勾六'))]
         votes = {r['id']:dict(first=r['candidate'], reading=r['candidate'], blind=r['candidate'],

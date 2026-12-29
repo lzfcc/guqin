@@ -57,7 +57,7 @@
       "打": {"signs": ["丁"], "meaning": "名指入"},
       "摘": {"files": ["Geog-qin-0050.svg"], "meaning": "名指出"},
       "历": {"signs": ["厂"], "meaning": "食指跨弦连挑"},
-      "蠲": {"files": ["Geog-qin-0160.svg"], "meaning": "同弦抹、勾"},
+      "蠲": {"files": ["Geog-qin-0160.svg"], "meaning": "同弦抹、勾", "note": "本谱兴省形见10-16、38-161：上两斜、腰横、下分脚，勿依交叉轮廓写齐。点横下另有日取的齐撮（12-130）不属此形。"},
       "轮": {"files": ["Geog-qin-0320.svg"], "meaning": "同弦摘、剔、挑"},
       "半轮": {"files": ["Geog-qin-0340.svg"], "meaning": "摘剔或剔挑"},
       "锁": {"signs": ["巛"], "aliases": ["鎖", "瑣"], "meaning": "同弦剔、抹、挑"},
@@ -75,7 +75,7 @@
       "齐撮": {"files": ["Kamiyo_qin-u2ff1-u4ea0-u8db3.svg", "Kamiyo_qin-u2ff1-u4ea0-u6700.svg"], "meaning": "撮的古写"},
       "打圆": {"files": ["Geog-qin-2039.svg"], "meaning": "前两音先急后缓，共六声"},
       "滚": {"files": ["Geog-qin-0560.svg"], "aliases": ["滾"], "meaning": "名指向外跨弦连摘"},
-      "拂": {"signs": ["弗"], "meaning": "食指向内跨弦连抹"},
+      "拂": {"signs": ["弗"], "meaning": "食指向内跨弦连抹", "note": "弗双竖贯折、右下出钩，别于車单竖贯田（16-60）。弗首横右端折回（62-267），若其上另有贯双竖的独立横查散拂（83-41、153-152）。"},
       "滚拂": {"files": ["Geog-qin-0580.svg"], "meaning": "滚后接拂"},
       "全扶": {"files": ["Geog-qin-0390.svg"], "meaning": "两弦连抹连勾，名指止前弦余音"}
     },
@@ -107,7 +107,7 @@
       "推出": {"signs": ["𢩳拙"], "meaning": "中指外推取散音"},
       "不动": {"files": ["Kamiyo_qin-u2ff0-u2ff1-u4e00-u4ebb-u529b.svg"], "meaning": "保持按位"},
       "就": {"signs": ["尤"], "meaning": "原位再拨"},
-      "绰": {"signs": ["卜"], "meaning": "右移上滑"},
+      "绰": {"signs": ["卜"], "meaning": "右移上滑", "note": "左手按弦滑入。散记两竖落在厂顶横上不作绰（153-80、90）；对照93-90，指徽下另有短竖右横，厂顶横独立。"},
       "注": {"signs": ["氵", "主"], "meaning": "左移下滑"},
       "吟": {"signs": ["今"], "files": ["Geog-qin-2110.svg"], "meaning": "按位两侧小幅往复"},
       "猱": {"signs": ["犭"], "meaning": "摆幅大于吟"}

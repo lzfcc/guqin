@@ -101,10 +101,9 @@ function renderList() {
   if (rows.length && !$('list').childElementCount) $('list').textContent = '本页没有符合筛选条件的框';
 }
 
-function crop(r) {
-  const [w,h] = book.pages[page].imageSize;
+function crop(r, image = $('scan'), canvas = $('crop')) {
+  const [w,h] = book.pages[Number(r.id.slice(1,4))].imageSize;
   const [x,y,x2,y2] = r.box;
-  const image = $('scan'), canvas = $('crop');
   canvas.width = x2-x;
   canvas.height = y2-y;
   if (!image.complete || !image.naturalWidth) return;
@@ -115,6 +114,8 @@ function crop(r) {
 
 function choose(r, locate = false) {
   selected = r;
+  const hash = r ? `#${r.id}` : `#page-${page}`;
+  if (!navigating && location.hash !== hash) history.replaceState(null, '', hash);
   $('detail').hidden = !r;
   for (const button of document.querySelectorAll('[data-id]')) {
     const active = button.dataset.id === r?.id;
@@ -128,7 +129,8 @@ function choose(r, locate = false) {
   }
   if (!r) return;
   $('related').hidden = !notesByFrame.has(r.id);
-  $('meta').textContent = `第 ${r.column} 栏 · ${r.kind} · 基线置信度 ${confidence(r)}`;
+  $('similar').hidden = $('same').hidden = r.kind !== '谱字';
+  $('meta').textContent = `${page}-${r.id.split('-')[1]} · 第 ${r.column} 栏 · ${r.kind} · 基线置信度 ${confidence(r)}`;
   $('reset').disabled = !Object.hasOwn(edits,r.id);
   const reading = edits[r.id] ?? r.candidate;
   if ($('reading').value !== reading) $('reading').value = reading;
@@ -262,7 +264,12 @@ for (let n=1; n<=book.pageCount; n++) {
   const suffix = entry?.regions.length ? (entry.reviewed ? '已二读' : '初稿') : entry?.note;
   $('page').add(new Option(`第 ${n} / ${book.pageCount} 页${suffix ? ` · ${suffix}` : ''}`,n));
 }
-$('scan').onload = () => { if (selected) crop(selected); };
+$('scan').onload = () => {
+  if (!selected) return;
+  crop(selected);
+  const active = $('layer').querySelector('[aria-pressed=true]');
+  if (active) active.scrollIntoView({block:'nearest',inline:'nearest'});
+};
 $('scan').onerror = () => {
   if (location.protocol === 'file:' && $('scan').src.endsWith('.jpg')) {
     $('scan').src = `./web/sqmp/p${String(page).padStart(3,'0')}.webp`;
@@ -359,4 +366,260 @@ $('export').onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 };
-show(book.start);
+const glyphs = Object.values(book.pages).flatMap(p => p.regions.filter(r => r.kind === '谱字'));
+const byId = new Map(glyphs.map(r => [r.id,r]));
+const currentText = r => edits[r.id] ?? r.candidate;
+const unknown = text => !text.trim() || text.includes('待辨');
+const position = r => `${Number(r.id.slice(1,4))}-${r.id.split('-')[1]}`;
+let navigating = false;
+
+function navigate() {
+  const hash = location.hash.slice(1);
+  $('lookup').close();
+  if (!hash || hash === 'index') {
+    navigating = hash === 'index';
+    if (!page) show(book.start);
+    navigating = false;
+    if (hash === 'index') openIndex();
+    return;
+  }
+  const match = /^(?:page-(\d+)|p(\d{3})-\d+)$/.exec(hash);
+  const n = Number(match?.[1] ?? match?.[2]);
+  const entry = book.pages[n];
+  const retired = entry?.retiredFrames?.[hash];
+  const target = entry?.regions.find(r => r.id === (retired?.mergedInto ?? hash));
+  if (!entry || (!target && !match[1])) {
+    if (!page) show(book.start);
+    $('error').textContent = retired ? `${hash} 已停用（空框）` : `找不到位置：${hash}`;
+    return;
+  }
+  navigating = true;
+  if (target) reveal(target);
+  show(n);
+  navigating = false;
+  if (target) {
+    if ($('layer').classList.contains('off')) $('toggle').click();
+    choose(target, true);
+    $('list').querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest'});
+    if (retired) $('error').textContent += ` ${hash} 已并入 ${target.id}`;
+  }
+}
+
+let lookupRevision = 0;
+function lookup(title, message, index = false) {
+  lookupRevision++;
+  $('lookupTitle').textContent = title;
+  $('counts').textContent = message;
+  $('catalog').hidden = !index;
+  $('backIndex').hidden = index;
+  $('results').replaceChildren();
+  $('more').hidden = true;
+  if (!$('lookup').open) $('lookup').showModal();
+  $('lookup').scrollTop = 0;
+}
+
+function expansion(button, items, render, expanded = false) {
+  button.hidden = items.length <= 12;
+  function display() {
+    button.textContent = expanded ? '只看前 12 个' : `显示全部（${items.length}）`;
+    button.setAttribute('aria-expanded', String(expanded));
+    render(expanded ? items : items.slice(0,12), expanded);
+  }
+  button.onclick = () => {
+    expanded = !expanded;
+    display();
+  };
+  display();
+}
+
+function card(r) {
+  const link = document.createElement('a');
+  link.href = `#${r.id}`;
+  link.classList.toggle('origin', r === selected);
+  link.onclick = e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    $('lookup').close();
+    if (location.hash === link.hash) navigate();
+  };
+  const canvas = document.createElement('canvas');
+  const caption = document.createElement('small');
+  caption.textContent = `${position(r)} · ${Object.hasOwn(edits,r.id) ? '已改' : r.confidence}`;
+  link.append(canvas, currentText(r) || '未填', caption);
+  const image = new Image();
+  image.onload = () => crop(r, image, canvas);
+  image.onerror = () => canvas.replaceWith('谱图加载失败');
+  image.src = `./web/sqmp/${r.id.slice(0,4)}.webp`;
+  return link;
+}
+
+function occurrences(text, rows) {
+  lookup(text === null ? '待辨及未填' : `同读 · ${text}`,
+    `${rows.length} 处 · ${new Set(rows.map(r => r.id.slice(0,4))).size} 页 · 按原谱顺序，点击回到原框`);
+  expansion($('more'), rows, visible => {
+    $('results').replaceChildren(...visible.map(card));
+    $('lookup').scrollTop = 0;
+  });
+}
+
+const fingers = ['大指','食指','中指','名指'];
+const strokes = ['擘','托','抹','挑','勾','剔','打','摘'];
+const compounds = ['掐撮','撮','掐拂历','拂滚','拨剌','抹挑','勾剔','打摘','打圆','双弹',
+  '抹勾','抹历','抹剔','剔挑','连涓','涓','蠲','长锁','锁','轮','历','滚','拂','齐','全扶'];
+const leftMethods = ['掐起','对起','拶对','罨','掩','齪','按'];
+const pendingLabel = '待辨及未填';
+const categories = {
+  method: [...strokes,...compounds,...leftMethods,'独立弦号','至','其他',pendingLabel],
+  left: [...fingers,'跪','散音','就','撮类','未标明',pendingLabel],
+  right: ['大指 · 擘托','食指 · 抹挑历拂','中指 · 勾剔','名指 · 打摘滚','复合及其他','未标明',pendingLabel],
+  all: ['全部读法']
+};
+
+function indexCategory(text, mode) {
+  if (mode === 'all') return '全部读法';
+  if (text === null) return pendingLabel;
+  const t = text.replaceAll('歷','历').replaceAll('滾','滚').replaceAll('對','对').replaceAll('輪','轮')
+    .replaceAll('鎖','锁').replaceAll('長','长').replaceAll('連','连');
+  if (mode === 'left') {
+    if (t.includes('撮')) return '撮类';
+    if (t.startsWith('散')) return '散音';
+    if (/^[就跪]/.test(t)) return t[0];
+    return fingers.find(f => f[0] === t[0]) ?? '未标明';
+  }
+  // Match the whole action before looking for a single stroke inside it.
+  const compound = compounds.find(action => t.includes(action));
+  const singles = [...t].filter(c => strokes.includes(c));
+  if (mode === 'right') {
+    if (compound === '历' || compound === '拂') return categories.right[1];
+    if (compound === '滚') return categories.right[3];
+    if (compound && !['抹挑','勾剔','打摘'].includes(compound)) return '复合及其他';
+    if (!singles.length) return '未标明';
+    const hand = c => Math.floor(strokes.indexOf(c)/2);
+    const first = hand(singles[0]);
+    return singles.every(c => hand(c) === first) ? categories.right[first] : '复合及其他';
+  }
+  if (compound) return compound;
+  if (singles.length === 1) return singles[0];
+  if (/^[一二三四五六七]+$/.test(t)) return '独立弦号';
+  if (t.startsWith('至')) return '至';
+  return leftMethods.find(action => t.includes(action)) ?? '其他';
+}
+
+function openIndex({expanded = new Set(), offset = 0} = {}) {
+  const groups = new Map(), pending = [];
+  for (const r of glyphs) {
+    const text = currentText(r);
+    if (unknown(text)) pending.push(r);
+    else {
+      if (!groups.has(text)) groups.set(text, []);
+      groups.get(text).push(r);
+    }
+  }
+  const entries = [...groups];
+  if (pending.length) entries.push([null,pending]);
+  lookup('全书谱字索引', `谱字 ${glyphs.length} 框 · ${groups.size} 种当前读法 · 待辨及未填 ${pending.length} 框。含本机校订，不合并异写。`, true);
+  const category = $('category');
+  let sections;
+  function render() {
+    $('results').replaceChildren();
+    const query = $('query').value.trim();
+    for (const [name,items] of sections) {
+      if (category.value && name !== category.value) continue;
+      const matches = items.filter(([text]) => (text ?? pendingLabel).includes(query));
+      if (!matches.length) continue;
+      if ($('sortIndex').value === 'frequency') matches.sort((a,b) => b[1].length-a[1].length);
+      const total = matches.reduce((sum,[,rows]) => sum+rows.length,0);
+      const heading = document.createElement('h3');
+      const count = document.createElement('small');
+      count.textContent = `${total} 处`;
+      const toggle = document.createElement('button');
+      heading.append(name,count,' ',toggle);
+      const section = document.createElement('div');
+      section.style.display = 'contents';
+      $('results').append(heading,section);
+      expansion(toggle, matches, (visible, all) => {
+        if (all) expanded.add(name);
+        else expanded.delete(name);
+        section.replaceChildren(...visible.map(([text,rows]) => {
+          const button = document.createElement('button');
+          button.textContent = `${text ?? pendingLabel} · ${rows.length}`;
+          button.onclick = () => {
+            const offset = $('lookup').scrollTop;
+            occurrences(text, rows);
+            $('backIndex').onclick = () => openIndex({expanded,offset});
+          };
+          return button;
+        }));
+      }, expanded.has(name));
+    }
+    if (!$('results').childElementCount) $('results').textContent = '没有匹配的读法';
+    $('lookup').scrollTop = 0;
+  }
+  function regroup(selectedName) {
+    const mode = $('groupBy').value;
+    sections = new Map(categories[mode].map(name => [name,[]]));
+    for (const entry of entries) sections.get(indexCategory(entry[0],mode)).push(entry);
+    category.replaceChildren(new Option('全部分类',''));
+    for (const [name,items] of sections) {
+      if (items.length) category.add(new Option(`${name} · ${items.reduce((n,[,rs]) => n+rs.length,0)} 处`,name));
+    }
+    category.hidden = mode === 'all';
+    category.value = sections.get(selectedName)?.length ? selectedName : '';
+    render();
+  }
+  $('groupBy').onchange = () => regroup('');
+  category.onchange = $('sortIndex').onchange = $('query').oninput = render;
+  regroup(category.value);
+  $('lookup').scrollTop = offset;
+}
+$('openIndex').onclick = () => { location.hash = 'index'; };
+$('lookup').onclose = () => {
+  if (!$('lookup').open && location.hash === '#index') {
+    history.replaceState(null, '', selected ? `#${selected.id}` : `#page-${page}`);
+  }
+};
+$('same').onclick = () => {
+  $('backIndex').onclick = openIndex;
+  const text = currentText(selected);
+  occurrences(unknown(text) ? null : text, glyphs.filter(r =>
+    unknown(text) ? unknown(currentText(r)) : currentText(r) === text));
+};
+
+let neighbors;
+function loadNeighbors() {
+  return new Promise((resolve,reject) => {
+    const script = document.createElement('script');
+    script.src = './web/neighbors.js';
+    script.onerror = () => reject(new Error('形近索引加载失败，请检查网页资源'));
+    script.onload = () => {
+      const data = window.bookNeighbors;
+      const rows = data?.rows;
+      if (data?.sha256 !== book.sha256 || !Array.isArray(rows) || rows.length !== glyphs.length ||
+          new Set(rows.map(row => row[0])).size !== glyphs.length ||
+          rows.some(([id,box,indices],i) => byId.get(id)?.box.join() !== box.join() ||
+            indices.some(j => !rows[j] || j === i))) {
+        reject(new Error('形近索引与现有字框不符，请重新运行 book_neighbors.py'));
+        return;
+      }
+      resolve(new Map(rows.map(([id,,indices]) => [id,indices.map(i => byId.get(rows[i][0]))])));
+    };
+    document.body.append(script);
+  });
+}
+$('similar').onclick = async () => {
+  $('backIndex').onclick = openIndex;
+  const r = selected;
+  lookup(`形近 · ${position(r)}`, '正在加载字形索引…');
+  const revision = lookupRevision;
+  try {
+    neighbors ??= loadNeighbors();
+    const matches = (await neighbors).get(r.id);
+    if (!$('lookup').open || revision !== lookupRevision) return;
+    $('counts').textContent = `首格为原字，后 ${matches.length} 格按整字及上部图像相似度排序，不按读法筛选。`;
+    $('results').replaceChildren(...[r,...matches].map(card));
+  } catch (error) {
+    neighbors = undefined;
+    if (revision === lookupRevision) $('counts').textContent = error.message;
+  }
+};
+window.addEventListener('hashchange', navigate);
+navigate();
