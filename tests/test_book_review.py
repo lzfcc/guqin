@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
+from scripts.book_manual import apply_review
 from scripts.book_review import adjudication_queue, hints_for, insert_missing_frames, main, map_skipped_draft, prepare, queue_for, retire_frames, review, select
 
 
@@ -15,7 +16,60 @@ def frame(key, text, grade='中'):
     return dict(id=key, candidate=text, confidence=grade, kind='谱字')
 
 
+class ManualReviewTests(unittest.TestCase):
+    def setUp(self):
+        self.row = frame('p016-1', '涓三', '低') | dict(box=[1, 2, 3, 4], alternatives=['涓二'])
+        self.other = frame('p016-2', '勾四', '中') | dict(box=[1, 5, 3, 8])
+        self.book = dict(sha256='book', pages={'16':dict(regions=[self.row,self.other])})
+        self.source = copy.deepcopy(self.book)
+        self.change = dict(id='p016-1', page=16, original='涓三', reading='「涓三·勾四')
+        self.diff = dict(version='guqin.book.diff/1', baseline='sqmp-v68', sha256='book', changes=[self.change])
+
+    def test_only_explicit_edits_are_confirmed_verbatim(self):
+        apply_review(self.book, self.source, self.diff, 69, range(9,31))
+        self.assertEqual(self.row['candidate'], '「涓三·勾四')
+        self.assertEqual(self.row['previousV69'], '涓三')
+        self.assertEqual(self.row['confidenceScore'], 1.0)
+        self.assertTrue(self.row['confirmedReading'])
+        self.assertNotIn('alternatives', self.row)
+        self.assertEqual(self.other, self.source['pages']['16']['regions'][1])
+        task = dict(original=self.row['candidate'], checks=[], adjacent=['p016-2'])
+        decision = dict(seen=True, grade='高', reading=self.row['candidate'], reason='琴人校订含复奏记',
+                        hook='勹', context=['p016-2'])
+        review(self.book, {'p016-1':task}, {'p016-1':decision})
+        self.assertEqual(self.row['confidenceScore'], 1.0)
+
+    def test_conflict_does_not_partially_confirm(self):
+        self.diff['changes'].append(dict(id='p016-2', page=16, original='勾四', reading='勾五'))
+        self.other['box'][0] += 1
+        with self.assertRaisesRegex(ValueError, 'p016-2'):
+            apply_review(self.book, self.source, self.diff, 69, range(9,31))
+        self.assertEqual(self.row, self.source['pages']['16']['regions'][0])
+
+
 class BookReviewTests(unittest.TestCase):
+    def test_blind_longer_li_requires_string_evidence(self):
+        rows = [frame('a','大五历五','中'), frame('b','历七六','中'), frame('c','擘六','中')]
+        book = {'pages': {'157': dict(regions=rows)}}
+        votes = {r['id']:dict(first=r['candidate'], reading=r['candidate'], blind=r['candidate'],
+                              grade='中', reason='独读') for r in rows}
+        votes['a']['blind'] = '大五历六五？'
+        q = adjudication_queue(book, [157], 42, votes)
+        d = dict(seen=True, reading='大五历五', grade='中', reason='大右五，下厂五', li='b', bo='c')
+        with self.assertRaisesRegex(ValueError, '分脚'):
+            review(book, {'a':q['a']}, {'a':d})
+        d.update(reading='大五历六五', reason='厂内六的分脚下另有五折')
+        review(book, {'a':q['a']}, {'a':d})
+
+    def test_bola_and_cuo_need_distinct_heads(self):
+        book = {'pages': {'157': dict(regions=[frame('a','名八撮二散四','中')])}}
+        q = queue_for(book, [157], 42)
+        d = dict(seen=True, reading='名八撮二散四', grade='低', reason='中竖分两支')
+        with self.assertRaisesRegex(ValueError, '癶'):
+            review(book, q, {'a':d})
+        d.update(reading='拨剌二散', reason='癶下贯口，无早，右双竖不封底')
+        review(book, q, {'a':d})
+
     def test_qi_before_string_needs_juan_contrast_not_qicuo(self):
         rows = [frame(str(i), t, '中') for i,t in enumerate(('散齐三', '齐撮', '齊齪', '蠲三'))]
         book = {'pages': {'44': dict(regions=rows)}}

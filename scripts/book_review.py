@@ -457,7 +457,7 @@ def review(book, queue, decisions):
             continue
         if (not isinstance(why, str) or not why.strip() or grade not in (('高', '中', '低') if protected else ('低', '中'))
                 or not isinstance(text, str) or not text.strip()
-                or (notation and not re.fullmatch(r'[\u3400-\u9fff\U00020000-\U000323af〇]+', text))
+                or (notation and not protected and not re.fullmatch(r'[\u3400-\u9fff\U00020000-\U000323af〇]+', text))
                 or d.get('seen') is not True or row['candidate'] != task['original']):
             raise ValueError(f'{key} 缺原图复核、有效释读或笔画理由')
         alternatives = d.get('alternatives', [])
@@ -476,6 +476,14 @@ def review(book, queue, decisions):
         if protected and (text != row['candidate'] or grade != row['confidence']):
             raise ValueError(f'{key} 不得覆盖已确认校文')
         flags = set(task['checks']) | (set(risks(text)) if notation else set())
+        if notation and not protected:
+            votes = task.get('readings', {})
+            forms = [text, row['candidate'], *(votes.get(f, '') for f in ('first', 'reading', 'blind'))]
+            endings = {m[1] for t in forms if (m := re.search(r'[历歷](六?五)[?？]?$', t))}
+            if len(endings) == 2 and not ('六' in why and '五' in why and re.search('分脚|两斜|双脚', why)):
+                raise ValueError(f'{key} 历五与历六五须核对五上有无六的分脚')
+            if '拨剌与撮' in flags and not (re.search('癶|交斜', why) and '早' in why):
+                raise ValueError(f'{key} 须说明拨剌的癶与撮的早形区别')
         if notation and not protected and any(PATTERNS['齐蠲'].search(t) for t in [text, *alternatives]):
             ref = frames.get(d.get('contrast'))
             if (not ref or ref is row or ref['kind'] != '谱字' or '蠲' not in why

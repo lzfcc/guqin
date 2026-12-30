@@ -7,6 +7,7 @@ let page, rows, selected, zoom = 1;
 let writable = true;
 const retiredEdits = [];
 function legacyReading(frame, text) {
+  if (text === frame.candidate) return text;
   if (frame.kind === '小字' && frame.continuous) return text.replaceAll('·','');
   return frame.kind === '谱字' && frame.continuous
     ? text.replace(/（承[^）]*）|承前|[「·？?\s]/gu, '') || (text ? '待辨' : '')
@@ -16,8 +17,11 @@ function legacyReading(frame, text) {
 try {
   const current = localStorage.getItem(key);
   let raw = current;
+  // Only pre-continuous exports need their old transcription separators removed.
+  let savedVersion = current === null ? 0 : Number(baseline.slice(6));
   for (let v = Number(baseline.slice(6)) - 1; raw === null && v >= 1; v--) {
     raw = localStorage.getItem(`${diffPrefix}sqmp-v${v}`);
+    if (raw !== null) savedVersion = v;
   }
   const saved = JSON.parse(raw);
   const legacy = !saved ? JSON.parse(localStorage.getItem(`guqin.book/1:${book.sha256}`)) : null;
@@ -30,7 +34,7 @@ try {
     }
     for (const r of regions) {
       const text = saved?.[r.id] ?? legacy?.[r.id]?.reading;
-      const reading = current === null && typeof text === 'string' ? legacyReading(r,text) : text;
+      const reading = savedVersion < 15 && typeof text === 'string' ? legacyReading(r,text) : text;
       if (typeof reading === 'string' && reading !== r.candidate) edits[r.id] = reading;
     }
   }
@@ -331,7 +335,7 @@ $('backup').onchange = async () => {
           (data.baseline !== baseline && Number(data.baseline.slice(6)) >= 12 && original !== prior)) {
         throw new Error(`框号或原读不符：${id}`);
       }
-      const reading = data.baseline === baseline ? text : legacyReading(frame,text);
+      const reading = version < 15 ? legacyReading(frame,text) : text;
       seen.add(id);
       if (Object.hasOwn(edits,id) && edits[id] !== reading) {
         throw new Error(`${id} 与本机校订冲突，未导入任何改动`);
@@ -463,9 +467,9 @@ function occurrences(text, rows) {
 
 const fingers = ['大指','食指','中指','名指'];
 const strokes = ['擘','托','抹','挑','勾','剔','打','摘'];
-const compounds = ['掐撮','撮','掐拂历','拂滚','拨剌','抹挑','勾剔','打摘','打圆','双弹',
+const compounds = ['掐撮','撮','掐拂历','拂滚','潑剌','抹挑','勾剔','打摘','打圆','双弹',
   '抹勾','抹历','抹剔','剔挑','连涓','涓','蠲','长锁','锁','轮','历','滚','拂','齐','全扶'];
-const leftMethods = ['掐起','对起','拶对','罨','掩','齪','按'];
+const leftMethods = ['掐起','对起','对过','拶对','虛起','罨','掩','齪','按'];
 const pendingLabel = '待辨及未填';
 const categories = {
   method: [...strokes,...compounds,...leftMethods,'独立弦号','至','其他',pendingLabel],
@@ -477,7 +481,9 @@ const categories = {
 function indexCategory(text, mode) {
   if (mode === 'all') return '全部读法';
   if (text === null) return pendingLabel;
-  const t = text.replaceAll('歷','历').replaceAll('滾','滚').replaceAll('對','对').replaceAll('輪','轮')
+  const t = text.replace(/^「/, '').replaceAll('·','').replace(/[拨撥泼]剌/g,'潑剌')
+    .replaceAll('過','过').replaceAll('虚起','虛起')
+    .replaceAll('歷','历').replaceAll('滾','滚').replaceAll('對','对').replaceAll('輪','轮')
     .replaceAll('鎖','锁').replaceAll('長','长').replaceAll('連','连');
   if (mode === 'left') {
     if (t.includes('撮')) return '撮类';
