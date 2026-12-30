@@ -1,5 +1,49 @@
 # 开发与交接
 
+## 按页定向复核
+
+校正图单页默认使用 [selective_review.py](../scripts/selective_review.py)。A 是已验框的冻结基线。以下示例用 V7 回放；新批替换路径和页码。每轮用新目录，不能把旧答案套到新顺序上。先按下节做叠框检查。外谱须经用户选择，`none` 不用外谱；分类器仅在获准时于冻结前附加提示。
+
+```powershell
+$r = '.\output\runs\selective144'
+$batch = @('.\data\baselines\wzz-v7.json','144',$r,'--root','.\output\wzz')
+python .\scripts\selective_review.py blind @batch
+# 只发 B\blind*.png；按序回收连续汉字（可带末尾问号），空白分隔存为 $r\blind.txt
+python .\scripts\selective_review.py contrast @batch --style twg
+# 只发 C 中的分库图，按目标编号每题一个答案，存为 $r\contrast.txt
+python .\scripts\selective_review.py judge @batch
+# 按 tasks.json 回原栏裁决，写 $r\rulings.json
+python .\scripts\selective_review.py finish @batch
+```
+
+`contrast` 可追加 `--focus p144-1148 p144-1133` 等重点框，不向盲读者透露。`judge` 对齐已锁定的读法、例图和检查项。D 由视觉读者逐框填写，例如 `{"p144-1154":{"reading":"大五七剔五","reason":"七折脚不兼作盖，斜穿单口，内五","checks":{"actionShape":"单口穿撇"},"status":"改判"}}`。未解决须写待核。`finish` 仅在确有人工确认时追加 `--confirmations 文件`，格式为框号到确认全文的映射，不允许用模型投票自动填入。未送审的框原样保留，定向审计不代替全量门禁。按下节绑定输出摘要并运行打包检查。
+
+同版检索只使用冻结基线的前页校例。使用当前版本时自动读取同版确认快照；重放历史版本不加载新版快照，若当时使用过快照，须在 `contrast` 阶段用 `--references` 指定对应旧版快照。复算按实际目标与各库参考编号、标签和顺序核对，不把后续档案升版计为结果变化。
+
+## 谱字复核门禁
+
+先执行 `python .\scripts\review_sheets.py $base $images $overlay --overlay-only`，`$overlay` 为新目录。框由视觉读者在原栏指定，脚本不切字或挪框。红色为谱字，蓝色为小字，紫色为圈记，绿色为其他文字。逐页查看实际交付图的叠框，确认无漏栏、连字腰斩、夹注混入。空框或越界直接拦截；谱字任一侧两像素带的深墨占比超过 22% 时提示，单页至少三框且超过 15% 时停止制卷。阈值是批量错位预警，不是分框准确率。
+
+试读只需锁定原栏首读，结合获准参考与 `local_audit.py` 复看冲突和疑项。重框试读用 `guqin.recut-draft/1` 记录上版摘要与重框页号；只允许同图、全新框号、未手校的页面，其他页保持不变，不得沿用复核标志。正式复核按以下流程另行执行。
+
+下列路径示范单个已分框版本批次。`$base` 是冻结首读 JSON，`$images` 是对应校正 WebP 目录，`$run`、`$draft` 为不同的新目录。先给独立读者 `blind*.png`，不提供题号映射、校文和参考。回收按序匿名答案，每字一个连续串，疑项末尾加 `？`，用空白分隔。以下命令使用现有 Python 环境（NumPy、Pillow、微软雅黑）：
+
+```powershell
+python .\scripts\review_sheets.py $base $images $run
+python .\scripts\review_sheets.py lock $run $run\blind.txt
+python .\scripts\review_sheets.py $base $images $run\sheets --near
+python .\scripts\review_sheets.py disagreements $base $images $run $run\disagreements $run\contrast.txt
+python .\scripts\glyph_review.py $base $images $run $draft $run\rulings.json $run\contrast.txt
+node .\scripts\book_gate.mjs
+node .\scripts\book_offline.mjs
+```
+
+只有允许天闻阁时用 `--near`，可附锁定的同批近邻 JSON 路径（框号 → 读法 → `[编号字符串, 分数]`）。同一版图像的重新压缩也会改变排名；以当时实际展示的例号为准。`compare*.jpg` 只印框号不印旧读，避免锚定偏见；按图从左到右逐行对照。`contrast.txt` 每行 `框号 读法 两个图例数字编号用英文逗号分隔 可见笔画和差异理由`，禁止按标签机械填写。`disagreements` 会导出全部未解决分歧的高清单字放大卷及必填字段清单；`rulings.json` 必须覆盖全部分歧框（禁止跳过），并在命中经典易混项时提供 `checks`（`innerStrokes`、`topMark`、`actionShape`），否则 `glyph_review.py` 与 `book_gate.mjs` 均直接报错。仅显式填写 `status: "待核"` 且有笔画理由才保留低档待核，三路相符且无备读只到中档；分数仍是档内排序。用户交互后的冻结首选不是全新盲测。
+
+生成的是候选稿。将 `review.json` 按新基线同名保存至 `data/audits/`，候选 JSON 放入 `data/baselines/`；将档案 `baseline` 和首页版本一起切换，档案设 `requireReview: true`，`review` 和 `baselineHash` 分别填审计文件及基线文件的 SHA-256 小写十六进制值。最后两条命令检验当前绑定，不能跳过。`glyphsReviewed` 只覆盖谱字，不得把小字、题署、正文也标成已审。已有整书专门门禁的谱本仍按原程序复核。图例源：Liu, yingkai [Jianzipu-13k](https://doi.org/10.5281/zenodo.24437901)，[CC BY 4.0](../data/jianzipu13k/LICENSE.txt)，仅本地裁图及编号对照。
+
+本地打包及 GitHub Actions `Book review / evidence` 校验覆盖、同源图像、锁卷摘要、图例编号、改判及置信度等；后者需在仓库规则中设为必需检查并保护默认分支，才能阻止带失败结果合并。摘要用于检测漂移，不证明人看过图；人工裁决和审查仍不可少。
+
 ## 哪些目录是日常运行所需的
 
 | 目录 | 职责 |

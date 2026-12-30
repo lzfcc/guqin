@@ -1,8 +1,16 @@
 # 琴谱复校与历次试读
 
-[进入神奇秘谱校对](../index.html) · [差异导出说明](../README.md#本机校对)。下方为历史任务说明。
+[书目](../index.html) · [神奇秘谱](../index.html?book=sqmp) · [五知斋琴谱](../index.html?book=wzz) · [差异导出说明](../README.md#本机校对)。下方为历史任务说明。
 
-`pages.html` 和 `pages.js` 是 [pages.py](../src/guqin/pages.py) 的打包输入，`twg.html` 是 [twg_review.py](../scripts/twg_review.py) 的模板，不能当成已发布的校对页直接打开。旧链接 [review/](../review/index.html) 仍跳转到首页。
+`pages.html` 和 `pages.js` 是 [pages.py](../src/guqin/pages.py) 的打包输入，`twg.html` 是 [twg_review.py](../scripts/twg_review.py) 的模板，不能当成已发布的校对页直接打开。旧链接 [review/](../review/index.html) 仍跳转到神奇秘谱。
+
+## 书目校对页 · 本机校例
+
+对照原谱后，点“确认本框”将谱字或小字的当前读法作为校例，原读正确也可确认。浏览、修改、恢复差异和基线“沿用手校”均不自动确认。改读（包括采用备读、恢复原读、导入不同读法）会撤销旧确认，即使改回也须重新确认。点“待考”可取消确认并阻止批量确认；考定后可直接确认本框。“撤销本框标记”清除本机确认或待考，不改释读。
+
+“确认本栏”和“确认本页”会提示页栏范围与新增框数，包含筛选隐藏的框。确认后按当前读法加入，跳过已确认、待考、待辨、含问号及空白读法。校例和待考按谱本指纹、基线版本在当前浏览器独立保存，不随差异迁移。
+
+“导出校例快照”生成 `<谱本>-references.json`（`guqin.book.references/1`），含 `sha256`、`baseline` 和全书本机明确确认的 `entries`（页码 `page`、框号 `id`、基线原读 `original`、确认读法 `reading`）。这是完整替换快照，不是增量；撤销全部确认后可导出空快照，交由后端撤销本机校例，基线已有 `confirmedReading` 仍保留。待考不导出。修改过的释读仍请另行导出差异 JSON 备份。
 
 ## 天闻阁疑字复核
 

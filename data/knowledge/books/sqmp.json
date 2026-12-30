@@ -1,0 +1,6 @@
+{
+  "baseline": "sqmp-v70",
+  "sha256": "527b70b95ef68c74173a287afb58a974e06b88a0fa448f94e8c21e1d3ee7ee9b",
+  "rules": "sqmp.md",
+  "checks": "sqmp-rules.json"
+}

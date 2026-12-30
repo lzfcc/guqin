@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>神奇秘谱识别校对</title>
+<title>琴谱校对 · 书目</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -25,6 +25,7 @@ nav,aside{padding:12px;background:#fffefa}
 #viewport{overflow:auto;background:#dedfd8;flex:1;padding:12px}
 #paper{margin:auto;position:relative;box-shadow:0 4px 12px #182c2822}
 #scan{display:block;width:100%}
+#shelf img,#scan,#crop,#results canvas{filter:grayscale(1)}
 #layer{position:absolute;inset:0}
 #layer button{position:absolute;border-radius:1px;border:1px solid #176f7a85;background:transparent;padding:0}
 #layer .low{border-color:#be491a;background:#ffad3521}
@@ -37,6 +38,11 @@ aside{gap:10px;overflow:auto}
 textarea{width:100%;resize:vertical}
 #basis{margin:5px 0;color:#596964;overflow-wrap:anywhere}
 #alternatives{gap:5px;margin:5px 0}
+#references{margin-top:8px;padding-top:6px;border-top:1px solid #d4d8cc}
+#references .row{gap:5px;margin-top:4px}
+#references button{padding:4px 7px}
+#referenceError{color:#ac3912}
+#referenceError:empty{display:none}
 #alternatives button{padding:4px 8px;background:#edf6ef;border-color:#a2c4ad;overflow-wrap:anywhere}
 #alternatives button:hover{background:#dcece0}
 #comparison{color:#895018;overflow-wrap:anywhere}
@@ -71,17 +77,37 @@ b{font-size:13px;color:#406956}
 #results canvas{display:block;margin:auto;max-width:100%;height:104px;object-fit:contain}
 #results small{display:block;color:#596964}
 @media(max-width:800px){body{height:auto}main{display:block}article{height:50dvh;position:sticky;top:0;z-index:2}nav,header{padding:6px;gap:4px}nav button,nav select{padding:4px}#viewport{padding:4px}#crop{max-height:80px}#list{flex:none;max-height:50dvh}header small{display:none}}
+#shelf{width:min(900px,92%);margin:auto;padding:48px 0;color:#153f3a}
+#shelf h1{font-size:32px;margin-bottom:24px}
+#shelf nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:22px}
+#shelf a{background:#fffefa;color:inherit;border:1px solid #ccd8ce;border-radius:10px;overflow:hidden;text-decoration:none;padding-bottom:22px}
+#shelf a:hover,#shelf a:focus-visible{border-color:#21695b;box-shadow:0 6px 20px #153f3a20}
+#shelf img{width:100%;height:190px;object-fit:cover;display:block}
+#shelf h2{font:600 26px serif;letter-spacing:3px;margin:20px 22px 8px}
+#shelf span{display:block;margin:0 22px;color:#546961}
+header a{color:white;text-underline-offset:4px}
 </style>
-<header>
+<section id="shelf">
+  <h1>琴谱校对</h1>
+  <nav aria-label="选择谱本">
+    <a href="?book=sqmp"><img loading="lazy" alt="" src="./web/sqmp/p009.webp">
+      <h2>神奇秘谱</h2><span>明 · 洪煕元年　内閣文庫藏</span><span>全书 159 页 · 分批二读</span></a>
+    <a href="?book=wzz"><img loading="lazy" alt="" src="./web/wzz/p134.webp">
+      <h2>五知斋琴谱</h2><span>清 · 雍正二年序刊（1724）</span><span>洞天春晓 · 134–143 页谱字复核 · 144–145 页定向复核</span></a>
+  </nav>
+</section>
+<header hidden>
+  <a href="./index.html">‹ 书目</a>
   <h1>神奇秘谱 · 识别校对</h1><small>明洪煕元年 · 内閣文庫藏 · 分批二读</small>
   <button id="openNotes" aria-haspopup="dialog">识谱注解</button>
   <button id="openIndex" aria-haspopup="dialog">全书索引</button>
   <span id="save" role="status"></span>
   <input id="backup" type="file" accept=".json,application/json" hidden>
   <button id="restore">恢复差异 JSON</button><button id="export" class="primary">导出差异 JSON</button>
+  <button id="exportReferences">导出校例快照</button>
 </header>
 <div id="error" role="alert"></div>
-<main>
+<main hidden>
   <article>
     <nav>
       <button id="prev">上一页</button><select id="page" aria-label="PDF 页码"></select><button id="next">下一页</button>
@@ -92,6 +118,7 @@ b{font-size:13px;color:#406956}
   </article>
   <aside>
     <strong id="summary"></strong>
+    <div id="referenceError" role="alert"></div>
     <section id="detail" hidden>
       <div id="meta"></div><canvas id="crop"></canvas>
       <label>编辑释读<textarea id="reading" rows="2"></textarea></label>
@@ -104,6 +131,18 @@ b{font-size:13px;color:#406956}
         <button id="same" aria-haspopup="dialog">同读字</button>
         <button id="related" aria-haspopup="dialog" hidden>查看相关注解</button>
       </div>
+      <div id="references">
+        <strong id="referenceState" role="status"></strong>
+        <div class="row">
+          <button id="confirmFrame" class="primary">确认本框</button>
+          <button id="deferFrame">待考</button>
+          <button id="undoFrame">撤销本框标记</button>
+        </div>
+        <div class="row">
+          <button id="confirmColumn">确认本栏…</button>
+          <button id="confirmPage">确认本页…</button>
+        </div>
+      </div>
     </section>
     <div class="row" id="tools">
       <select id="order" aria-label="排序"><option value="confidence">低置信优先</option><option value="page">原谱顺序</option></select>
@@ -111,7 +150,7 @@ b{font-size:13px;color:#406956}
       <select id="only" aria-label="置信度"><option value="">全部置信度</option><option value="低">只看低置信</option><option value="中">低＋中置信</option><option value="高">只看高置信</option></select>
     </div>
     <div id="list"></div>
-    <small id="hint">点备读即采用并自动保存，可恢复原读。橙框为低置信，绿框为已修改。导出只包含你的改动。</small>
+    <small id="hint">点备读即采用并自动保存。橙框为低置信，绿框为已修改。差异只含改动；校例快照只含本机明确确认的谱字和小字，改读后须重新确认。</small>
   </aside>
 </main>
 <dialog id="lookup" aria-labelledby="lookupTitle">
@@ -296,31 +335,50 @@ b{font-size:13px;color:#406956}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v70">
-const baseline = document.currentScript.dataset.baseline;
+<script data-baseline="sqmp-v70" data-wzz="wzz-v10">
+const edition = new URLSearchParams(location.search).get('book') ?? (location.hash ? 'sqmp' : '');
+const isWzz = edition === 'wzz';
+const baseline = isWzz ? document.currentScript.dataset.wzz : document.currentScript.dataset.baseline;
+const bookTitle = isWzz ? '五知斋琴谱' : '神奇秘谱';
 function startReview() {
   const script = document.createElement('script');
   script.src = './web/book.js';
   script.onerror = () => document.getElementById('error').textContent = '无法加载校对程序';
   document.body.append(script);
 }
-if (location.protocol === 'file:') {
+function loadBook() {
+  document.getElementById('shelf').hidden = true;
+  document.querySelector('header').hidden = document.querySelector('main').hidden = false;
+  document.title = `${bookTitle}识别校对`;
+  if (isWzz) {
+    document.querySelector('header h1').textContent = `${bookTitle} · 识别校对`;
+    document.querySelector('header small').textContent = '雍正二年序刊 · V10 · 144–145 页定向复核';
+    document.getElementById('openNotes').hidden = true;
+    document.getElementById('openIndex').textContent = '本批索引';
+    document.getElementById('backIndex').textContent = '返回本批索引';
+    document.getElementById('order').value = 'page';
+  }
+  if (location.protocol !== 'file:') {
+    fetch(`./data/baselines/${baseline}.json`).then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }).then(data => {
+      window.book = data;
+      startReview();
+    }).catch(error => {
+      document.getElementById('error').textContent = `无法加载识别基线：${error.message}`;
+    });
+    return;
+  }
   const script = document.createElement('script');
-  script.src = `./output/sqmp/${baseline}.js`;
+  script.src = `./output/${edition}/${baseline}.js`;
   script.onload = startReview;
   script.onerror = () => document.getElementById('error').textContent =
     '缺少离线数据，请在仓库根目录运行 node .\\scripts\\book_offline.mjs 后刷新。';
   document.body.append(script);
-} else {
-  fetch(`./data/baselines/${baseline}.json`).then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  }).then(data => {
-    window.book = data;
-    startReview();
-  }).catch(error => {
-    document.getElementById('error').textContent = `无法加载识别基线：${error.message}`;
-  });
 }
+if (isWzz || edition === 'sqmp') loadBook();
+else if (edition) document.getElementById('error').textContent = '未找到谱本，请重新选择。';
+else window.addEventListener('hashchange', () => { if (location.hash) location.reload(); });
 </script>
 </html>

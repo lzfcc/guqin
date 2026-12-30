@@ -1,4 +1,5 @@
 """Build a reading-independent visual lookup for the static proofreading page."""
+import argparse
 import json
 import re
 import sys
@@ -25,14 +26,18 @@ def nearest(matrix, count=16):
 
 
 def main():
-    version = re.search(r'data-baseline="(sqmp-v\d+)"', (ROOT/'index.html').read_text('utf8'))[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--book', choices=('sqmp', 'wzz'), default='sqmp')
+    edition = parser.parse_args().book
+    attr = 'baseline' if edition == 'sqmp' else 'wzz'
+    version = re.search(rf'data-{attr}="({edition}-v\d+)"', (ROOT/'index.html').read_text('utf8'))[1]
     book = json.loads((ROOT/'data'/'baselines'/f'{version}.json').read_bytes())
     rows, features = [], []
     for number, page in book['pages'].items():
         glyphs = [r for r in page['regions'] if r['kind'] == '谱字']
         if not glyphs:
             continue
-        with Image.open(ROOT/'web'/'sqmp'/f'p{int(number):03}.webp') as image:
+        with Image.open(ROOT/'web'/edition/f'p{int(number):03}.webp') as image:
             gray = image.convert('L').resize(page['imageSize'])
         for r in glyphs:
             rows.append([r['id'], r['box']])
@@ -45,7 +50,8 @@ def main():
     for row, peers in zip(rows, nearest(np.stack(features)), strict=True):
         row.append(peers)
     data = json.dumps(dict(sha256=book['sha256'], rows=rows), separators=(',', ':'))
-    (ROOT/'web'/'neighbors.js').write_text(f'window.bookNeighbors={data};\n', encoding='utf8')
+    output = ROOT/'web' if edition == 'sqmp' else ROOT/'web'/edition
+    (output/'neighbors.js').write_text(f'window.bookNeighbors={data};\n', encoding='utf8')
     print(f'{version}: {len(rows)} 谱字')
 
 

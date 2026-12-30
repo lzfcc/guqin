@@ -1,4 +1,6 @@
 import copy
+import hashlib
+import io
 import json
 import sys
 import tempfile
@@ -9,11 +11,48 @@ from unittest.mock import patch
 from PIL import Image
 
 from scripts.book_manual import apply_review
+from scripts.book_scores import score_book
 from scripts.book_review import adjudication_queue, hints_for, insert_missing_frames, main, map_skipped_draft, prepare, queue_for, retire_frames, review, select
 
 
 def frame(key, text, grade='中'):
     return dict(id=key, candidate=text, confidence=grade, kind='谱字')
+
+
+class BookScoreTests(unittest.TestCase):
+    def setUp(self):
+        image = Image.new('L', (40, 20), 240)
+        image.paste(0, (5, 5, 15, 15))
+        image.paste(240, (7, 7, 13, 13))
+        image.paste(190, (25, 5, 35, 15))
+        stream = io.BytesIO()
+        image.save(stream, format='WEBP', lossless=True)
+        self.data = stream.getvalue()
+        self.page = dict(source='p134.webp', sha256=hashlib.sha256(self.data).hexdigest(),
+                         imageSize=[40, 20], regions=[
+                             frame('a', '勾四', '高') | dict(box=[0, 0, 20, 20], confirmedReading=True, confidenceScore=1.0),
+                             frame('b', '勾四', '低') | dict(box=[0, 0, 20, 20]),
+                             frame('c', '○') | dict(kind='圈记', box=[20, 0, 40, 20])])
+        self.book = dict(coordinates='deskewed-webp-pixel-xyxy-exclusive', pages={'134': self.page})
+
+    def score(self):
+        with patch.object(Path, 'read_bytes', return_value=self.data):
+            score_book(self.book, Path('web') / 'wzz')
+
+    def test_corrected_page_preserves_manual_score_and_grades_without_review(self):
+        original = copy.deepcopy(self.book)
+        self.score()
+        a, b, c = self.page['regions']
+        self.assertEqual(a['confidenceScore'], 1.0)
+        self.assertEqual(b.pop('confidenceScore'), .25)
+        self.assertEqual(c.pop('confidenceScore'), .5)
+        self.assertEqual(self.book, original)
+
+    def test_corrected_page_requires_matching_source_and_digest(self):
+        for field, bad in [('source', 'p135.webp'), ('sha256', '0' * 64)]:
+            with self.subTest(field=field), patch.dict(self.page, {field: bad}):
+                with self.assertRaisesRegex(ValueError, '134'):
+                    self.score()
 
 
 class ManualReviewTests(unittest.TestCase):

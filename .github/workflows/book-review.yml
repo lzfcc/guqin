@@ -1,0 +1,14 @@
+name: Book review
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/book_gate.test.mjs
+      - run: node scripts/book_offline.mjs

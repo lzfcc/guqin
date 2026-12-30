@@ -5,6 +5,8 @@
 """Score an offline book baseline using same-edition visual neighbours."""
 import argparse
 import csv
+import hashlib
+import io
 import json
 import re
 import sys
@@ -162,31 +164,52 @@ def rescore(book, root, pages, evidence, audit, *, targets=None):
                                      ev.get('blind'), ev.get('decision', {}).get('reason'), *peers])
 
 
+def _within_grade(row, votes):
+    if '？' in row['candidate'] or '?' in row['candidate']:
+        votes.append(-1)
+    support = sum(votes) / (1 + len(votes))
+    grade = ('低', '中', '高').index(row['confidence'])
+    return round((grade + (1 + support) / 2) / 3, 5)
+
+
 def score_book(book, root):
     groups = defaultdict(list)
+    deskewed = book.get('coordinates') == 'deskewed-webp-pixel-xyxy-exclusive'
     for number, page in book['pages'].items():
-        with Image.open(root / f'p{int(number):03}.jpg') as image:
+        source = root / f'p{int(number):03}.jpg'
+        if deskewed or 'source' in page:
+            if page.get('source') != f'p{int(number):03}.webp':
+                raise ValueError(f'第 {number} 页校斜图 source 不符')
+            data = (root / page['source']).read_bytes()
+            if hashlib.sha256(data).hexdigest() != page.get('sha256'):
+                raise ValueError(f'第 {number} 页校斜图 sha256 不符')
+            source = io.BytesIO(data)
+        with Image.open(source) as image:
             if list(image.size) != page['imageSize']:
                 raise ValueError(f'第 {number} 页原图尺寸不符')
             for row in page['regions']:
                 label = row['candidate'].translate(str.maketrans('踢', '剔', '·？? '))
-                feature = vectors(image.crop(row['box']))[0]
+                crop = image.crop(row['box'])
+                if row['kind'] == '圈记' and crop.convert('L').getextrema()[0] >= 150:
+                    # No ink at the visual index threshold: neither give nor receive votes.
+                    if not row.get('confirmedReading'):
+                        row['confidenceScore'] = _within_grade(row, [])
+                    continue
+                feature = vectors(crop)[0]
                 groups[row['kind']].append((row, label, feature))
 
     for items in groups.values():
         features = np.stack([feature for _, _, feature in items])
         for i, (row, label, feature) in enumerate(items):
+            if row.get('confirmedReading'):
+                continue
             similarity = np.clip(features @ feature, 0, 1)
             # Stay inside the original grade. Similar shapes with different
             # readings lower the score; absence of evidence is neutral.
             neighbours = np.argsort(-similarity, kind='stable')
             votes = [float(similarity[j]) * (1 if label == items[j][1] else -1)
                      for j in neighbours[:4] if j != i and label and items[j][1]][:3]
-            if '？' in row['candidate'] or '?' in row['candidate']:
-                votes.append(-1)
-            support = sum(votes) / (1 + len(votes))
-            grade = ('低', '中', '高').index(row['confidence'])
-            row['confidenceScore'] = round((grade + (1 + support) / 2) / 3, 5)
+            row['confidenceScore'] = _within_grade(row, votes)
 
 
 if __name__ == '__main__':

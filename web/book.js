@@ -1,6 +1,9 @@
 const $ = id => document.getElementById(id);
 const diffPrefix = `guqin.book.diff/1:${book.sha256}:`;
 const key = diffPrefix + baseline;
+const versionOf = name => Number(name.split('-v')[1]);
+const currentVersion = versionOf(baseline);
+const pageNumbers = Object.keys(book.pages).map(Number);
 const rank = {'低': 0, '中': 1, '高': 2};
 const edits = {};
 let page, rows, selected, zoom = 1;
@@ -18,14 +21,20 @@ try {
   const current = localStorage.getItem(key);
   let raw = current;
   // Only pre-continuous exports need their old transcription separators removed.
-  let savedVersion = current === null ? 0 : Number(baseline.slice(6));
-  for (let v = Number(baseline.slice(6)) - 1; raw === null && v >= 1; v--) {
-    raw = localStorage.getItem(`${diffPrefix}sqmp-v${v}`);
+  let savedVersion = current === null ? 0 : currentVersion;
+  for (let v = currentVersion - 1; raw === null && v >= 1; v--) {
+    raw = localStorage.getItem(`${diffPrefix}${edition}-v${v}`);
     if (raw !== null) savedVersion = v;
   }
   const saved = JSON.parse(raw);
   const legacy = !saved ? JSON.parse(localStorage.getItem(`guqin.book/1:${book.sha256}`)) : null;
-  for (const {regions, retiredFrames = {}} of Object.values(book.pages)) {
+  for (const [number, {regions, retiredFrames = {}, recutFrom}] of Object.entries(book.pages)) {
+    if (recutFrom && savedVersion <= versionOf(recutFrom)) {
+      const prefix = `p${number.padStart(3,'0')}-`;
+      const count = Object.keys(saved ?? legacy ?? {}).filter(id => id.startsWith(prefix)).length;
+      if (count) retiredEdits.push(`第 ${number} 页已重框，${count} 条旧校订未迁移`);
+      continue;
+    }
     for (const [id, entry] of Object.entries(retiredFrames)) {
       const text = saved?.[id] ?? legacy?.[id]?.reading;
       if (typeof text === 'string' && text !== entry.original.candidate) {
@@ -34,7 +43,7 @@ try {
     }
     for (const r of regions) {
       const text = saved?.[r.id] ?? legacy?.[r.id]?.reading;
-      const reading = savedVersion < 15 && typeof text === 'string' ? legacyReading(r,text) : text;
+      const reading = !isWzz && savedVersion < 15 && typeof text === 'string' ? legacyReading(r,text) : text;
       if (typeof reading === 'string' && reading !== r.candidate) edits[r.id] = reading;
     }
   }
@@ -42,6 +51,98 @@ try {
   writable = false;
   $('save').textContent = `无法读取进度，请导出保存：${e.message}`;
 }
+
+const currentText = r => edits[r.id] ?? r.candidate;
+// Recut pages have new storage IDs so old edits cannot attach to different glyphs.
+const recutNumbers = new Map();
+for (const entry of Object.values(book.pages)) {
+  if (entry.recutFrom) entry.regions.forEach((r,i) => recutNumbers.set(r.id,i+1));
+}
+const frameNumber = r => recutNumbers.get(r.id) ?? r.id.split('-')[1];
+const unknown = text => !text.trim() || text.includes('待辨');
+const referenceVersion = 'guqin.book.references/1';
+const referenceKey = `${referenceVersion}:${book.sha256}:${baseline}`;
+// A null mark means 待考; a confirmation is tied to the exact reading.
+const marks = new Map();
+const referenceKind = r => r.kind === '谱字' || r.kind === '小字';
+const confirmable = r => referenceKind(r) && !unknown(currentText(r)) &&
+  !/未辨|待考|[?？]/.test(currentText(r)) && (!r.confirmedReading || currentText(r) === r.candidate);
+const confirmed = r => marks.get(r.id) === currentText(r);
+try {
+  if (!writable) throw new Error('校订进度不可用');
+  const saved = JSON.parse(localStorage.getItem(referenceKey) ?? '{}');
+  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('校例格式不符');
+  for (const {regions} of Object.values(book.pages)) {
+    for (const r of regions) {
+      if (!referenceKind(r) || !Object.hasOwn(saved,r.id)) continue;
+      if (saved[r.id] === null || (confirmable(r) && saved[r.id] === currentText(r))) {
+        marks.set(r.id,saved[r.id]);
+      }
+    }
+  }
+} catch (e) {
+  $('references').hidden = $('exportReferences').disabled = true;
+  $('referenceError').textContent = `无法读取本机校例：${e.message}`;
+}
+
+function saveMarks() {
+  try {
+    localStorage.setItem(referenceKey, JSON.stringify(Object.fromEntries(marks)));
+    $('referenceError').textContent = '';
+  } catch (e) {
+    $('referenceError').textContent = `校例保存失败，请导出快照（不含待考）：${e.message}`;
+  }
+}
+
+function invalidateMarks(frames) {
+  const before = marks.size;
+  for (const r of frames) {
+    if (typeof marks.get(r.id) === 'string' && !confirmed(r)) marks.delete(r.id);
+  }
+  if (marks.size !== before) saveMarks();
+}
+
+function referenceState(r) {
+  if (!referenceKind(r)) return '仅谱字和小字可作校例';
+  if (confirmed(r)) return '本机已确认';
+  if (marks.get(r.id) === null) return '本机待考';
+  if (r.confirmedReading && currentText(r) !== r.candidate) return '与手校冲突，请导出差异复核';
+  return confirmable(r) ? '本机未确认' : '请先补全读法、去除疑标';
+}
+
+function updateReferences(r) {
+  $('referenceState').textContent = `校例 · ${referenceState(r)}`;
+  $('confirmFrame').disabled = !confirmable(r) || confirmed(r);
+  $('deferFrame').disabled = !referenceKind(r) || marks.get(r.id) === null;
+  $('undoFrame').disabled = !marks.has(r.id);
+  $('confirmColumn').disabled = r.column == null;
+}
+
+function markFrames(scope) {
+  const batch = scope === 'column' || scope === 'page';
+  const targets = batch ? rows.filter(r => (scope === 'page' || r.column === selected.column) &&
+    confirmable(r) && !marks.has(r.id)) : [selected];
+  if (batch) {
+    const range = `第 ${page} 页` + (scope === 'column' ? `第 ${selected.column} 栏` : '全页');
+    if (!targets.length) {
+      alert(`${range}没有可新增的校例。`);
+      return;
+    }
+    if (!confirm(`确认${range}的 ${targets.length} 框为校例？\n包括筛选隐藏的谱字和小字，按当前读法确认。跳过已确认、待考、待辨、问号和空读法。`)) return;
+  }
+  for (const r of targets) {
+    if (scope === 'undo') marks.delete(r.id);
+    else marks.set(r.id, scope === 'defer' ? null : currentText(r));
+  }
+  saveMarks();
+  renderList();
+  choose(selected);
+}
+$('confirmFrame').onclick = () => markFrames('frame');
+$('deferFrame').onclick = () => markFrames('defer');
+$('undoFrame').onclick = () => markFrames('undo');
+$('confirmColumn').onclick = () => markFrames('column');
+$('confirmPage').onclick = () => markFrames('page');
 
 function hasPreviousReading(r) {
   return r.previous && (!r.formatOnly || legacyReading(r, r.previous) !== r.candidate);
@@ -52,6 +153,8 @@ function matchesFilter(r) {
   const grade = $('only').value;
   if (grade && (grade === '中' ? r.confidence === '高' : r.confidence !== grade)) return false;
   if (field === 'previous') return r.added || hasPreviousReading(r);
+  if (field === 'pendingReview') return r.auditStatus === '待核' || r.uncertain;
+  if (field === 'thisReview') return r.auditStatus && r[`previousV${currentVersion-1}`] !== undefined;
   return !field || r[field]?.length;
 }
 
@@ -77,6 +180,7 @@ function summary() {
     ? `本页 ${rows.length} 框 · 低 ${low} / 中 ${rows.length-low-high} / 高 ${high} · 已修改 ${changed}`
     : `第 ${page} 页 · ${book.pages[page]?.note ?? '待识别'}`;
   $('export').textContent = `导出差异 JSON（${Object.keys(edits).length}）`;
+  $('exportReferences').textContent = `导出校例快照（${[...marks.values()].filter(text => text !== null).length}）`;
 }
 
 function confidence(r) {
@@ -84,7 +188,8 @@ function confidence(r) {
 }
 
 function label(button, r) {
-  button.querySelector('span').textContent = edits[r.id] ?? r.candidate;
+  const status = confirmed(r) ? '已确认 · ' : marks.get(r.id) === null ? '待考 · ' : '';
+  button.querySelector('span').textContent = status + currentText(r);
   button.querySelector('b').textContent = `${Object.hasOwn(edits,r.id) ? '已改 · ' : ''}${r.alternatives?.length ? '备 · ' : ''}${confidence(r)}`;
 }
 
@@ -96,7 +201,7 @@ function renderList() {
     button.dataset.id = r.id;
     button.classList.toggle('low', r.confidence === '低');
     const id = document.createElement('small');
-    id.textContent = '#' + r.id.split('-').at(-1);
+    id.textContent = '#' + frameNumber(r);
     button.append(id, document.createElement('span'), document.createElement('b'));
     label(button,r);
     button.onclick = () => choose(r, true);
@@ -132,11 +237,13 @@ function choose(r, locate = false) {
     }
   }
   if (!r) return;
+  updateReferences(r);
   $('related').hidden = !notesByFrame.has(r.id);
   $('similar').hidden = $('same').hidden = r.kind !== '谱字';
-  $('meta').textContent = `${page}-${r.id.split('-')[1]} · 第 ${r.column} 栏 · ${r.kind} · 基线置信度 ${confidence(r)}`;
+  $('meta').textContent = `${position(r)} · 第 ${r.column} 栏 · ${r.kind} · 基线置信度 ${confidence(r)}`;
+  $('meta').title = r.id;
   $('reset').disabled = !Object.hasOwn(edits,r.id);
-  const reading = edits[r.id] ?? r.candidate;
+  const reading = currentText(r);
   if ($('reading').value !== reading) $('reading').value = reading;
   const alternatives = $('alternatives');
   alternatives.replaceChildren();
@@ -157,6 +264,9 @@ function choose(r, locate = false) {
   $('comparison').textContent = [
     r.added && '新增框',
     r.confirmedReading && '沿用手校',
+    r.auditStatus && `${r.auditStatus} · ${r.auditField}　盲读：${r.blind}　对照：${r.comparisonReading}`,
+    r.contrasts?.length && `参考：${r.contrasts.join('、')}`,
+    r.classifierAlerts?.length && `分类器提示：${r.classifierAlerts.join('、')}`,
     hasPreviousReading(r) && `初稿：${legacyReading(r,r.previous)}`,
     r.reference && `琴衡：${r.reference}`
   ].filter(Boolean).join('　');
@@ -175,13 +285,13 @@ function choose(r, locate = false) {
 function show(n) {
   page = n;
   $('page').value = n;
-  $('prev').disabled = n === 1;
-  $('next').disabled = n === book.pageCount;
+  $('prev').disabled = n === pageNumbers[0];
+  $('next').disabled = n === pageNumbers.at(-1);
   $('viewport').scrollTo(0,0);
   $('error').textContent = retiredEdits.length ? `旧校订仍在旧版，需人工核对：${retiredEdits.join('、')}` : '';
-  $('scan').alt = `神奇秘谱 · PDF 第 ${n} 页`;
+  $('scan').alt = `${bookTitle} · PDF 第 ${n} 页`;
   const name = `p${String(n).padStart(3,'0')}`;
-  $('scan').src = location.protocol === 'file:' ? `./output/sqmp/${name}.jpg` : `./web/sqmp/${name}.webp`;
+  $('scan').src = !isWzz && location.protocol === 'file:' ? `./output/sqmp/${name}.jpg` : `./web/${edition}/${name}.webp`;
   rows = book.pages[n]?.regions ?? [];
   $('tools').hidden = $('hint').hidden = $('toggle').disabled = !rows.length;
   $('layer').replaceChildren();
@@ -191,7 +301,7 @@ function show(n) {
     const box = document.createElement('button');
     box.dataset.id = r.id;
     box.classList.toggle('low', r.confidence === '低');
-    box.setAttribute('aria-label', `${r.id} ${r.candidate} ${r.confidence}置信`);
+    box.setAttribute('aria-label', `${position(r)} ${r.candidate} ${r.confidence}置信`);
     Object.assign(box.style, {left:`${100*x/w}%`, top:`${100*y/h}%`,
       width:`${100*(x2-x)/w}%`, height:`${100*(y2-y)/h}%`});
     box.onclick = () => {
@@ -212,6 +322,8 @@ function save() {
   const changed = reading !== selected.candidate;
   if (changed) edits[selected.id] = reading;
   else delete edits[selected.id];
+  invalidateMarks([selected]);
+  updateReferences(selected);
   $('reset').disabled = !changed;
   $('layer').querySelector('[aria-pressed=true]').classList.toggle('edited',changed);
   label($('list').querySelector('[aria-pressed=true]'), selected);
@@ -234,7 +346,7 @@ function zoomTo(value) {
 }
 
 const notesByFrame = new Map();
-for (const group of $('notes').querySelectorAll('[data-frames]')) {
+for (const group of isWzz ? [] : $('notes').querySelectorAll('[data-frames]')) {
   for (const id of group.dataset.frames.split(/\s+/)) {
     const [prefix, number] = id.split('-');
     const n = Number(prefix.slice(1));
@@ -263,10 +375,19 @@ $('related').onclick = () => {
   $('notes').scrollTop = entry.offsetTop - $('notes').querySelector('form').offsetHeight;
 };
 
-for (let n=1; n<=book.pageCount; n++) {
+if (book.review) {
+  $('filter').add(new Option('本轮待核','pendingReview'));
+  $('filter').add(new Option('本轮改读','thisReview'));
+  $('filter').add(new Option('分类器备读','classifierAlerts'));
+}
+for (const n of pageNumbers) {
   const entry = book.pages[n];
-  const suffix = entry?.regions.length ? (entry.reviewed ? '已二读' : '初稿') : entry?.note;
-  $('page').add(new Option(`第 ${n} / ${book.pageCount} 页${suffix ? ` · ${suffix}` : ''}`,n));
+  const suffix = entry?.regions.length
+    ? (entry.selectiveReview && book.review ? '定向复核' : entry.recutFrom ? '重框试读' :
+      entry.reviewed ? '已二读' : entry.glyphsReviewed && book.review ? '谱字复核' : '初稿')
+    : entry?.note;
+  const number = isWzz ? `PDF 第 ${n} 页` : `第 ${n} / ${book.pageCount} 页`;
+  $('page').add(new Option(`${number}${suffix ? ` · ${suffix}` : ''}`,n));
 }
 $('scan').onload = () => {
   if (!selected) return;
@@ -308,13 +429,14 @@ $('backup').onchange = async () => {
   try {
     const data = JSON.parse(await file.text());
     if (data?.version !== 'guqin.book.diff/1' || data.sha256 !== book.sha256 ||
-        typeof data.baseline !== 'string' || !/^sqmp-v[1-9]\d*$/.test(data.baseline) ||
-        Number(data.baseline.slice(6)) > Number(baseline.slice(6)) || !Array.isArray(data.changes)) {
+        typeof data.baseline !== 'string' || !data.baseline.startsWith(`${edition}-v`) ||
+        !/^(sqmp|wzz)-v[1-9]\d*$/.test(data.baseline) ||
+        versionOf(data.baseline) > currentVersion || !Array.isArray(data.changes)) {
       throw new Error('谱本、版本或差异格式不符');
     }
     const merged = {...edits};
     const seen = new Set();
-    let count = 0;
+    const imported = [];
     for (const {page: n, id, original, reading: text} of data.changes) {
       const retired = book.pages[n]?.retiredFrames?.[id];
       if (retired) {
@@ -322,34 +444,35 @@ $('backup').onchange = async () => {
         throw new Error(`${id} ${detail}，请先核对旧校订，未导入任何改动`);
       }
       const frame = Number.isInteger(n) && book.pages[n]?.regions.find(r => r.id === id);
-      const version = Number(data.baseline.slice(6));
+      const version = versionOf(data.baseline);
       let prior = frame?.candidate;
-      for (let v = Number(baseline.slice(6)) - 1; v >= Math.max(14, version); v--) {
-        prior = frame?.[`previousV${v}`] ?? (book.pages[n]?.previousBaseline === `sqmp-v${v}` ? frame?.previous : null) ?? prior;
+      for (let v = currentVersion - 1; v >= Math.max(isWzz ? 1 : 14, version); v--) {
+        prior = frame?.[`previousV${v}`] ?? (book.pages[n]?.previousBaseline === `${edition}-v${v}` ? frame?.previous : null) ?? prior;
       }
-      if (version < 14) prior = frame?.previous ?? frame?.candidate;
+      if (!isWzz && version < 14) prior = frame?.previous ?? frame?.candidate;
       if (!frame || seen.has(id) || typeof text !== 'string' || typeof original !== 'string' ||
-          (frame?.addedIn && Number(data.baseline.slice(6)) < frame.addedIn) ||
-          (Number(data.baseline.slice(6)) < 13 && n > 19) ||
+          (frame?.addedIn && version < frame.addedIn) ||
+          (!isWzz && version < 13 && n > 19) ||
           (data.baseline === baseline && original !== frame.candidate) ||
-          (data.baseline !== baseline && Number(data.baseline.slice(6)) >= 12 && original !== prior)) {
+          (data.baseline !== baseline && (isWzz || version >= 12) && original !== prior)) {
         throw new Error(`框号或原读不符：${id}`);
       }
-      const reading = version < 15 ? legacyReading(frame,text) : text;
+      const reading = !isWzz && version < 15 ? legacyReading(frame,text) : text;
       seen.add(id);
       if (Object.hasOwn(edits,id) && edits[id] !== reading) {
         throw new Error(`${id} 与本机校订冲突，未导入任何改动`);
       }
       if (reading !== frame.candidate && !Object.hasOwn(edits,id)) {
         merged[id] = reading;
-        count++;
+        imported.push(frame);
       }
     }
     localStorage.setItem(key, JSON.stringify(merged));
     Object.assign(edits, merged);
+    invalidateMarks(imported);
     renderList();
     choose(selected, true);
-    $('save').textContent = `已恢复 ${count} 条校订`;
+    $('save').textContent = `已恢复 ${imported.length} 条校订`;
   } catch (e) {
     $('save').textContent = `恢复失败：${e.message}`;
   }
@@ -364,17 +487,27 @@ $('export').onclick = () => {
     }
   }
   const data = {version:'guqin.book.diff/1', sha256:book.sha256, baseline, changes};
+  download(data, `${edition}-review.json`);
+};
+$('exportReferences').onclick = () => {
+  const entries = [];
+  for (const [number,{regions}] of Object.entries(book.pages)) {
+    for (const r of regions) {
+      if (confirmed(r)) entries.push({page:Number(number), id:r.id, original:r.candidate, reading:currentText(r)});
+    }
+  }
+  download({version:referenceVersion, sha256:book.sha256, baseline, entries}, `${edition}-references.json`);
+};
+function download(data, filename) {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
-  link.download = 'sqmp-review.json';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-};
+}
 const glyphs = Object.values(book.pages).flatMap(p => p.regions.filter(r => r.kind === '谱字'));
 const byId = new Map(glyphs.map(r => [r.id,r]));
-const currentText = r => edits[r.id] ?? r.candidate;
-const unknown = text => !text.trim() || text.includes('待辨');
-const position = r => `${Number(r.id.slice(1,4))}-${r.id.split('-')[1]}`;
+const position = r => `${Number(r.id.slice(1,4))}-${frameNumber(r)}`;
 let navigating = false;
 
 function navigate() {
@@ -392,6 +525,11 @@ function navigate() {
   const entry = book.pages[n];
   const retired = entry?.retiredFrames?.[hash];
   const target = entry?.regions.find(r => r.id === (retired?.mergedInto ?? hash));
+  if (entry?.recutFrom && !target && match?.[2]) {
+    show(n);
+    $('error').textContent = `${hash} 已停用，第 ${n} 页已重新分框，请按原图重新定位。`;
+    return;
+  }
   if (!entry || (!target && !match[1])) {
     if (!page) show(book.start);
     $('error').textContent = retired ? `${hash} 已停用（空框）` : `找不到位置：${hash}`;
@@ -452,7 +590,7 @@ function card(r) {
   const image = new Image();
   image.onload = () => crop(r, image, canvas);
   image.onerror = () => canvas.replaceWith('谱图加载失败');
-  image.src = `./web/sqmp/${r.id.slice(0,4)}.webp`;
+  image.src = `./web/${edition}/${r.id.slice(0,4)}.webp`;
   return link;
 }
 
@@ -522,7 +660,7 @@ function openIndex({expanded = new Set(), offset = 0} = {}) {
   }
   const entries = [...groups];
   if (pending.length) entries.push([null,pending]);
-  lookup('全书谱字索引', `谱字 ${glyphs.length} 框 · ${groups.size} 种当前读法 · 待辨及未填 ${pending.length} 框。含本机校订，不合并异写。`, true);
+  lookup(isWzz ? '本批谱字索引' : '全书谱字索引', `谱字 ${glyphs.length} 框 · ${groups.size} 种当前读法 · 待辨及未填 ${pending.length} 框。含本机校订，不合并异写。`, true);
   const category = $('category');
   let sections;
   function render() {
@@ -594,7 +732,7 @@ let neighbors;
 function loadNeighbors() {
   return new Promise((resolve,reject) => {
     const script = document.createElement('script');
-    script.src = './web/neighbors.js';
+    script.src = isWzz ? './web/wzz/neighbors.js' : './web/neighbors.js';
     script.onerror = () => reject(new Error('形近索引加载失败，请检查网页资源'));
     script.onload = () => {
       const data = window.bookNeighbors;
