@@ -32,6 +32,9 @@ nav,aside{padding:12px;background:#fffefa}
 #layer .edited{border-color:#448534}
 #layer button:hover,#layer button[aria-pressed=true]{outline:2px solid #0052ad;background:#8ad4ff40;z-index:1}
 #layer.off{display:none}
+#groupOutline{position:absolute;pointer-events:none;outline:2px dashed #287c78;outline-offset:3px;background:#52b4a31a}
+#noteContext{margin:6px 0;line-height:1.9;color:#475c57;overflow-wrap:anywhere}
+#noteContext strong{background:#daebff;color:#004897;padding:2px 3px;border-radius:3px}
 aside{gap:10px;overflow:auto}
 #summary,#detail{font-size:14px}
 #crop{display:block;max-width:100%;max-height:120px;margin:8px auto;background:#f5f3ec}
@@ -120,7 +123,7 @@ header a{color:white;text-underline-offset:4px}
     <strong id="summary"></strong>
     <div id="referenceError" role="alert"></div>
     <section id="detail" hidden>
-      <div id="meta"></div><canvas id="crop"></canvas>
+      <div id="meta"></div><div id="noteContext" hidden></div><canvas id="crop"></canvas>
       <label>编辑释读<textarea id="reading" rows="2"></textarea></label>
       <div id="alternatives" class="row" hidden></div>
       <div id="comparison"></div>
@@ -335,7 +338,7 @@ header a{color:white;text-underline-offset:4px}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v70" data-wzz="wzz-v10">
+<script data-baseline="sqmp-v70" data-wzz="wzz-v16">
 const edition = new URLSearchParams(location.search).get('book') ?? (location.hash ? 'sqmp' : '');
 const isWzz = edition === 'wzz';
 const baseline = isWzz ? document.currentScript.dataset.wzz : document.currentScript.dataset.baseline;
@@ -352,7 +355,7 @@ function loadBook() {
   document.title = `${bookTitle}识别校对`;
   if (isWzz) {
     document.querySelector('header h1').textContent = `${bookTitle} · 识别校对`;
-    document.querySelector('header small').textContent = '雍正二年序刊 · V10 · 144–145 页定向复核';
+    document.querySelector('header small').textContent = '雍正二年序刊 · V16 · 卷一图例校读';
     document.getElementById('openNotes').hidden = true;
     document.getElementById('openIndex').textContent = '本批索引';
     document.getElementById('backIndex').textContent = '返回本批索引';

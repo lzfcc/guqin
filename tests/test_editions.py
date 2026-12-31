@@ -14,6 +14,24 @@ from src.guqin.editions import confirmed, profile, rank
 
 
 class EditionTests(unittest.TestCase):
+    def test_printed_examples_are_separate_from_confirmed_readings(self):
+        from src.guqin.editions import printed_examples
+        info = profile('wzz')
+        rows = list(printed_examples('wzz', info, before=111))
+        self.assertIn(('110-5', '谱字', '反撮'), [row[:3] for row in rows])
+        self.assertNotIn('110-5', [r[0] for r in printed_examples('wzz', info, before=110)])
+        with self.assertRaises(ValueError):
+            list(printed_examples('wzz', dict(info, atlasHash='invalid'), before=111))
+
+    def test_wrapped_note_excludes_unrelated_ink_and_stacks_in_reading_order(self):
+        from src.guqin.editions import frame_crop
+        image = Image.new('L', (10, 12), 0)
+        image.paste(50, (6, 6, 10, 12))
+        image.paste(100, (0, 0, 4, 6))
+        crop = frame_crop(image, dict(box=[0, 0, 10, 12], parts=[[6, 6, 10, 12], [0, 0, 4, 6]]))
+        self.assertEqual(crop.size, (4, 12))
+        self.assertEqual([crop.getpixel((1, y)) for y in (1, 10)], [50, 100])
+
     def test_selective_review_keeps_risks_and_samples_only_clean_agreements(self):
         from scripts.selective_review import select
         rows = {str(i): dict(candidate='勾一') for i in range(12)}

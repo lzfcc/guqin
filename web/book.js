@@ -56,7 +56,9 @@ const currentText = r => edits[r.id] ?? r.candidate;
 // Recut pages have new storage IDs so old edits cannot attach to different glyphs.
 const recutNumbers = new Map();
 for (const entry of Object.values(book.pages)) {
-  if (entry.recutFrom) entry.regions.forEach((r,i) => recutNumbers.set(r.id,i+1));
+  if (entry.recutFrom || (isWzz && entry.retiredFrames)) {
+    entry.regions.forEach((r,i) => recutNumbers.set(r.id,i+1));
+  }
 }
 const frameNumber = r => recutNumbers.get(r.id) ?? r.id.split('-')[1];
 const unknown = text => !text.trim() || text.includes('待辨');
@@ -70,7 +72,14 @@ const confirmable = r => referenceKind(r) && !unknown(currentText(r)) &&
 const confirmed = r => marks.get(r.id) === currentText(r);
 try {
   if (!writable) throw new Error('校订进度不可用');
-  const saved = JSON.parse(localStorage.getItem(referenceKey) ?? '{}');
+  // V14–16 share frame IDs and boundaries. Confirmations still require an exact text match.
+  let rawMarks = localStorage.getItem(referenceKey);
+  if (isWzz && currentVersion <= 16) {
+    for (let v = currentVersion-1; rawMarks === null && v >= 14; v--) {
+      rawMarks = localStorage.getItem(`${referenceVersion}:${book.sha256}:wzz-v${v}`);
+    }
+  }
+  const saved = JSON.parse(rawMarks ?? '{}');
   if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('校例格式不符');
   for (const {regions} of Object.values(book.pages)) {
     for (const r of regions) {
@@ -155,6 +164,7 @@ function matchesFilter(r) {
   if (field === 'previous') return r.added || hasPreviousReading(r);
   if (field === 'pendingReview') return r.auditStatus === '待核' || r.uncertain;
   if (field === 'thisReview') return r.auditStatus && r[`previousV${currentVersion-1}`] !== undefined;
+  if (field === 'actions') return r.kind === '小字' && r.addedIn === 14;
   return !field || r[field]?.length;
 }
 
@@ -212,17 +222,51 @@ function renderList() {
 
 function crop(r, image = $('scan'), canvas = $('crop')) {
   const [w,h] = book.pages[Number(r.id.slice(1,4))].imageSize;
-  const [x,y,x2,y2] = r.box;
-  canvas.width = x2-x;
-  canvas.height = y2-y;
+  const parts = r.parts ?? [r.box];
+  canvas.width = Math.max(...parts.map(([x,,u]) => u-x));
+  canvas.height = parts.reduce((sum,[,y,,v]) => sum+v-y,0);
   if (!image.complete || !image.naturalWidth) return;
   const sx = image.naturalWidth/w, sy = image.naturalHeight/h;
-  canvas.getContext('2d').drawImage(image, x*sx, y*sy, canvas.width*sx, canvas.height*sy,
-    0, 0, canvas.width, canvas.height);
+  let top = 0;
+  for (const [x,y,u,v] of parts) {
+    canvas.getContext('2d').drawImage(image, x*sx, y*sy, (u-x)*sx, (v-y)*sy,
+      Math.floor((canvas.width-(u-x))/2), top, u-x, v-y);
+    top += v-y;
+  }
+}
+
+function showNoteContext(r) {
+  const context = $('noteContext');
+  context.replaceChildren();
+  context.hidden = !r?.group;
+  $('groupOutline')?.remove();
+  if (!r?.group) return;
+  const group = rows.filter(row => row.group === r.group);
+  context.append('整组夹注：');
+  for (const row of group) {
+    const text = currentText(row) || '〔未填〕';
+    if (row !== r) context.append(text);
+    else {
+      const active = document.createElement('strong');
+      active.textContent = text;
+      context.append(active);
+    }
+  }
+  const [w,h] = book.pages[page].imageSize;
+  const left = Math.min(...group.map(row => row.box[0]));
+  const top = Math.min(...group.map(row => row.box[1]));
+  const right = Math.max(...group.map(row => row.box[2]));
+  const bottom = Math.max(...group.map(row => row.box[3]));
+  const outline = document.createElement('div');
+  outline.id = 'groupOutline';
+  Object.assign(outline.style, {left:`${100*left/w}%`, top:`${100*top/h}%`,
+    width:`${100*(right-left)/w}%`, height:`${100*(bottom-top)/h}%`});
+  $('layer').prepend(outline);
 }
 
 function choose(r, locate = false) {
   selected = r;
+  showNoteContext(r);
   const hash = r ? `#${r.id}` : `#page-${page}`;
   if (!navigating && location.hash !== hash) history.replaceState(null, '', hash);
   $('detail').hidden = !r;
@@ -264,7 +308,8 @@ function choose(r, locate = false) {
   $('comparison').textContent = [
     r.added && '新增框',
     r.confirmedReading && '沿用手校',
-    r.auditStatus && `${r.auditStatus} · ${r.auditField}　盲读：${r.blind}　对照：${r.comparisonReading}`,
+    r.auditStatus && (r.kind === '小字' ? '小字校读 · 未经琴人确认' :
+      `${r.auditStatus} · ${r.auditField}　盲读：${r.blind}　对照：${r.comparisonReading}`),
     r.contrasts?.length && `参考：${r.contrasts.join('、')}`,
     r.classifierAlerts?.length && `分类器提示：${r.classifierAlerts.join('、')}`,
     hasPreviousReading(r) && `初稿：${legacyReading(r,r.previous)}`,
@@ -295,9 +340,8 @@ function show(n) {
   rows = book.pages[n]?.regions ?? [];
   $('tools').hidden = $('hint').hidden = $('toggle').disabled = !rows.length;
   $('layer').replaceChildren();
-  for (const r of rows) {
+  for (const r of rows) for (const [x,y,x2,y2] of r.parts ?? [r.box]) {
     const [w,h] = book.pages[n].imageSize;
-    const [x,y,x2,y2] = r.box;
     const box = document.createElement('button');
     box.dataset.id = r.id;
     box.classList.toggle('low', r.confidence === '低');
@@ -325,7 +369,8 @@ function save() {
   invalidateMarks([selected]);
   updateReferences(selected);
   $('reset').disabled = !changed;
-  $('layer').querySelector('[aria-pressed=true]').classList.toggle('edited',changed);
+  showNoteContext(selected);
+  for (const part of $('layer').querySelectorAll('[aria-pressed=true]')) part.classList.toggle('edited',changed);
   label($('list').querySelector('[aria-pressed=true]'), selected);
   summary();
   if (writable) {
@@ -377,7 +422,10 @@ $('related').onclick = () => {
 
 if (book.review) {
   $('filter').add(new Option('本轮待核','pendingReview'));
-  $('filter').add(new Option('本轮改读','thisReview'));
+  if (isWzz && currentVersion >= 14) {
+    $('filter').add(new Option('V14 重框','actions'));
+  }
+  if (baseline !== 'wzz-v14' && baseline !== 'wzz-v15') $('filter').add(new Option('本轮改读','thisReview'));
   $('filter').add(new Option('分类器备读','classifierAlerts'));
 }
 for (const n of pageNumbers) {

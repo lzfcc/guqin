@@ -19,6 +19,7 @@ from PIL import Image
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.guqin.visual_index import vectors
+from src.guqin.editions import frame_crop
 from scripts.book_rules import CHECKS, PATTERNS, HOOK, risks
 
 
@@ -111,7 +112,7 @@ def rescore(book, root, pages, evidence, audit, *, targets=None):
                     continue
                 k = row['id']
                 if targets is not None and k not in targets:
-                    groups[row['kind']].append((n, row, vectors(image.crop(row['box'])), []))
+                    groups[row['kind']].append((n, row, vectors(frame_crop(image, row)), []))
                     continue
                 if k not in evidence:
                     raise ValueError(f'{k} 无证据记录，缺失历史须显式标记为空对象')
@@ -124,7 +125,7 @@ def rescore(book, root, pages, evidence, audit, *, targets=None):
                         continue
                     if any(PATTERNS[name].search(t) for t in [row['candidate'], *row.get('alternatives', [])]):
                         hits.append(name)
-                groups[row['kind']].append((n, row, vectors(image.crop(row['box'])), hits))
+                groups[row['kind']].append((n, row, vectors(frame_crop(image, row)), hits))
 
     with audit.open('x', encoding='utf-8-sig', newline='') as stream:
         writer = csv.writer(stream, delimiter='\t')
@@ -189,7 +190,7 @@ def score_book(book, root):
                 raise ValueError(f'第 {number} 页原图尺寸不符')
             for row in page['regions']:
                 label = row['candidate'].translate(str.maketrans('踢', '剔', '·？? '))
-                crop = image.crop(row['box'])
+                crop = frame_crop(image, row)
                 if row['kind'] == '圈记' and crop.convert('L').getextrema()[0] >= 150:
                     # No ink at the visual index threshold: neither give nor receive votes.
                     if not row.get('confirmedReading'):

@@ -38,19 +38,19 @@ def targets(pages, root, first):
                 if key in seen or not (0 <= x < u <= im.width and 0 <= y < v <= im.height):
                     raise ValueError(f'重复或越界：{key}')
                 seen.add(key)
-                groups[row['kind']][key] = im.crop(row['box'])
+                groups[row['kind']][key] = editions.frame_crop(im, row)
     return groups
 
 
-def render(out, name, targets, ids, labels, matrix, hashes, crop, font):
+def render(out, name, targets, ids, labels, matrix, hashes, crop, font, *, limit=3):
     images = list(targets.values())
     matches = editions.rank(np.stack([vi.vectors(im) for im in images]), matrix,
-                            [editions.pixels(im) for im in images], hashes)
+                            [editions.pixels(im) for im in images], hashes, limit=limit)
     results = {}
     for i, (key, indices) in enumerate(zip(targets, matches, strict=True)):
         line = i % 5
         if not line:
-            sheet = Image.new('RGB', (640, 180 * min(5, len(images)-i)), 'white')
+            sheet = Image.new('RGB', (160 * (limit+1), 180 * min(5, len(images)-i)), 'white')
             filename = f'{name}-{i//5+1:03}.png'
         guide.cell(sheet, 0, line, images[i], key, font)
         refs = []
@@ -88,6 +88,9 @@ def build(pages_path, root, out, book, first, style, references=None, *, frozen=
                                       excluded=excluded))
         banks[name] = (rows, len(labels))
 
+    if config.get('atlasHash'):
+        banks[f'{book}-print'] = (list(editions.printed_examples(book, config, before=first)), None)
+
     out.mkdir(parents=True, exist_ok=False)
     font = (ImageFont.truetype('msyh.ttc', 15) if Path(r'C:\Windows\Fonts\msyh.ttc').exists()
             else ImageFont.load_default(size=15))
@@ -95,7 +98,12 @@ def build(pages_path, root, out, book, first, style, references=None, *, frozen=
                     profile=config, banks={})
     for name, (rows, total) in banks.items():
         results = {}
-        evidence['banks'][name] = dict(confirmed=total, eligible=len(rows), results=results)
+        bank = dict(eligible=len(rows), results=results)
+        if total is not None:
+            bank['confirmed'] = total
+        else:
+            bank['atlasHash'] = config['atlasHash']
+        evidence['banks'][name] = bank
         for kind, targets_by_id in queries.items():
             crops = {k: im for k, category, _, im in rows if category == kind}
             if not crops:
@@ -103,7 +111,8 @@ def build(pages_path, root, out, book, first, style, references=None, *, frozen=
             labels = [text for _, category, text, _ in rows if category == kind]
             results.update(render(out, f'{name}-{kind}', targets_by_id, list(crops), labels,
                                   np.stack([vi.vectors(im) for im in crops.values()]),
-                                  [editions.pixels(im) for im in crops.values()], crops.__getitem__, font))
+                                  [editions.pixels(im) for im in crops.values()], crops.__getitem__, font,
+                                  limit=6 if total is None else 3))
     if style == 'twg' and queries.get('谱字'):
         library = vi.ROOT / 'output' / 'library'
         index, _ = guide.prepare(library, vi.ARCHIVE)

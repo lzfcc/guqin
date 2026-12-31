@@ -1,5 +1,7 @@
 # 琴谱识别校对
 
+[离线指法辨读笔记](data/knowledge/techniques.md) · [右手八法与构形](docs/guqin.md#构形判读依据指法位置与省略) · [灵弦指法大全（在线）](https://lingxian.app/zhifa)
+
 ## [在线校对](https://lzfcc.github.io/guqin/)与本机校对
 
 [首页](index.html)选择谱本，旧的无书名框号和索引链接仍指向《神奇秘谱》。本机修改及差异文件按谱本隔离。离线打开前运行 `node .\scripts\book_offline.mjs` 生成两书的本机数据。
@@ -14,7 +16,13 @@ uv run --python 3.12 .\scripts\book_guide.py .\output\runs\新批\初读\result.
 
 [五知斋琴谱](index.html?book=wzz)（雍正二年序刊）仅收《洞天春晓》PDF 第 134–143 页。[V2](data/baselines/wzz-v2.json) 对照天闻阁及本谱原图复读谱字，相对 [V1](data/baselines/wzz-v1.json) 改判 112 框，只有 134-13、62、169、216 是琴人明确校读；134-10 暂读托六，备十托六。夹注仍为初读，未作整批独立盲读。用「二读改判」筛选差异。左右半页分别校斜，坐标对应校正图而不是原 PDF；页内保存旋转参数。形近索引仅取本批，使用 `python .\scripts\book_neighbors.py --book wzz` 重建。
 
-当前加载 [五知斋 V10](data/baselines/wzz-v10.json)。[144 页](index.html?book=wzz#page-144) 81 个谱字盲读，31 个[定向复核](data/audits/wzz-v8.json)，14 框手校。[145 页](index.html?book=wzz#page-145) 97 个谱字盲读，38 个[定向复核](data/audits/wzz-v9.json)，12 个改读建议中 11 个获认可，10 框保留大四七绰挑五。另有[5 框补校](data/audits/wzz-v10.json)，合计 17 框明确确认，其余未改框不视为已校。两页新编号从 1001 开始，不自动套用重框前的校订。确认与待考标记按版本隔离。
+当前加载 [五知斋 V16](data/baselines/wzz-v16.json)。[本轮校读](data/audits/wzz-v16.json)据卷一改「反撮」一处，类推「放慢」两处、「放緩」一处，非手校。[本版指法图例](data/knowledge/books/wzz.md)收录主表 105 个字头；`book_guide.py` 单列 `wzz-print` 对照卷，最多展示六例，不混入手校池。
+
+[243 组夹注](data/audits/wzz-v15.json)用首个动作的 ID 作为同栏连续小字的 `group`。选中成员时，虚线圈出整组，右侧按原读序展示整句并突出当前动作。外框只用于定位，不插入新记录，不参与校订、确认或导出。V14 以来的原框沿用，本机确认只随相同读法保留。
+
+继 [V11](data/audits/wzz-v11.json)、[V12](data/audits/wzz-v12.json)、[V13](data/audits/wzz-v13.json) 按[卷一指法](data/knowledge/books/wzz.md)校读小字后，134–145 页按动作[重新分框](data/audits/wzz-v14.json)，小字从 1,285 框整理为 1,138 框。用「V14 重框」查看新框。双排转行时一个动作可对应多个高亮片段，按读序拼接为一张裁图、一次校订。页内序号按新读序显示，旧链接定位到首个关联动作，已停用框的本机改读不自动迁移。谱字、琴人手校不变，重框不等于读法已确认。
+
+[144 页](index.html?book=wzz#page-144) 81 个谱字盲读，31 个[定向复核](data/audits/wzz-v8.json)，14 框手校。[145 页](index.html?book=wzz#page-145) 97 个谱字盲读，38 个[定向复核](data/audits/wzz-v9.json)，12 个改读建议中 11 个获认可，10 框保留大四七绰挑五。另有[5 框补校](data/audits/wzz-v10.json)，合计 17 框明确确认，其余未改框不视为已校。两页新编号从 1001 开始，不自动套用重框前的校订。确认与待考标记按版本隔离。
 
 第 144、145 页按原谱顺序从 1 显示页内框号，排序和筛选不改变编号。重框前的旧校订不能套用到新字上，因此链接和导出仍使用从 1001 开始的内部编号；悬停在详情框号上可查看内部编号。
 

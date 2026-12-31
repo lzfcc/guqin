@@ -13,6 +13,20 @@ from .pages import REFERENCE_KINDS
 BOOKS = vi.ROOT / 'data' / 'knowledge' / 'books'
 
 
+def frame_crop(image, row):
+    """Stack wrapped notation in reading order without adjacent actions."""
+    if not row.get('parts'):
+        return image.crop(row['box'])
+    pieces = [image.crop(box) for box in row['parts']]
+    width = max(piece.width for piece in pieces)
+    result = Image.new(image.mode, (width, sum(piece.height for piece in pieces)), 'white')
+    y = 0
+    for piece in pieces:
+        result.paste(piece, ((width - piece.width) // 2, y))
+        y += piece.height
+    return result
+
+
 def profile(name):
     if not re.fullmatch('[a-z][a-z0-9-]*', name):
         raise ValueError(f'无效谱本代号：{name}')
@@ -28,6 +42,26 @@ def profile(name):
         rules = json.loads((BOOKS.parent / data['checks']).read_bytes())
         data['prompts'] = [rule['prompt'] for rule in rules.values() if rule.get('prompt')]
     return data
+
+
+def printed_examples(name, info, *, before):
+    """Read the edition's printed legend, never a source of human confirmations."""
+    index = BOOKS / f'{name}-atlas.json'
+    image = index.with_suffix('.webp')
+    if vi.digest(index) != info['atlasHash']:
+        raise ValueError('指法图例索引摘要不符')
+    atlas = json.loads(index.read_bytes())
+    if vi.digest(image) != atlas['sha256']:
+        raise ValueError('指法图版摘要不符')
+    w, h = atlas['cell']
+    with Image.open(image) as sheet:
+        for i, item in enumerate(atlas['items']):
+            page = int(item['id'].split('-')[0])
+            if page >= before:
+                continue
+            row, col = divmod(i, sheet.width // w)
+            crop = sheet.crop((col*w, row*h, (col+1)*w, (row+1)*h))
+            yield item['id'], item['kind'], item['label'], crop
 
 
 def usable(text):
@@ -66,8 +100,8 @@ def pixels(image):
     return hashlib.sha256(str(mask.size).encode() + mask.tobytes()).digest()
 
 
-def rank(queries, matrix, query_pixels, bank_pixels):
-    """Top three crops, never using candidate labels to rank or break ties."""
+def rank(queries, matrix, query_pixels, bank_pixels, *, limit=3):
+    """Rank crops without using candidate labels to order or break ties."""
     for start in range(0, len(queries), 128):
         part = queries[start:start+128]
         scores = .65 * (part[:, 0] @ matrix[:, 0].T) + .35 * (part[:, 1] @ matrix[:, 1].T)
@@ -76,7 +110,7 @@ def rank(queries, matrix, query_pixels, bank_pixels):
             for index in np.argsort(-row, kind='stable'):
                 if bank_pixels[index] != query_pixels[j]:
                     best.append(int(index))
-                    if len(best) == 3:
+                    if len(best) == limit:
                         break
             yield best
 
@@ -123,4 +157,4 @@ def examples(name, book, labels, *, before=None, excluded=()):
                 image = image.resize(page['imageSize'])
             for row in rows:
                 key = row['id']
-                yield key, row['kind'], labels[key], image.crop(row['box'])
+                yield key, row['kind'], labels[key], frame_crop(image, row)

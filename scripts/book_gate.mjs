@@ -196,6 +196,133 @@ export function validateConfirmation(book, original, audit) {
   requireEvidence(isDeepStrictEqual(book,expected), '待核校文或其他框与确认清单不符');
 }
 
+export function validateNotes(book, original, audit, atlas = []) {
+  const expected = structuredClone(original);
+  expected.review = book.review;
+  const pending = new Set(Object.keys(audit.rows));
+  requireEvidence(pending.size > 0, '缺小字校读清单');
+  for (const [n,page] of Object.entries(expected.pages)) {
+    for (const [i,r] of page.regions.entries()) {
+      if (!pending.delete(r.id)) continue;
+      const {original:old,reading,reason,sourcePage,refs,mode} = audit.rows[r.id];
+      const printed = audit.version === 'guqin.print-review/1';
+      if (printed) {
+        const plates = refs.map(id => atlas.find(item => item.id === id));
+        requireEvidence(plates.length && plates.every(Boolean) &&
+          refs[0].startsWith(`${sourcePage}-`) &&
+          (mode === 'direct' ? plates[0].label === reading && plates[0].kind === r.kind :
+            mode === 'analogy' && r.kind === '小字' && new Set(refs).size >= 2),
+          `${r.id} 指法原例或类推依据不符`);
+      }
+      requireEvidence((r.kind === '小字' || (printed && r.kind === '谱字' && !r.classifierAlerts?.length)) &&
+        !r.confirmedReading && !r.reviewed &&
+        old === r.candidate && reading !== old && typeof reading === 'string' &&
+        /^[\p{Script=Han}〇]+$/u.test(reading) && Number.isInteger(sourcePage) && sourcePage > 0 &&
+        typeof reason === 'string' && reason.trim().length >= 5, `${r.id} 原读、校文或依据不符`);
+      const {confidence,confidenceScore:score} = book.pages[n].regions[i];
+      requireEvidence(Number.isFinite(score) && score >= 0 && score < 2/3 &&
+        confidence === (score < 1/3 ? '低' : '中') && (!r.uncertain || confidence === '低'),
+        `${r.id} 分数或疑标异常`);
+      r[`previousV${audit.base.split('-v')[1]}`] = old;
+      r.previous ??= old;
+      Object.assign(r,{candidate:reading,basis:reason,auditStatus:'改判',confidence,confidenceScore:score});
+    }
+  }
+  requireEvidence(!pending.size && isDeepStrictEqual(book,expected), '校读清单漏项或存在其他改动');
+}
+
+function bounds(boxes) {
+  return [0,1,2,3].map(i => (i < 2 ? Math.min : Math.max)(...boxes.map(box => box[i])));
+}
+
+export function validateActions(book, original, audit) {
+  const expected = structuredClone(original);
+  expected.review = book.review;
+  const version = Number(audit.base.split('-v')[1]) + 1;
+  const used = new Set();
+  const ids = new Set(Object.values(original.pages).flatMap(p =>
+    [...p.regions.map(r => r.id), ...Object.keys(p.retiredFrames ?? {})]));
+  requireEvidence(audit.groups.length, '缺动作分框记录');
+  for (const {page,order,outputs,cuts = {}} of audit.groups) {
+    const target = expected.pages[page];
+    const indices = order.map(id => target.regions.findIndex(r => r.id === id));
+    const start = Math.min(...indices);
+    requireEvidence(order.length && outputs.length && start >= 0 &&
+      new Set(order).size === order.length && Math.max(...indices) === start + order.length - 1,
+      `第 ${page} 页小字不连续或重复`);
+    const source = indices.map(i => target.regions[i]);
+    const column = source[0].column;
+    for (const r of source) {
+      requireEvidence(!used.has(r.id) && r.kind === '小字' && r.column === column &&
+        !r.confirmedReading && !r.reviewed && !r.parts, `${r.id} 不可重框`);
+      used.add(r.id);
+    }
+    const result = outputs.map(id => book.pages[page].regions.find(r => r.id === id));
+    requireEvidence(result.every(Boolean) && source.map(r => r.candidate).join('') ===
+      result.map(r => r.candidate).join(''), `第 ${page} 页动作重框不得改读`);
+    const pending = new Set(Object.keys(cuts));
+    let i = 0, offset = 0;
+    for (const r of result) {
+      if (!offset && r.id === source[i]?.id) {
+        requireEvidence(isDeepStrictEqual(r,source[i++]), `${r.id} 原框被修改`);
+        continue;
+      }
+      requireEvidence(!ids.has(r.id) && new RegExp(`^p${String(page).padStart(3,'0')}-[1-9]\\d*$`).test(r.id) &&
+        r.kind === '小字' && r.column === column && r.addedIn === version &&
+        r.candidate && r.basis && r.confidence === '低' && Number.isFinite(r.confidenceScore) &&
+        r.confidenceScore >= 0 && r.confidenceScore < 1/3 &&
+        Object.keys(r).every(k => ['id','kind','column','box','parts','candidate','addedIn','confidence',
+          'confidenceScore','basis','uncertain'].includes(k)), `${r.id} 新框身份或状态异常`);
+      ids.add(r.id);
+      used.add(r.id);
+      const parts = [];
+      let remaining = r.candidate.length;
+      while (remaining) {
+        const old = source[i];
+        const [x,y,u,v] = old.box;
+        const size = Math.min(remaining,old.candidate.length-offset);
+        const split = offset+size < old.candidate.length;
+        if (split) requireEvidence(!offset && pending.delete(old.id) && Number.isInteger(cuts[old.id]) &&
+          y < cuts[old.id] && cuts[old.id] < v, `${old.id} 切点无效`);
+        requireEvidence(!old.uncertain || r.uncertain, `${old.id} 疑标丢失`);
+        const piece = [x,offset ? cuts[old.id] : y,u,split ? cuts[old.id] : v];
+        const last = parts.at(-1);
+        if (last && Math.abs(x-last[0]) < 30 && Math.abs(piece[1]-last[3]) < 28) {
+          parts[parts.length-1] = bounds([last,piece]);
+        } else parts.push(piece);
+        target.retiredFrames ??= {};
+        target.retiredFrames[old.id] ??= {original:old,mergedInto:r.id};
+        remaining -= size;
+        offset = split ? size : 0;
+        if (!split) i++;
+      }
+      requireEvidence(same(bounds(parts),r.box) && same(parts.length > 1 ? parts : undefined,r.parts),
+        `${r.id} 动作边界不符`);
+    }
+    requireEvidence(!pending.size && i === source.length, '未使用的切点或旧框');
+    target.regions.splice(start,order.length,...result);
+  }
+  requireEvidence(isDeepStrictEqual(book,expected), '动作重框以外的数据变化');
+}
+
+export function validateNoteGroups(book, original, audit) {
+  const expected = structuredClone(original);
+  expected.review = book.review;
+  requireEvidence(audit.groups.length, '缺夹注分组清单');
+  for (const [first,last] of audit.groups) {
+    const rows = expected.pages[Number(first.slice(1,4))]?.regions ?? [];
+    const start = rows.findIndex(r => r.id === first);
+    const end = rows.findIndex(r => r.id === last);
+    requireEvidence(start >= 0 && end > start, `${first} 夹注范围无效`);
+    for (const r of rows.slice(start,end+1)) {
+      requireEvidence(r.kind === '小字' && r.column === rows[start].column && !r.group,
+        `${r.id} 夹注跨栏、重复或包含非小字`);
+      r.group = first;
+    }
+  }
+  requireEvidence(isDeepStrictEqual(book,expected), '夹注分组以外的数据变化');
+}
+
 export function checkBook(edition, baseline, book) {
   const config = json(`data/knowledge/books/${edition}.json`);
   requireEvidence(config.baseline === baseline && config.sha256 === book.sha256, `${edition} 档案与首页不一致`);
@@ -222,6 +349,34 @@ export function checkBook(edition, baseline, book) {
     '复核证据摘要不符');
   requireEvidence(audit.base === `${edition}-v${Number(baseline.split('-v')[1])-1}`, '复核来源版本错误');
   const base = read(`data/baselines/${audit.base}.json`);
+  if (['guqin.note-review/1','guqin.note-actions/1','guqin.note-groups/1','guqin.print-review/1'].includes(audit.version)) {
+    requireEvidence(digest(base) === audit.baseHash &&
+      digest(read(`data/baselines/${baseline}.json`)) === config.baselineHash, '小字校读基线摘要不符');
+    const prior = JSON.parse(base);
+    requireEvidence(digest(read(`data/audits/${audit.base}.json`)) === prior.review, '前版审计摘要不符');
+    if (audit.version === 'guqin.print-review/1') {
+      const prefix = `data/knowledge/books/${edition}-atlas`;
+      const atlas = json(`${prefix}.json`);
+      requireEvidence(config.atlasHash === audit.atlasHash && digest(read(`${prefix}.json`)) === audit.atlasHash &&
+        digest(read(`${prefix}.webp`)) === atlas.sha256, '指法图例摘要不符');
+      validateNotes(book,prior,audit,atlas.items);
+      console.log(`${baseline}：原书图例校读 ${Object.keys(audit.rows).length} 框，非手校`);
+      return;
+    }
+    if (audit.version === 'guqin.note-groups/1') {
+      validateNoteGroups(book,prior,audit);
+      console.log(`${baseline}：夹注 ${audit.groups.length} 组，原框、读序和校文不变`);
+      return;
+    }
+    if (audit.version === 'guqin.note-actions/1') {
+      validateActions(book,prior,audit);
+      console.log(`${baseline}：小字动作重框 ${audit.groups.length} 组，非手校`);
+      return;
+    }
+    validateNotes(book,prior,audit);
+    console.log(`${baseline}：小字改读 ${Object.keys(audit.rows).length} 框，非手校`);
+    return;
+  }
   if (audit.version === 'guqin.pending-confirmation/1') {
     requireEvidence(digest(base) === audit.baseHash &&
       digest(read(`data/baselines/${baseline}.json`)) === config.baselineHash, '确认基线摘要不符');
