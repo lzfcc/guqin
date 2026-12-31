@@ -72,9 +72,9 @@ const confirmable = r => referenceKind(r) && !unknown(currentText(r)) &&
 const confirmed = r => marks.get(r.id) === currentText(r);
 try {
   if (!writable) throw new Error('校订进度不可用');
-  // V14–16 share frame IDs and boundaries. Confirmations still require an exact text match.
+  // Recut frames get fresh IDs. Carry marks only for surviving IDs and matching readings.
   let rawMarks = localStorage.getItem(referenceKey);
-  if (isWzz && currentVersion <= 16) {
+  if (isWzz && currentVersion <= 18) {
     for (let v = currentVersion-1; rawMarks === null && v >= 14; v--) {
       rawMarks = localStorage.getItem(`${referenceVersion}:${book.sha256}:wzz-v${v}`);
     }
@@ -163,7 +163,7 @@ function matchesFilter(r) {
   if (grade && (grade === '中' ? r.confidence === '高' : r.confidence !== grade)) return false;
   if (field === 'previous') return r.added || hasPreviousReading(r);
   if (field === 'pendingReview') return r.auditStatus === '待核' || r.uncertain;
-  if (field === 'thisReview') return r.auditStatus && r[`previousV${currentVersion-1}`] !== undefined;
+  if (field === 'thisReview') return r.auditStatus && r.auditStatus !== '重框' && r[`previousV${currentVersion-1}`] !== undefined;
   if (field === 'actions') return r.kind === '小字' && r.addedIn === 14;
   return !field || r[field]?.length;
 }
@@ -264,8 +264,42 @@ function showNoteContext(r) {
   $('layer').prepend(outline);
 }
 
+const catalog = scoreCatalog(edition,book.pages);
+const pieceMenu = $('piece'), sectionMenu = $('section');
+pieceMenu.add(new Option('选择曲目',''));
+pieceMenu.options[0].disabled = true;
+let volumeGroup;
+for (const piece of catalog.pieces) {
+  if (volumeGroup?.label !== piece.volume) {
+    volumeGroup = document.createElement('optgroup');
+    volumeGroup.label = piece.volume;
+    pieceMenu.append(volumeGroup);
+  }
+  volumeGroup.append(new Option(`${piece.title} · 第 ${piece.page} 页起`,piece.id));
+}
+let activePiece;
+function syncCatalog(r) {
+  const {piece,section} = catalog.locations.get(r?.id ?? rows[0]?.id) ?? {};
+  pieceMenu.value = piece?.id ?? '';
+  if (activePiece !== piece || !sectionMenu.length) {
+    activePiece = piece;
+    sectionMenu.replaceChildren(new Option(piece ? '曲首' : '选择段落',''));
+    for (const part of piece?.sections ?? []) {
+      sectionMenu.add(new Option(`${part.title} · 第 ${part.page} 页起`,part.id));
+    }
+    sectionMenu.disabled = !piece;
+  }
+  sectionMenu.value = section?.id ?? '';
+}
+pieceMenu.onchange = sectionMenu.onchange = event => {
+  const id = event.target.value || activePiece.id;
+  if (location.hash === `#${id}`) navigate();
+  else location.hash = id;
+};
+
 function choose(r, locate = false) {
   selected = r;
+  syncCatalog(r);
   showNoteContext(r);
   const hash = r ? `#${r.id}` : `#page-${page}`;
   if (!navigating && location.hash !== hash) history.replaceState(null, '', hash);

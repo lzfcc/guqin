@@ -16,7 +16,11 @@ uv run --python 3.12 .\scripts\book_guide.py .\output\runs\新批\初读\result.
 
 [五知斋琴谱](index.html?book=wzz)（雍正二年序刊）仅收《洞天春晓》PDF 第 134–143 页。[V2](data/baselines/wzz-v2.json) 对照天闻阁及本谱原图复读谱字，相对 [V1](data/baselines/wzz-v1.json) 改判 112 框，只有 134-13、62、169、216 是琴人明确校读；134-10 暂读托六，备十托六。夹注仍为初读，未作整批独立盲读。用「二读改判」筛选差异。左右半页分别校斜，坐标对应校正图而不是原 PDF；页内保存旋转参数。形近索引仅取本批，使用 `python .\scripts\book_neighbors.py --book wzz` 重建。
 
-当前加载 [五知斋 V16](data/baselines/wzz-v16.json)。[本轮校读](data/audits/wzz-v16.json)据卷一改「反撮」一处，类推「放慢」两处、「放緩」一处，非手校。[本版指法图例](data/knowledge/books/wzz.md)收录主表 105 个字头；`book_guide.py` 单列 `wzz-print` 对照卷，最多展示六例，不混入手校池。
+两书均可在页码上方按卷选曲、按段名跳转。曲名菜单含调意、开指，段落菜单取已录入的段题和段内标记，并非重新考定的分段。按原谱框序同步当前位置，同页多曲分别定位，不受置信度排序影响。五知斋当前覆盖《洞天春曉》其一至其十六的已录部分。
+
+当前加载 [五知斋 V18](data/baselines/wzz-v18.json)。[第 134 页复查](data/audits/wzz-v18.json)将两处跨排夹注重分为「下外｜略猱」「下十｜就上九」，略猱暂读。[V17 小字复查](data/audits/wzz-v17.json)改读 38 框，另有 3 框仅调整边界，含五组「分開｜次逗」。保留页内序号，改界框使用新 ID，旧链接可定位，旧校订不自动套用。均非手校。
+
+[V16 校读](data/audits/wzz-v16.json)据卷一改「反撮」一处，类推「放慢」两处、「放緩」一处，非手校。[本版指法图例](data/knowledge/books/wzz.md)收录主表 105 个字头；`book_guide.py` 单列 `wzz-print` 对照卷，最多展示六例，不混入手校池。
 
 [243 组夹注](data/audits/wzz-v15.json)用首个动作的 ID 作为同栏连续小字的 `group`。选中成员时，虚线圈出整组，右侧按原读序展示整句并突出当前动作。外框只用于定位，不插入新记录，不参与校订、确认或导出。V14 以来的原框沿用，本机确认只随相同读法保留。
 

@@ -196,9 +196,42 @@ export function validateConfirmation(book, original, audit) {
   requireEvidence(isDeepStrictEqual(book,expected), '待核校文或其他框与确认清单不符');
 }
 
+function moveNoteModifiers(pages, audit) {
+  const moved = new Set();
+  for (const {page,first,cut,ids} of audit.moves ?? []) {
+    const q = pages[page];
+    const index = q.regions.findIndex(r => r.id === first);
+    const a = q.regions[index], b = q.regions[index+1];
+    requireEvidence(a && b && a.group && a.group === b.group && a.column === b.column &&
+      [a,b].every(r => r.kind === '小字' && !r.parts && !r.confirmedReading && !r.reviewed && !moved.has(r.id)) &&
+      Number.isInteger(cut) && a.box[1] < cut && cut < a.box[3] &&
+      ids.length === 2 && ids[0] !== ids[1] && ids.every(id => id.startsWith(first.split('-')[0] + '-') &&
+        /^p\d{3}-[1-9]\d*$/.test(id) && !q.regions.some(r => r.id === id) &&
+        !q.retiredFrames?.[id] && Object.hasOwn(audit.rows,id)), `${first} 夹注切点或框号无效`);
+    q.retiredFrames ??= {};
+    for (const [i,r] of [a,b].entries()) {
+      for (const entry of Object.values(q.retiredFrames)) {
+        if (entry.mergedInto === r.id) entry.mergedInto = ids[i];
+      }
+      q.retiredFrames[r.id] = {original:structuredClone(r),mergedInto:ids[i]};
+      r.id = ids[i];
+      r.addedIn = Number(audit.base.split('-v')[1])+1;
+      moved.add(r.id);
+    }
+    for (const r of q.regions) if (r.group === first) r.group = ids[0];
+    const [x,,u,v] = a.box;
+    a.box[3] = cut;
+    b.parts = [[x,cut,u,v],b.box];
+    b.box = bounds(b.parts);
+    if (a.uncertain) b.uncertain = true;
+  }
+  return moved;
+}
+
 export function validateNotes(book, original, audit, atlas = []) {
   const expected = structuredClone(original);
   expected.review = book.review;
+  const moved = audit.version === 'guqin.print-review/1' ? moveNoteModifiers(expected.pages,audit) : new Set();
   const pending = new Set(Object.keys(audit.rows));
   requireEvidence(pending.size > 0, '缺小字校读清单');
   for (const [n,page] of Object.entries(expected.pages)) {
@@ -216,16 +249,17 @@ export function validateNotes(book, original, audit, atlas = []) {
       }
       requireEvidence((r.kind === '小字' || (printed && r.kind === '谱字' && !r.classifierAlerts?.length)) &&
         !r.confirmedReading && !r.reviewed &&
-        old === r.candidate && reading !== old && typeof reading === 'string' &&
+        old === r.candidate && (reading !== old || moved.has(r.id)) && typeof reading === 'string' &&
         /^[\p{Script=Han}〇]+$/u.test(reading) && Number.isInteger(sourcePage) && sourcePage > 0 &&
         typeof reason === 'string' && reason.trim().length >= 5, `${r.id} 原读、校文或依据不符`);
+      if (printed && audit.rows[r.id].pending === true) r.uncertain = true;
       const {confidence,confidenceScore:score} = book.pages[n].regions[i];
       requireEvidence(Number.isFinite(score) && score >= 0 && score < 2/3 &&
         confidence === (score < 1/3 ? '低' : '中') && (!r.uncertain || confidence === '低'),
         `${r.id} 分数或疑标异常`);
       r[`previousV${audit.base.split('-v')[1]}`] = old;
       r.previous ??= old;
-      Object.assign(r,{candidate:reading,basis:reason,auditStatus:'改判',confidence,confidenceScore:score});
+      Object.assign(r,{candidate:reading,basis:reason,auditStatus:reading === old ? '重框' : '改判',confidence,confidenceScore:score});
     }
   }
   requireEvidence(!pending.size && isDeepStrictEqual(book,expected), '校读清单漏项或存在其他改动');

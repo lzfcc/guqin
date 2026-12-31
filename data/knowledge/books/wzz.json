@@ -1,9 +1,9 @@
 {
-  "baseline": "wzz-v16",
+  "baseline": "wzz-v18",
   "atlasHash": "1aaec24a89361d25eac9671c3f7fb9eb2d08069c4c567969e067c6b852bec881",
   "requireReview": true,
-  "baselineHash": "9d90180015af603d7eee9877d001c5c468b76b5d795b30aa96597f5c93533cfc",
-  "review": "1f32fc140be68d3ee23c591a7804c9c8d885b51ca9c9742eb9b5e25c84051917",
+  "baselineHash": "a0fd2b6b6aa776de83540609d2a9a8a1a75f264c4bfe4495a31b4dad38ce369e",
+  "review": "963906bddaa066fd9149f4dff7a17a80919fae1bde60c49a3eeee60a7ddb166d",
   "sha256": "0110165db642601ed096d56b592c974f7bab7a5ae996b1618490e1848032c70a",
   "rules": "wzz.md",
   "publicImages": {

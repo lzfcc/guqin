@@ -1,6 +1,37 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
 import {validateReview, validateRecut, validateSelective, validateConfirmation, validateNotes, validateActions, validateNoteGroups} from '../scripts/book_gate.mjs';
+
+test('score navigation follows printed order across shared pages and recut frame IDs', () => {
+  const read = path => readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  const build = runInNewContext(read('web/catalog.js')+'\nscoreCatalog');
+  for (const name of ['sqmp','wzz']) {
+    const {baseline} = JSON.parse(read(`data/knowledge/books/${name}.json`));
+    const data = JSON.parse(read(`data/baselines/${baseline}.json`));
+    const {pieces,locations} = build(name,data.pages);
+    const at = id => locations.get(id);
+    if (name === 'sqmp') {
+      assert.equal(at('p012-65').piece.title,'遯世操');
+      assert.equal(at('p012-135').piece.title,'廣陵散');
+      assert.equal(at('p016-145').section.title,'正聲');
+      assert.equal(at('p064-181').piece.title,'神品古商意');
+      assert.equal(at('p092-41').piece.title,'徵意');
+      assert.equal(at('p008-3'),undefined);
+      assert.equal(pieces.at(-1).title,'秋鴻');
+    } else {
+      assert.equal(at('p134-1').piece.title,'洞天春曉');
+      assert.equal(at('p140-2004').section.title,'其九');
+      assert.equal(at('p144-1128').section.title,'其十四');
+      assert.equal(at('p145-1116').piece.title,'洞天春曉');
+    }
+    for (const piece of pieces) {
+      assert.equal(at(piece.id).piece,piece);
+      for (const section of piece.sections) assert.equal(at(section.id).section,section);
+    }
+  }
+});
 
 test('note groups only annotate contiguous actions in one column', () => {
   const {original} = fixture();
@@ -70,6 +101,47 @@ test('a printed technique may correct an unconfirmed glyph only with a matching 
   assert.throws(check);
   atlas[0].label = '反撮';
   old.confirmedReading = true;
+  assert.throws(check);
+});
+
+test('a wrapped modifier moves only to the following action, preserving old links', () => {
+  const {original} = fixture();
+  const group = 'p001-2';
+  const left = {id:group,kind:'小字',column:1,group,box:[40,10,60,70],candidate:'分欠'};
+  const right = {...left,id:'p001-3',box:[10,10,30,40],candidate:'逗'};
+  original.pages[1].regions.push(left,right);
+  const book = structuredClone(original);
+  book.review = 'updated';
+  const ids = ['p001-4','p001-5'];
+  const audit = {version:'guqin.print-review/1',base:'demo-v16',rows:{},
+    moves:[{page:1,first:group,cut:40,ids}]};
+  const page = book.pages[1];
+  page.retiredFrames = {};
+  for (const [i,old] of [left,right].entries()) {
+    const reading = ['分開','次逗'][i];
+    const reason = '欠形限定第二声';
+    audit.rows[ids[i]] = {original:old.candidate,reading,sourcePage:123,reason,mode:'analogy',refs:['123-8','122-3']};
+    page.retiredFrames[old.id] = {original:old,mergedInto:ids[i]};
+    Object.assign(page.regions[i+1], {id:ids[i],group:ids[0],addedIn:17,previous:old.candidate,
+      previousV16:old.candidate,candidate:reading,basis:reason,auditStatus:'改判',confidence:'低',confidenceScore:0.2});
+  }
+  page.regions[1].box[3] = 40;
+  page.regions[2].parts = [[40,40,60,70],right.box];
+  page.regions[2].box = [10,10,60,70];
+  const check = () => validateNotes(book,original,audit,[{id:'123-8'},{id:'122-3'}]);
+  check();
+  page.regions[2].parts[0][1]++;
+  assert.throws(check);
+  page.regions[2].parts[0][1]--;
+  left.confirmedReading = true;
+  assert.throws(check);
+  delete left.confirmedReading;
+  const first = {id:'p001-6',kind:'小字',column:1,group:'p001-6',candidate:'吟'};
+  original.pages[1].regions.splice(1,0,first);
+  page.regions.splice(1,0,first);
+  for (const r of [left,right,...page.regions.slice(2)]) r.group = first.id;
+  check();
+  right.group = 'p001-3';
   assert.throws(check);
 });
 

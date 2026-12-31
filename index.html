@@ -21,6 +21,9 @@ button.primary:hover:not(:disabled){background:#13473e}
 main{display:grid;grid-template-columns:minmax(0,1fr) 356px;flex:1;min-height:0}
 article,aside{display:flex;flex-direction:column;min-height:0;min-width:0}
 nav,aside{padding:12px;background:#fffefa}
+#scoreNav{padding-bottom:0}
+#scoreNav select{flex:1;max-width:22em}
+#scoreNav label{font-size:13px;color:#526860}
 #zoomOut{margin-left:auto}
 #viewport{overflow:auto;background:#dedfd8;flex:1;padding:12px}
 #paper{margin:auto;position:relative;box-shadow:0 4px 12px #182c2822}
@@ -112,6 +115,10 @@ header a{color:white;text-underline-offset:4px}
 <div id="error" role="alert"></div>
 <main hidden>
   <article>
+    <nav id="scoreNav" aria-label="曲目导航">
+      <label for="piece">曲名</label><select id="piece"></select>
+      <label for="section">段落</label><select id="section"></select>
+    </nav>
     <nav>
       <button id="prev">上一页</button><select id="page" aria-label="PDF 页码"></select><button id="next">下一页</button>
       <button id="zoomOut" aria-label="缩小">−</button><button id="fit">适宽</button><button id="zoomIn" aria-label="放大">＋</button>
@@ -338,7 +345,8 @@ header a{color:white;text-underline-offset:4px}
     <a href="https://www.peiyouqin.com/notation2d.html" target="_blank" rel="noopener noreferrer">撮、反撮的右手指法对照 ↗</a>
   </details>
 </dialog>
-<script data-baseline="sqmp-v70" data-wzz="wzz-v16">
+<script src="./web/catalog.js"></script>
+<script data-baseline="sqmp-v70" data-wzz="wzz-v18">
 const edition = new URLSearchParams(location.search).get('book') ?? (location.hash ? 'sqmp' : '');
 const isWzz = edition === 'wzz';
 const baseline = isWzz ? document.currentScript.dataset.wzz : document.currentScript.dataset.baseline;
@@ -355,7 +363,7 @@ function loadBook() {
   document.title = `${bookTitle}识别校对`;
   if (isWzz) {
     document.querySelector('header h1').textContent = `${bookTitle} · 识别校对`;
-    document.querySelector('header small').textContent = '雍正二年序刊 · V16 · 卷一图例校读';
+    document.querySelector('header small').textContent = '雍正二年序刊 · V18 · 小字复查';
     document.getElementById('openNotes').hidden = true;
     document.getElementById('openIndex').textContent = '本批索引';
     document.getElementById('backIndex').textContent = '返回本批索引';
